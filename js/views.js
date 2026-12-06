@@ -1594,6 +1594,19 @@
           <h3>Dankbarkeit verändert das Nervensystem. Klarheit folgt. Gesundheit ist das Ergebnis – nicht die Aufgabe.</h3>
           <p class="muted small">Du hast schon ${gCount} ${gCount===1?'Dankbarkeitseintrag':'Dankbarkeitseinträge'} und ${sCount} ${sCount===1?'Session':'Sessions'} für dich gemacht. Das kann deiner Gesundheit helfen – bevor du hier irgendwas tracken musstest. Micromanagement ist optional. Ein Anfang ist schon da.</p>
         </div>` : `<div class="card"><p class="muted small">Starte mit Dankbarkeit und einer Fokus-Session. Danach zeigt sich hier, was dein Nervensystem schon getan hat.</p></div>`}
+        <div class="card resource-card">
+          <h3>🗺️ Experten-Ressourcen (kuratiert)</h3>
+          <p class="muted small">Keine Werbung, keine Affiliates, kein Tracking. Nur Quellen, die etwas beitragen – fachlich prüfbar.</p>
+          <div class="resource-list">
+            ${(window.FF_RESOURCES||[]).map(r=>`
+              <a class="resource-item" href="${esc(r.url)}" target="_blank" rel="noopener">
+                <div class="resource-head"><strong>${esc(r.name)}</strong><span class="tag">${esc(r.area)}</span></div>
+                <p class="resource-when">${esc(r.when)}</p>
+                <p class="muted small">${esc(r.note)}</p>
+              </a>
+            `).join('')}
+          </div>
+        </div>
         <div class="card">
           <h3>Dein Gesundheitsziel</h3>
           <p class="muted small">Wähle einen Schwerpunkt (du kannst ihn später ändern).</p>
@@ -1653,19 +1666,6 @@
             ${['2 Min. Dehnen','10 Kniebeugen','1 Min. Atemübung (Box Breathing)','10 Min. Spaziergang','Schulter/Nacken lockern','Augen entspannen (20-20-20)'].map(e=>`<li><label><input type="checkbox" class="move-check" data-move="${esc(e)}" ${((st.movementLog||[]).find(m=>m.date===todayKey())?.moves||[]).includes(e)?'checked':''} /> ${esc(e)}</label></li>`).join('')}
           </ul>
           <p class="muted small" style="margin-top:8px">Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.</p>
-        </div>
-        <div class="card resource-card">
-          <h3>🗺️ Experten-Ressourcen (kuratiert)</h3>
-          <p class="muted small">Keine Werbung, keine Affiliates, kein Tracking. Nur Quellen, die etwas beitragen – fachlich prüfbar.</p>
-          <div class="resource-list">
-            ${(window.FF_RESOURCES||[]).map(r=>`
-              <a class="resource-item" href="${esc(r.url)}" target="_blank" rel="noopener">
-                <div class="resource-head"><strong>${esc(r.name)}</strong><span class="tag">${esc(r.area)}</span></div>
-                <p class="resource-when">${esc(r.when)}</p>
-                <p class="muted small">${esc(r.note)}</p>
-              </a>
-            `).join('')}
-          </div>
         </div>
         <div class="card body-check-card">
           <h3>🫱 Körper-Check (freiwillig)</h3>

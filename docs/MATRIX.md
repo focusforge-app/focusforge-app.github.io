@@ -25,6 +25,9 @@ Dankbarkeit (3 Dinge, OPTIONAL 1 Gedanke raus / "Nichts")
 
 Der „Ein-Gedanke-raus" ist **optional**, nie Pflicht (sonst zweites Journal, das keiner will). Alles ist von einer Karte aus erreichbar – kein neues Menü, kein Popup.
 
+## Arbeitsregel mit dem Menschen
+Er antwortet manchmal nicht auf alles – dann hat er **nur einen Screen** und sieht nicht alles gleichzeitig. Kein Versäumnis. **Ich erinnere ihn gern an offene Punkte, sobald sie nicht völlig trivial sind.** Triviales einfach selbst erledigen, kein Trubel darum machen.
+
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**
 
