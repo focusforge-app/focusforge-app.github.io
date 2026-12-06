@@ -402,9 +402,15 @@
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
     const buildHelpPrompt = ()=>{
-      const goal = (document.getElementById('helpGoal')?.value||'').trim() || 'mein aktuelles Ziel';
+      const goal = (document.getElementById('helpGoal')?.value||'').trim();
       const n = Math.max(1, Math.min(8, +document.getElementById('helpN')?.value||3));
-      return `Ich will an Folgendem arbeiten: ${goal}. Bitte unterteile das in ${n} Hauptschritte und für jeden in maximal 3 klar definierte Unterschritte. Stell mir zuerst die essenziellen Fragen, die du wirklich brauchst – kein Micromanaging, keine lange Liste, keine Motivationsfloskeln. Antworte kurz und konkret.`;
+      const lang = (window.Store && window.Store.get('lang')) || 'de';
+      const templates = {
+        de: `Ich will an Folgendem arbeiten: ${goal||'mein aktuelles Ziel'}. Bitte unterteile das in ${n} Hauptschritte und für jeden in maximal 3 klar definierte Unterschritte. Stell mir zuerst die essenziellen Fragen, die du wirklich brauchst – kein Micromanaging, keine lange Liste, keine Motivationsfloskeln. Antworte kurz und konkret.`,
+        en: `I want to work on: ${goal||'my current goal'}. Please break it into ${n} main steps and at most 3 clearly defined sub-steps for each. Ask me the essential questions you actually need first – no micromanaging, no long list, no motivational clichés. Answer briefly and concretely.`,
+        es: `Quiero trabajar en: ${goal||'mi objetivo actual'}. Por favor divídelo en ${n} pasos principales y, para cada uno, en un máximo de 3 subpasos claramente definidos. Hazme primero las preguntas esenciales que realmente necesites – sin micromanaging, sin listas largas, sin clichés motivacionales. Responde de forma breve y concreta.`
+      };
+      return templates[lang] || templates.de;
     };
     const refreshHelp = ()=>{ const p=document.getElementById('helpPreview'); if(p) p.textContent='„'+buildHelpPrompt()+'“'; };
     refreshHelp();
