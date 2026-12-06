@@ -142,6 +142,38 @@
           `}
         </div>
 
+        <div class="card plan-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🗺️ Mein Plan</h3><span class="muted small">${(st.planSteps||[]).filter(s=>s.done).length}/${(st.planSteps||[]).length} Schritte</span></div>
+          <p class="muted small">Schritt 1 ist dein Start. Weitere Schritte sind optional – damit du den Weg von oben siehst. Jeder Schritt ist eine eigene 5-Min-Session.</p>
+          ${(st.planSteps||[]).map((s,i)=>`
+            <div class="plan-step ${s.done?'done':''}">
+              <div class="ps-num">${i+1}</div>
+              <div class="ps-title">${esc(s.title)}</div>
+              <button class="btn primary small" data-plan-start="${i}">▶ 5 Min.</button>
+              <button class="icon-btn" data-plan-del="${i}" title="Entfernen">🗑️</button>
+            </div>
+          `).join('')}
+          <div id="planAddBox" style="display:none;margin-top:10px">
+            <div class="row">
+              <input id="planInput" type="text" placeholder="${(st.planSteps||[]).length?'Nächster Schritt (optional)':'Schritt 1: Was ist dein Ziel?'}" style="flex:1" />
+              <button class="btn small" id="planAddSave">+</button>
+            </div>
+          </div>
+          <button class="btn ghost small" id="planAddBtn" style="margin-top:10px">＋ Schritt hinzufügen</button>
+        </div>
+
+        <div class="card help-card">
+          <h3>🛟 Brauchst du Hilfe?</h3>
+          <p class="muted small">Kein Konto, keine Wartezeit. Kopiere den Prompt und frag eine KI, der du vertraust. Sie soll dich fragen – nicht micromanagen.</p>
+          <div class="row" style="margin-top:8px">
+            <input id="helpGoal" type="text" value="${esc((st.planSteps||[])[0]?.title||'')}" placeholder="Dein Ziel" style="flex:1" />
+            <input id="helpN" type="number" value="3" min="1" max="8" style="width:60px" />
+            <button class="btn primary small" id="helpCopy">Prompt kopieren</button>
+            <a href="https://venice.ai" target="_blank" rel="noopener" class="btn ghost small">Venice öffnen ↗</a>
+          </div>
+          <p class="muted small" id="helpPreview" style="margin-top:8px;font-style:italic"></p>
+        </div>
+
         ${st.sessions.length>=1 ? `
         <div class="card identity-card">
           <div class="identity-emoji">${esc(st.user.emoji||'🦊')}</div>
@@ -279,6 +311,9 @@
               <div class="emoji-scale" id="moodScale">
                 ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn" data-mood="${i+1}">${e}</button>`).join('')}
               </div>
+              <div id="moodWhyBox" style="display:none;margin-top:8px">
+                <input id="moodWhy" type="text" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
+              </div>
             </div>
             <div>
               <div class="label" data-i18n="home.energy">Energie</div>
@@ -366,6 +401,43 @@
     document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
+    const buildHelpPrompt = ()=>{
+      const goal = (document.getElementById('helpGoal')?.value||'').trim() || 'mein aktuelles Ziel';
+      const n = Math.max(1, Math.min(8, +document.getElementById('helpN')?.value||3));
+      return `Ich will an Folgendem arbeiten: ${goal}. Bitte unterteile das in ${n} Hauptschritte und für jeden in maximal 3 klar definierte Unterschritte. Stell mir zuerst die essenziellen Fragen, die du wirklich brauchst – kein Micromanaging, keine lange Liste, keine Motivationsfloskeln. Antworte kurz und konkret.`;
+    };
+    const refreshHelp = ()=>{ const p=document.getElementById('helpPreview'); if(p) p.textContent='„'+buildHelpPrompt()+'“'; };
+    refreshHelp();
+    document.getElementById('helpGoal')?.addEventListener('input', refreshHelp);
+    document.getElementById('helpN')?.addEventListener('input', refreshHelp);
+    document.getElementById('helpCopy')?.addEventListener('click', ()=>{
+      const prompt = buildHelpPrompt();
+      if(navigator.clipboard) navigator.clipboard.writeText(prompt).then(()=> toast('📋 Prompt kopiert – bei Venice einfügen')).catch(()=> toast(prompt));
+      else toast(prompt);
+    });
+    document.getElementById('planAddBtn')?.addEventListener('click', ()=>{
+      const box=document.getElementById('planAddBox');
+      box.style.display = box.style.display==='none'?'block':'none';
+      if(box.style.display==='block') document.getElementById('planInput')?.focus();
+    });
+    document.getElementById('planAddSave')?.addEventListener('click', ()=>{
+      const title=(document.getElementById('planInput')?.value||'').trim();
+      if(!title){ toast('⚠️'); return; }
+      Store.update(s=>{ if(!s.planSteps) s.planSteps=[]; s.planSteps.push({title, done:false}); });
+      AudioFX.success();
+      toast('🗺️ Schritt angelegt');
+      home();
+    });
+    document.querySelectorAll('[data-plan-start]').forEach(b=> b.addEventListener('click', ()=>{
+      const i=+b.dataset.planStart;
+      const step=Store.get().planSteps[i];
+      Store.set('_pendingFocus', { method:'fivemin', taskId:null, duration:5, title:step?.title });
+      App.navigate('focus');
+    }));
+    document.querySelectorAll('[data-plan-del]').forEach(b=> b.addEventListener('click', ()=>{
+      Store.update(s=>{ s.planSteps.splice(+b.dataset.planDel,1); });
+      home();
+    }));
     document.getElementById('guidanceOk')?.addEventListener('click', ()=>{
       const view = {1:null, 2:'diary', 3:'habits'}[guidanceDay];
       Store.update(s=>{ if(!s.guidanceSeenDays) s.guidanceSeenDays=[]; if(!s.guidanceSeenDays.includes(guidanceDay)) s.guidanceSeenDays.push(guidanceDay); });
@@ -410,7 +482,14 @@
     document.querySelectorAll('.quick-btn').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); startFocus(b.dataset.method, one); }));
     // mood/energy (store last)
     let moodVal=null, energyVal=null;
-    document.querySelectorAll('#moodScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{ document.querySelectorAll('#moodScale .scale-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); moodVal=+b.dataset.mood; Store.update(s=>{ s._lastMood=moodVal; }); toast('💙'); }));
+    document.querySelectorAll('#moodScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{
+      document.querySelectorAll('#moodScale .scale-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      moodVal=+b.dataset.mood;
+      Store.update(s=>{ s._lastMood=moodVal; });
+      const why=document.getElementById('moodWhyBox');
+      if(why){ why.style.display='block'; document.getElementById('moodWhy')?.focus(); }
+    }));
     document.querySelectorAll('#energyScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{ document.querySelectorAll('#energyScale .scale-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); energyVal=+b.dataset.energy; Store.update(s=>{ s._lastEnergy=energyVal; }); toast('⚡'); }));
     document.getElementById('honestYes')?.addEventListener('click', ()=>{ document.getElementById('honestResp').textContent = t('home.honest.response.yes'); Store.update(s=>{ s.wins.push({id:Date.now(), text:'Ehrlich reflektiert', date:new Date().toISOString()}); }); });
     document.getElementById('honestNo')?.addEventListener('click', ()=>{ document.getElementById('honestResp').textContent = t('home.honest.response.no'); Confetti.burst(); });
@@ -570,6 +649,11 @@
     Store.set('_pendingFocus', null);
     focusMethod = pending.method || 'fivemin';
     focusTaskId = pending.taskId || null;
+    if(pending.title){
+      const id = Date.now();
+      Store.update(s=>{ if(!s.tasks) s.tasks=[]; s.tasks.unshift({id, title:pending.title, nextAction:'Ein Schritt, 5 Minuten', priority:'high', tag:'Plan', done:false, createdAt:id, breakdown:[]}); });
+      focusTaskId = id;
+    }
     const m = window.methodById(focusMethod);
     focusTotal = (pending.duration || m.dur) * 60;
     focusRemaining = focusTotal;
