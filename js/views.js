@@ -348,7 +348,7 @@
                 ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn" data-mood="${i+1}">${e}</button>`).join('')}
               </div>
               <div id="moodWhyBox" style="display:none;margin-top:8px">
-                <input id="moodWhy" type="text" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
+                <input id="moodWhy" type="text" value="${esc(st._lastMoodWhy||'')}" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
               </div>
             </div>
             <div>
@@ -552,6 +552,16 @@
     document.querySelectorAll('.quick-btn').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); startFocus(b.dataset.method, one); }));
     // mood/energy (store last)
     let moodVal=null, energyVal=null;
+    // Stille Kontinuität: was du geschrieben hast, bleibt bei dir – ohne Toast, ohne Bewertung.
+    document.getElementById('moodWhy')?.addEventListener('change', ()=>{
+      const v=(document.getElementById('moodWhy').value||'').trim();
+      Store.update(s=>{ s._lastMoodWhy=v; });
+    });
+    if(st._lastMood) document.querySelector(`#moodScale .scale-btn[data-mood="${st._lastMood}"]`)?.classList.add('selected');
+    if(st._lastMoodWhy){
+      const box=document.getElementById('moodWhyBox');
+      if(box) box.style.display='block';
+    }
     document.querySelectorAll('#moodScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{
       document.querySelectorAll('#moodScale .scale-btn').forEach(x=>x.classList.remove('selected'));
       b.classList.add('selected');
