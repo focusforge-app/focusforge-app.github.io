@@ -234,8 +234,44 @@
             {n:6, v:'insights', i:'📊', label:'Sehen (Insights)', done:sCount>=5, progress:Math.min(sCount,5), total:5}
           ];
           const doneCount = steps.filter(s=>s.done).length;
-          return `<div class="card journey-card">
-            <div style="display:flex;justify-content:space-between;align-items:center"><h3>🧭 Deine Reise</h3><span class="muted small">${doneCount} von ${steps.length}</span></div>
+          const last = st.startChoice;
+          const lang = (window.Store && window.Store.get('lang')) || 'de';
+          const echo = last ? ({
+            de: `Du bist heute bei ${last.icon} ${last.label} gestartet.`,
+            en: `Today you started with ${last.icon} ${last.label}.`,
+            es: `Hoy empezaste con ${last.icon} ${last.label}.`
+          }[lang] || `Du bist heute bei ${last.icon} ${last.label} gestartet.`) : '';
+          return `<div class="card start-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🌱 Dein Start</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
+            <p class="muted small">Drei Wege rein. Keiner ist der richtige – nimm, was heute dran ist.</p>
+            <div class="start-entries">
+              <button class="start-entry" data-start="mindset">
+                <span class="se-icon">🌱</span>
+                <span class="se-body"><strong>Positives Mindset</strong><small>Dankbarkeit zuerst</small></span>
+                <span class="se-arrow">→</span>
+              </button>
+              <button class="start-entry" data-start="mood">
+                <span class="se-icon">💙</span>
+                <span class="se-body"><strong>Wie fühlst du dich?</strong><small>Nur für dich – es wird nichts ausgelöst</small></span>
+                <span class="se-arrow">→</span>
+              </button>
+              <div class="start-entry split">
+                <span class="se-icon">🎯</span>
+                <span class="se-body"><strong>Bereit?</strong><small>Ziele – oder an dir arbeiten</small></span>
+                <div class="se-choices">
+                  <button class="btn ghost small" data-start="goals">An Zielen →</button>
+                  <button class="btn ghost small" data-start="inner" id="startInner">An mir →</button>
+                </div>
+              </div>
+              <div id="startInnerBox" class="start-inner-box" style="display:none">
+                <button class="link-btn" data-inner="selftests">Selbsttests →</button>
+                <button class="link-btn" data-inner="shadow">Schattenarbeit →</button>
+                <button class="link-btn" data-inner="alchemy">Wahre Alchemie →</button>
+                <button class="link-btn" data-inner="gateway">Gateway →</button>
+              </div>
+            </div>
+            ${last ? `<p class="muted small start-echo">${esc(echo)}</p>` : ''}
+            <div class="journey-divider"></div>
             <div class="journey-steps">
               ${steps.map(s=>`
                 <button class="journey-step ${s.done?'done':''}" data-journey="${s.v}">
@@ -248,7 +284,7 @@
                 </button>
               `).join('')}
             </div>
-            <p class="muted small" style="margin-top:8px">Schritt für Schritt. Ein winziger Schritt zählt.</p>
+            <p class="muted small" style="margin-top:8px">Du kannst bei jedem Schritt einsteigen. Ein winziger Schritt zählt.</p>
           </div>`;
         })()}
 
@@ -256,7 +292,7 @@
           const goals = st.goals||[];
           const main = goals.find(g=>g.main) || goals[0];
           const side = goals.filter(g=>g!==main).slice(0,3);
-          return `<div class="card goal-snapshot">
+          return `<div class="card goal-snapshot" id="goalSnapshot">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <h3>🎯 Meine Ziele</h3>
               <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
@@ -304,7 +340,7 @@
           <div class="stat-card"><div class="stat-val">${openTasks.length}</div><div class="stat-label">Offene Aufgaben</div></div>
         </div>
 
-        <div class="card mood-card">
+        <div class="card mood-card" id="moodCard">
           <div class="row">
             <div>
               <div class="label" data-i18n="home.mood">Stimmung</div>
@@ -363,6 +399,34 @@
       const v = b.dataset.journey;
       App.navigate(v);
       if(v==='mindset') setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
+    }));
+    // Start – drei Wege rein. Spiegel, kein Trichter: wir merken uns nur, wofür du dich entschieden hast.
+    const markStart = (key, icon, label)=> Store.update(s=>{ s.startChoice = { key, icon, label, at: new Date().toISOString() }; });
+    document.querySelectorAll('[data-start]').forEach(b=> b.addEventListener('click', ()=>{
+      AudioFX.click();
+      const key = b.dataset.start;
+      if(key==='mindset'){
+        markStart('mindset','🌱','Positives Mindset');
+        App.navigate('mindset');
+        setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
+      } else if(key==='mood'){
+        markStart('mood','💙','Wie fühlst du dich?');
+        document.getElementById('moodCard')?.scrollIntoView({behavior:'smooth', block:'center'});
+        const box=document.getElementById('moodWhyBox');
+        if(box) box.style.display='block';
+        setTimeout(()=> document.getElementById('moodScale')?.querySelector('.scale-btn')?.focus(), 250);
+      } else if(key==='goals'){
+        markStart('goals','🎯','An Zielen arbeiten');
+        document.getElementById('goalSnapshot')?.scrollIntoView({behavior:'smooth', block:'center'});
+      } else if(key==='inner'){
+        const box=document.getElementById('startInnerBox');
+        if(box) box.style.display = box.style.display==='none'?'flex':'none';
+      }
+    }));
+    document.querySelectorAll('[data-inner]').forEach(b=> b.addEventListener('click', ()=>{
+      AudioFX.click();
+      markStart('inner','🌑','An dir arbeiten');
+      App.navigate(b.dataset.inner);
     }));
     document.getElementById('goalSnapshotMenu')?.addEventListener('click', ()=>{
       const box = document.getElementById('goalSnapTools');
