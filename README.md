@@ -41,4 +41,5 @@ Prokrastination ist kein Faulheits-, sondern ein Emotionsregulationsproblem (Sir
 FocusForge adressiert Aufgabenaversivität, Present Bias, Perfektionismus, Überforderung und
 fehlende Klarheit – über Methoden, Umgebung und Selbstmitgefühl.
 Die Arbeitsregeln liegen in `docs/WORKING-PRINCIPLES.md` und `docs/MATRIX.md`,
-die fachliche Einordnung der Ressourcen in `docs/RESOURCES.md`.
+die fachliche Einordnung der Ressourcen in `docs/RESOURCES.md`,
+der Ernährungs-Bauplan in `docs/NUTRITION.md`.

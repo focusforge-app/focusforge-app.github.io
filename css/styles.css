@@ -245,6 +245,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ps-num{font-family:var(--display);font-size:11px;color:var(--muted);width:18px;flex-shrink:0}
 .ps-title{flex:1;font-size:13px}
 .help-card{border-style:dashed;border-color:var(--accent2)}
+/* Ruhigere Home: alles Weitere wartet hinter einer kleinen Tür */
+.home-more{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.home-more>summary{cursor:pointer;list-style:none;padding:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.home-more>summary::-webkit-details-marker{display:none}
+.home-more>summary::before{content:'＋';font-size:14px;color:var(--accent)}
+.home-more[open]>summary::before{content:'−'}
+.home-more-body{padding:0 10px 10px}
+.home-more-body .card{margin-top:8px}
+.goal-still{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px dashed var(--accent2)}
+.diff-modal{text-align:left}
+.diff-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+.diff-emoji{font-size:30px;line-height:1.2;margin-top:4px}
+.diff-arrow{color:var(--muted);font-size:20px}
+.diff-modal textarea{width:100%;margin-top:6px}
 .resource-card{border-color:var(--accent2)}
 .resource-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .resource-item{display:block;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-decoration:none;color:var(--fg);font-family:var(--font)}

@@ -126,101 +126,6 @@
           </div>`;
         })() : ''}
 
-        <div class="card one-thing">
-          <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
-          ${one ? `
-            <div class="one-thing-title">${esc(one.title)}</div>
-            ${one.nextAction?`<div class="one-thing-next">→ ${esc(one.nextAction)}</div>`:''}
-            <div class="one-thing-actions">
-              <button class="btn primary" id="homeStart5" data-i18n="home.oneThing.cta">Jetzt 5 Min. starten</button>
-              <button class="btn ghost" id="homeStartFocus">🎯 Fokus-Session</button>
-              <button class="btn ghost" id="homeMarkDone">✅ ${t('tasks.done')}</button>
-            </div>
-          ` : `
-            <div class="muted" data-i18n="home.oneThing.empty">Noch keine Aufgabe. Leg los – füge eine hinzu.</div>
-            <button class="btn primary" id="homeAddTask">+ ${t('tasks.add')}</button>
-          `}
-        </div>
-
-        <div class="card plan-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🗺️ Mein Plan</h3><span class="muted small">${(st.planSteps||[]).filter(s=>s.done).length}/${(st.planSteps||[]).length} Schritte</span></div>
-          <p class="muted small">Schritt 1 ist dein Start. Weitere Schritte sind optional – damit du den Weg von oben siehst. Jeder Schritt ist eine eigene 5-Min-Session.</p>
-          ${(st.planSteps||[]).map((s,i)=>`
-            <div class="plan-step ${s.done?'done':''}">
-              <div class="ps-num">${i+1}</div>
-              <div class="ps-title">${esc(s.title)}</div>
-              <button class="btn primary small" data-plan-start="${i}">▶ 5 Min.</button>
-              <button class="icon-btn" data-plan-del="${i}" title="Entfernen">🗑️</button>
-            </div>
-          `).join('')}
-          <div id="planAddBox" style="display:none;margin-top:10px">
-            <div class="row">
-              <input id="planInput" type="text" placeholder="${(st.planSteps||[]).length?'Nächster Schritt (optional)':'Schritt 1: Was ist dein Ziel?'}" style="flex:1" />
-              <button class="btn small" id="planAddSave">+</button>
-            </div>
-          </div>
-          <button class="btn ghost small" id="planAddBtn" style="margin-top:10px">＋ Schritt hinzufügen</button>
-        </div>
-
-        <div class="card help-card">
-          <h3>🛟 Brauchst du Hilfe?</h3>
-          <p class="muted small">Kein Konto, keine Wartezeit. Kopiere den Prompt und frag eine KI, der du vertraust. Sie soll dich fragen – nicht micromanagen.</p>
-          <div class="row" style="margin-top:8px">
-            <input id="helpGoal" type="text" value="${esc((st.planSteps||[])[0]?.title||'')}" placeholder="Dein Ziel" style="flex:1" />
-            <input id="helpN" type="number" value="3" min="1" max="8" style="width:60px" />
-            <button class="btn primary small" id="helpCopy">Prompt kopieren</button>
-            <a href="https://venice.ai" target="_blank" rel="noopener" class="btn ghost small">Venice öffnen ↗</a>
-          </div>
-          <p class="muted small" id="helpPreview" style="margin-top:8px;font-style:italic"></p>
-        </div>
-
-        ${st.sessions.length>=1 ? `
-        <div class="card identity-card">
-          <div class="identity-emoji">${esc(st.user.emoji||'🦊')}</div>
-          <div>
-            <div class="identity-title">Du bist jemand, der anfängt.</div>
-            <div class="muted small">${st.sessions.length} Sessions · ${st.streak.current} Tage Streak · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
-          </div>
-        </div>` : ''}
-        ${(() => {
-          const today = todayKey();
-          const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===today);
-          const cueTime = st.user.cueTime || st.settings.reminderTime;
-          if(cueTime && todaySessions.length===0){
-            return `<div class="card cue-card">
-              <strong>⏰ Zeit für deine tägliche Session</strong>
-              <p class="muted small">Du hast heute noch nicht fokussiert. Ein winziger Schritt zählt.</p>
-              <button class="btn primary small" id="cueStartBtn">Jetzt 5 Min.</button>
-            </div>`;
-          }
-          if(st.streak.current===0 && st.sessions.length>0){
-            return `<div class="card cue-card">
-              <strong>💙 Schön, dass du wieder da bist</strong>
-              <p class="muted small">Eine Pause ist kein Scheitern. Ein winziger Schritt reicht – ich fang mit dir an.</p>
-            </div>`;
-          }
-          if(st.streak.lastShieldDate===today){
-            return `<div class="card cue-card" style="border-color:var(--accent)">
-              <strong>🛡️ Dein Schutz-Tag hat heute gegriffen</strong>
-              <p class="muted small">Dein Streak bleibt bei ${st.streak.current}. Kein Drama – morgen ist ein neuer Tag.</p>
-            </div>`;
-          }
-          if(shieldAvailable && st.sessions.length>0){
-            return `<div class="card" style="border-color:var(--accent)">
-              <strong>🛡️ 1 Schutz-Tag diese Woche</strong>
-              <p class="muted small">Wenn du einen Tag nicht kannst, greift er automatisch. Du musst nichts tun – er ist einfach für dich da.</p>
-            </div>`;
-          }
-          return '';
-        })()}
-        ${(() => {
-          const last = st.lastExportDate;
-          const daysSinceExport = last ? Math.floor((Date.now()-new Date(last).getTime())/86400000) : 999;
-          if(st.sessions.length>=5 && daysSinceExport>=7){
-            return `<div class="card cue-card"><strong>💾 Backup empfohlen</strong><p class="muted small">Du hast ${st.sessions.length} Sessions. Exportiere deine Daten, um sie nicht zu verlieren.</p><button class="btn ghost small" onclick="App.navigate('insights')">Exportieren</button></div>`;
-          }
-          return '';
-        })()}
         ${(() => {
           const gCount = (st.gratitude||[]).length;
           const sCount = (st.sessions||[]).length;
@@ -288,16 +193,97 @@
           </div>`;
         })()}
 
+        <div class="card one-thing">
+          <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
+          ${one ? `
+            <div class="one-thing-title">${esc(one.title)}</div>
+            ${one.nextAction?`<div class="one-thing-next">→ ${esc(one.nextAction)}</div>`:''}
+            <div class="one-thing-actions">
+              <button class="btn primary" id="homeStart5" data-i18n="home.oneThing.cta">Jetzt 5 Min. starten</button>
+              <button class="btn ghost" id="homeStartFocus">🎯 Fokus-Session</button>
+              <button class="btn ghost" id="homeMarkDone">✅ ${t('tasks.done')}</button>
+            </div>
+          ` : `
+            <div class="muted" data-i18n="home.oneThing.empty">Noch keine Aufgabe. Leg los – füge eine hinzu.</div>
+            <button class="btn primary" id="homeAddTask">+ ${t('tasks.add')}</button>
+          `}
+        </div>
+
+        <div class="card plan-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🗺️ Mein Plan</h3><span class="muted small">${(st.planSteps||[]).filter(s=>s.done).length}/${(st.planSteps||[]).length} Schritte</span></div>
+          <p class="muted small">Schritt 1 ist dein Start. Weitere Schritte sind optional – damit du den Weg von oben siehst. Jeder Schritt ist eine eigene 5-Min-Session.</p>
+          ${(st.planSteps||[]).map((s,i)=>`
+            <div class="plan-step ${s.done?'done':''}">
+              <div class="ps-num">${i+1}</div>
+              <div class="ps-title">${esc(s.title)}</div>
+              <button class="btn primary small" data-plan-start="${i}">▶ 5 Min.</button>
+              <button class="icon-btn" data-plan-del="${i}" title="Entfernen">🗑️</button>
+            </div>
+          `).join('')}
+          <div id="planAddBox" style="display:none;margin-top:10px">
+            <div class="row">
+              <input id="planInput" type="text" placeholder="${(st.planSteps||[]).length?'Nächster Schritt (optional)':'Schritt 1: Was ist dein Ziel?'}" style="flex:1" />
+              <button class="btn small" id="planAddSave">+</button>
+            </div>
+          </div>
+          <button class="btn ghost small" id="planAddBtn" style="margin-top:10px">＋ Schritt hinzufügen</button>
+        </div>
+
+        <div class="card help-card">
+          <h3>🛟 Brauchst du Hilfe?</h3>
+          <p class="muted small">Kein Konto, keine Wartezeit. Kopiere den Prompt und frag eine KI, der du vertraust. Sie soll dich fragen – nicht micromanagen.</p>
+          <div class="row" style="margin-top:8px">
+            <input id="helpGoal" type="text" value="${esc((st.planSteps||[])[0]?.title||'')}" placeholder="Dein Ziel" style="flex:1" />
+            <input id="helpN" type="number" value="3" min="1" max="8" style="width:60px" />
+            <button class="btn primary small" id="helpCopy">Prompt kopieren</button>
+            <a href="https://venice.ai" target="_blank" rel="noopener" class="btn ghost small">Venice öffnen ↗</a>
+          </div>
+          <p class="muted small" id="helpPreview" style="margin-top:8px;font-style:italic"></p>
+        </div>
+
+
+
+        <div class="card mood-card" id="moodCard">
+          <div class="row">
+            <div>
+              <div class="label" data-i18n="home.mood">Stimmung</div>
+              <div class="emoji-scale" id="moodScale">
+                ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn" data-mood="${i+1}">${e}</button>`).join('')}
+              </div>
+              <div id="moodWhyBox" style="display:none;margin-top:8px">
+                <input id="moodWhy" type="text" value="${esc(st._lastMoodWhy||'')}" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
+              </div>
+            </div>
+            <div>
+              <div class="label" data-i18n="home.energy">Energie</div>
+              <div class="emoji-scale" id="energyScale">
+                ${['🪫','🔋','⚡','🔥','🚀'].map((e,i)=>`<button class="scale-btn" data-energy="${i+1}">${e}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
         ${(() => {
           const goals = st.goals||[];
           const main = goals.find(g=>g.main) || goals[0];
           const side = goals.filter(g=>g!==main).slice(0,3);
+          // Ein Ziel ist ein Schnappschuss, kein Dauerzustand. Nach 21 Tagen sanft nachfragen.
+          const anchor = main ? (main.confirmed || main.created || '') : '';
+          const anchorTs = anchor ? new Date(anchor).getTime() : NaN;
+          const stillAsk = !!main && !Number.isNaN(anchorTs) && (Date.now()-anchorTs)>=21*86400000;
           return `<div class="card goal-snapshot" id="goalSnapshot">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <h3>🎯 Meine Ziele</h3>
               <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
             </div>
             ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>${main.why?`<p class="snap-why">WARUM: ${esc(main.why)}</p>`:''}` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
+            ${stillAsk ? `<div class="goal-still">
+              <p class="muted small"><strong>Gilt dieses Ziel noch?</strong> <span>Menschen sind sprunghaft – das ist Information, kein Fehler.</span></p>
+              <div class="row" style="margin-top:6px">
+                <button class="btn ghost small" id="goalStillYes">Ja, gilt noch</button>
+                <button class="btn ghost small" id="goalStillNo">Nein, ändern →</button>
+              </div>
+            </div>` : ''}
             ${side.length ? `<div class="snap-sides">${side.map(g=>`<span class="snap-side">${esc(g.title)}</span>`).join('')}</div>` : ''}
             <div id="goalSnapTools" style="display:none;margin-top:10px">
               <div class="row">
@@ -311,6 +297,58 @@
               <button class="btn ghost small" id="snapEdit" style="margin-top:8px">Hauptziel ändern →</button>
             </div>
           </div>`;
+        })()}
+
+        <details class="home-more">
+          <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
+          <div class="home-more-body">
+
+        ${st.sessions.length>=1 ? `
+        <div class="card identity-card">
+          <div class="identity-emoji">${esc(st.user.emoji||'🦊')}</div>
+          <div>
+            <div class="identity-title">Du bist jemand, der anfängt.</div>
+            <div class="muted small">${st.sessions.length} Sessions · ${st.streak.current} Tage Streak · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
+          </div>
+        </div>` : ''}
+        ${(() => {
+          const today = todayKey();
+          const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===today);
+          const cueTime = st.user.cueTime || st.settings.reminderTime;
+          if(cueTime && todaySessions.length===0){
+            return `<div class="card cue-card">
+              <strong>⏰ Zeit für deine tägliche Session</strong>
+              <p class="muted small">Du hast heute noch nicht fokussiert. Ein winziger Schritt zählt.</p>
+              <button class="btn primary small" id="cueStartBtn">Jetzt 5 Min.</button>
+            </div>`;
+          }
+          if(st.streak.current===0 && st.sessions.length>0){
+            return `<div class="card cue-card">
+              <strong>💙 Schön, dass du wieder da bist</strong>
+              <p class="muted small">Eine Pause ist kein Scheitern. Ein winziger Schritt reicht – ich fang mit dir an.</p>
+            </div>`;
+          }
+          if(st.streak.lastShieldDate===today){
+            return `<div class="card cue-card" style="border-color:var(--accent)">
+              <strong>🛡️ Dein Schutz-Tag hat heute gegriffen</strong>
+              <p class="muted small">Dein Streak bleibt bei ${st.streak.current}. Kein Drama – morgen ist ein neuer Tag.</p>
+            </div>`;
+          }
+          if(shieldAvailable && st.sessions.length>0){
+            return `<div class="card" style="border-color:var(--accent)">
+              <strong>🛡️ 1 Schutz-Tag diese Woche</strong>
+              <p class="muted small">Wenn du einen Tag nicht kannst, greift er automatisch. Du musst nichts tun – er ist einfach für dich da.</p>
+            </div>`;
+          }
+          return '';
+        })()}
+        ${(() => {
+          const last = st.lastExportDate;
+          const daysSinceExport = last ? Math.floor((Date.now()-new Date(last).getTime())/86400000) : 999;
+          if(st.sessions.length>=5 && daysSinceExport>=7){
+            return `<div class="card cue-card"><strong>💾 Backup empfohlen</strong><p class="muted small">Du hast ${st.sessions.length} Sessions. Exportiere deine Daten, um sie nicht zu verlieren.</p><button class="btn ghost small" onclick="App.navigate('insights')">Exportieren</button></div>`;
+          }
+          return '';
         })()}
 
         <div class="card home-vision-card">
@@ -391,6 +429,10 @@
           </div>
           <div id="honestResp" class="muted small"></div>
         </div>
+
+          </div>
+        </details>
+
       </section>
     `);
     // handlers
@@ -432,6 +474,12 @@
       const box = document.getElementById('goalSnapTools');
       box.style.display = box.style.display==='none'?'block':'none';
     });
+    document.getElementById('goalStillYes')?.addEventListener('click', ()=>{
+      Store.update(s=>{ const g=(s.goals||[]).find(x=>x.main)||s.goals?.[0]; if(g) g.confirmed=todayKey(); });
+      AudioFX.click();
+      home();
+    });
+    document.getElementById('goalStillNo')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('goals'); });
     document.getElementById('snapEdit')?.addEventListener('click', ()=>{ App.navigate('goals'); });
     document.getElementById('snapWhySave')?.addEventListener('click', ()=>{
       const why = (document.getElementById('snapWhyInput')?.value||'').trim();
@@ -4067,17 +4115,57 @@
         <button class="btn ghost" id="moodSkip">${t('common.skip')}</button>
       </div>`;
     document.body.appendChild(overlay);
+    const closeMood = (withDiff)=>{
+      overlay.remove();
+      if(withDiff) setTimeout(()=> showDifferenceModal(), 120);
+    };
     overlay.querySelectorAll('.moodpick').forEach(b=> b.addEventListener('click', ()=>{
       const n = +b.dataset.val;
       Store.update(s=>{ const last=s.sessions[s.sessions.length-1]; if(last) last.moodAfter=n; s.xp += 2; recalcLevel(s); });
-      overlay.remove();
+      closeMood(true);
       toast('💙');
     }));
-    document.getElementById('moodSkip').addEventListener('click', ()=> overlay.remove());
-    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+    document.getElementById('moodSkip').addEventListener('click', ()=> closeMood(false));
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeMood(false); });
+  }
+
+  // Stiller Spiegel: Vorher und Nachher stehen nebeneinander. Kein Score, kein Lob.
+  function showDifferenceModal(){
+    const last = Store.get().sessions.slice(-1)[0];
+    if(!last || !last.moodBefore) return;
+    const faces = ['😫','😕','😐','🙂','😄'];
+    const beforeFace = faces[(last.moodBefore||1)-1] || '😐';
+    const afterFace = last.moodAfter ? faces[last.moodAfter-1] : '—';
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal diff-modal">
+        <h3>${esc(t('focus.diff.title'))}</h3>
+        <div class="diff-row">
+          <div><span class="muted small">${esc(t('focus.diff.before'))}</span><div class="diff-emoji">${beforeFace}</div></div>
+          <span class="diff-arrow">→</span>
+          <div><span class="muted small">${esc(t('focus.diff.after'))}</span><div class="diff-emoji">${afterFace}</div></div>
+        </div>
+        <textarea id="diffNote" rows="2" placeholder="${esc(t('focus.diff.ph'))}">${esc(last.difference||'')}</textarea>
+        <div class="row" style="margin-top:10px;justify-content:flex-end">
+          <button class="btn ghost" id="diffSkip">${esc(t('common.skip'))}</button>
+          <button class="btn primary" id="diffSave">${esc(t('focus.diff.save'))}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    document.getElementById('diffSave').addEventListener('click', ()=>{
+      const note = (document.getElementById('diffNote').value||'').trim();
+      Store.update(s=>{ const x=s.sessions[s.sessions.length-1]; if(x) x.difference=note; });
+      close();
+    });
+    document.getElementById('diffSkip').addEventListener('click', close);
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+    document.getElementById('diffNote')?.focus();
   }
 
   window.showMoodModal = showMoodModal;
+  window.showDifferenceModal = showDifferenceModal;
   // ---------- exports ----------
   window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
