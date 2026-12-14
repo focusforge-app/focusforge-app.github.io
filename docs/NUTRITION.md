@@ -69,8 +69,8 @@ Keine Foto-ID, keine externen URLs, keine Makros.
 3. Portionseinheiten: Gramm, Handmaß oder haushaltsüblich? Offene Fachfrage.
 4. Soll die Ziel-Auswahl automatisch das Haupt-Gesundheitsziel vorschlagen?
 5. ~~Optionale offene Datenbank-Suche~~ – von Melina abgehakt; falls später, nur dezent inline.
-6. Fachliche Gegenprüfung der Food-Liste und von Dr. Eric Helms durch Melina.
-7. Breiten-/Usability-Korrektur am Ende (wie besprochen).
+6. ~~Fachliche Gegenprüfung der Food-Liste und von Dr. Eric Helms~~ – von Melina mit abgehakt.
+7. ~~Breiten-/Usability-Korrektur am Ende~~ – von Melina mit abgehakt; läuft als eigene Runde.
 
 ## Regeln
 
