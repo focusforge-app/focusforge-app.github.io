@@ -1822,7 +1822,10 @@
         <div class="card food-link-card">
           <h3>🥗 Food – Ernährungsprotokoll</h3>
           <p class="muted small">Essen ist ein eigener Ort geworden. Kurz notieren, ohne Bewertung.</p>
-          <button class="btn ghost small" id="healthToFood" style="margin-top:8px">Zum Foodtracker →</button>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost small" id="healthToFood">Zum Foodtracker →</button>
+            <button class="btn ghost small" id="healthToNc">7-Tage-Check in den Selbsttests →</button>
+          </div>
         </div>
         <div class="card">
           <h3>Dein Gesundheitsziel</h3>
@@ -1915,6 +1918,7 @@
       </section>
     `);
     document.getElementById('healthToFood')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
+    document.getElementById('healthToNc')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('selftests'); });
     document.querySelectorAll('.health-goal-btn').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ s.user.healthGoal = b.dataset.goal; });
       AudioFX.success(); Confetti.burst();
@@ -2476,6 +2480,7 @@
 
   // ---------- Self-Tests view ----------
   function selftests(){
+    const st = Store.get();
     const tests = [
       { id:'adhd', name:'ADHS-Selbsttest', desc:'Aufmerksamkeitsdefizit-/Hyperaktivitäts-Screening (keine Diagnose).', questions:[
         'Ich habe Schwierigkeiten, bei Aufgaben konzentriert zu bleiben.',
@@ -2690,6 +2695,15 @@
     // state for current test
     let currentTest = null;
     let testAnswers = {};
+    // 7-Tage-Bewusstseins-Check: klein, lokal, kein Score
+    const nc = st.nutritionCheck;
+    const ncStart = nc?.startedAt ? new Date(nc.startedAt) : null;
+    const ncDays = ncStart ? Array.from({length:7},(_,i)=>{
+      const d = new Date(ncStart.getTime()+i*86400000);
+      const key = d.toISOString().slice(0,10);
+      return {key, label:d.toLocaleDateString(undefined,{day:'2-digit',month:'2-digit'}), text:(nc.notes||{})[key]||''};
+    }) : [];
+    const ncFilled = ncDays.filter(d=>d.text.trim()).length;
     html(`
       <section class="view selftests">
         <div class="hero">
@@ -2699,6 +2713,31 @@
         <div class="card" style="background:linear-gradient(135deg,#3a1a1a,var(--card));border-color:#ef4444">
           <p class="muted small">⚠️ <strong>Wichtiger Hinweis:</strong> Diese Tests sind Selbsteinschätzungen, keine Diagnosen. Sie ersetzen keine medizinische oder psychologische Beratung. Bei gesundheitlichen Beschwerden wende dich an einen Arzt oder Therapeuten.</p>
         </div>
+        <div class="card nc-card" id="ncCard">
+          <h3>🩺 Gesundheitstests</h3>
+          <p class="muted small">Kein Score. Sieben Tage bewusst hinschauen – zur Bewusstseinsbildung, nicht zur Bewertung.</p>
+          ${!nc ? `<button class="btn primary small" id="ncStartBtn" style="margin-top:8px">7-Tage-Check starten</button>` : `
+            <p class="muted small" style="margin-top:8px">${ncFilled}/7 notiert.</p>
+            <div class="nc-days">
+              ${ncDays.map((d,i)=>`
+                <div class="nc-day">
+                  <span class="muted small">${i+1}/7 · ${esc(d.label)}</span>
+                  <input data-ncday="${esc(d.key)}" value="${esc(d.text)}" placeholder="Was ist dir aufgefallen?" />
+                </div>
+              `).join('')}
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn ghost small" id="ncSaveBtn">Notizen speichern</button>
+              <button class="btn primary small" id="ncReflectBtn">${nc.reflection?'Reflexion ansehen':'Woche abschließen'}</button>
+            </div>
+            <div id="ncReflectBox" style="display:${nc.reflection?'block':'none'};margin-top:12px">
+              ${['Was ist dir beim Essen aufgefallen, das du vorher nicht gesehen hast?','Wann warst du wirklich aufmerksam?','Was möchtest du weiter beobachten?'].map((q,i)=>`
+                <div class="field"><label>${esc(q)}</label><textarea data-ncr="${i}" rows="2" placeholder="Optional – nur für dich">${esc((nc.reflection||[])[i]||'')}</textarea></div>
+              `).join('')}
+              <button class="btn primary small" id="ncReflectSave" style="margin-top:8px">Reflexion speichern</button>
+            </div>
+          `}
+        </div>
         <div id="testList" class="card">
           <h3>Verfügbare Tests</h3>
           <div class="test-grid">
@@ -2707,10 +2746,38 @@
         </div>
         <div id="testArea" style="display:none"></div>
         <div id="testResult" style="display:none"></div>
+        <p class="muted small nc-footer">Für Unterstützung bei der Selbstreflektion nutze unser <button class="link-btn" id="ncFoodFooter">Foodtool →</button></p>
       </section>
     `);
     // store tests globally for access
     window._selfTests = tests;
+    // 7-Tage-Check – still, ohne Bewertung
+    const saveNcNotes = ()=>{
+      const out={};
+      document.querySelectorAll('[data-ncday]').forEach(i=>{ out[i.dataset.ncday]=i.value.trim(); });
+      Store.update(s=>{
+        if(!s.nutritionCheck) s.nutritionCheck={startedAt:new Date().toISOString(),notes:{},reflection:null};
+        s.nutritionCheck.notes=out;
+      });
+    };
+    document.getElementById('ncStartBtn')?.addEventListener('click', ()=>{
+      Store.update(s=>{ s.nutritionCheck={startedAt:new Date().toISOString(),notes:{},reflection:null}; });
+      AudioFX.click(); selftests();
+    });
+    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); selftests(); });
+    document.getElementById('ncReflectBtn')?.addEventListener('click', ()=>{
+      saveNcNotes();
+      const box=document.getElementById('ncReflectBox');
+      if(box) box.style.display='block';
+      box?.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    document.getElementById('ncReflectSave')?.addEventListener('click', ()=>{
+      const vals=[...document.querySelectorAll('[data-ncr]')].map(t=>t.value.trim());
+      Store.update(s=>{ if(s.nutritionCheck) s.nutritionCheck.reflection=vals; });
+      AudioFX.success();
+      if(typeof window.showFoodBridge==='function') window.showFoodBridge();
+    });
+    document.getElementById('ncFoodFooter')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
     document.querySelectorAll('.test-btn').forEach(b=>{
       b.addEventListener('click', ()=>{
         const test = tests.find(t=>t.id===b.dataset.test);
@@ -4172,6 +4239,27 @@
 
   window.showMoodModal = showMoodModal;
   window.showDifferenceModal = showDifferenceModal;
+  // Kleine Brücke nach der Selbstreflektion – bleibt in der App, führt nicht in ein Popup-Fenster weg.
+  function showFoodBridge(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>Der größere Tracker wartet</h3>
+        <p class="muted small">Du hast sieben Tage hingeschaut. Im Foodtool kannst du weiter notieren – ohne Bewertung, in deinem Tempo.</p>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="fbLater">Später</button>
+          <button class="btn primary" id="fbOpen">Food öffnen →</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    document.getElementById('fbLater').addEventListener('click', close);
+    document.getElementById('fbOpen').addEventListener('click', ()=>{ close(); App.navigate('food'); });
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+  }
+  window.showFoodBridge = showFoodBridge;
+
   // ---------- Food – einfaches, lokales Ernährungsprotokoll (ohne Foto, ohne API) ----------
   function food(){
     const st = Store.get();

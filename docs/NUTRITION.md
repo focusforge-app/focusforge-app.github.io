@@ -27,6 +27,16 @@ Sätze, die gelten:
   das Ziel nicht – sie steht daneben. Das ist der „die haben ja auch Ziele"-Punkt.
 - Verlinkung: Gesundheits-View hat eine Karte „🥗 Food – Ernährungsprotokoll".
 
+## 7-Tage-Bewusstseins-Check (Gesundheitstests)
+
+In `Selbsttests` gibt es jetzt einen Abschnitt **🩺 Gesundheitstests** mit einem
+7-Tage-Check: pro Tag eine kurze Notiz („Was ist dir aufgefallen?"), lokal gespeichert
+in `nutritionCheck`. Kein Score, keine Auswertung, keine Diagnose. Am Ende gibt es drei
+Reflektionsfragen; danach öffnet eine kleine Brücke mit dem Hinweis auf den größeren
+Tracker (Foodtool). Ganz unten steht dauerhaft klein:
+*„Für Unterstützung bei der Selbstreflektion nutze unser Foodtool →"*.
+Der Hinweis ist dezent und führt nicht aus der App/Session heraus.
+
 ## Bewusste Entscheidungen
 
 - **Foto erst einmal raus.** Kein IndexedDB, kein Upload. Ein Foto kann später
@@ -36,8 +46,9 @@ Sätze, die gelten:
   mit 403. Wir bauen **keinen** paid/key-basierten Dienst und verlangen keinen Key.
 - **Gewählte freie Lösung:** offline mitgelieferte Liste statt externer Datenbank.
   Sie funktioniert offline, ohne Konto, ohne Netz, ohne Datensammlung.
-- **Optional später:** eine offene, key-freie Datenbank (z. B. Open Food Facts,
-  Fertigprodukte/Barcode) – nur opt-in, vor dem Bau erneut prüfen.
+- **Optional später (von Melina abgehakt):** eine offene, key-freie Datenbank
+  (z. B. Open Food Facts, Fertigprodukte/Barcode) – nur opt-in, **dezent inline**,
+  ohne die App oder die Session zu verlassen. Nicht jetzt gebaut.
 - **Ressourcen:** Ido Portal bleibt, Liebscher & Bracht ist raus, Dr. Eric Helms
   ist rein (siehe `docs/RESOURCES.md`).
 
@@ -57,7 +68,7 @@ Keine Foto-ID, keine externen URLs, keine Makros.
    Bewertungs-Dashboard wird.
 3. Portionseinheiten: Gramm, Handmaß oder haushaltsüblich? Offene Fachfrage.
 4. Soll die Ziel-Auswahl automatisch das Haupt-Gesundheitsziel vorschlagen?
-5. Optionale offene Datenbank-Suche – nur falls gewünscht und key-frei.
+5. ~~Optionale offene Datenbank-Suche~~ – von Melina abgehakt; falls später, nur dezent inline.
 6. Fachliche Gegenprüfung der Food-Liste und von Dr. Eric Helms durch Melina.
 7. Breiten-/Usability-Korrektur am Ende (wie besprochen).
 
