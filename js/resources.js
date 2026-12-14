@@ -3,12 +3,12 @@
 // Fachliche Ergänzungen: Melina (Physio, PT, Med-Trainer, Ernährungsberaterin).
 window.FF_RESOURCES = [
   {
-    id: 'liebscher-bracht',
-    name: 'Liebscher & Bracht',
-    url: 'https://www.youtube.com/@Liebscher.Bracht',
-    area: 'Schmerz & Beweglichkeit',
-    when: 'Wenn der Körper spannt oder schmerzt und du eine erste Orientierung suchst.',
-    note: 'Übungen für viele Körperbereiche. Kanal mit YouTube-Health-Siegel. Kein Ersatz für Diagnose.'
+    id: 'eric-helms',
+    name: 'Dr. Eric Helms',
+    url: 'https://www.youtube.com/@EricHelms',
+    area: 'Ernährung & Evidenz',
+    when: 'Wenn du Ernährung sachlich und ohne Hype verstehen willst – ruhig, klar, fachlich.',
+    note: 'PhD in Sportnahrung, Mitautor der „Muscle & Strength Pyramid: Nutrition". Freie Videos, kein Produkt-Tracking. Fachliche Gegenprüfung durch Melina steht noch aus.'
   },
   {
     id: 'strong-und-flex',

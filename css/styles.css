@@ -254,6 +254,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .home-more-body{padding:0 10px 10px}
 .home-more-body .card{margin-top:8px}
 .goal-still{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px dashed var(--accent2)}
+.dd-sub{padding-left:30px!important;font-size:12px;opacity:.9}
+.food-quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.food-chip{background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:4px 8px;font-size:11px;cursor:pointer}
+.food-chip:hover{border-color:var(--accent)}
+.meal-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px}
+.meal-top{display:flex;align-items:center;gap:8px}
+.meal-top strong{flex:1;font-size:13px}
+.meal-emoji{font-size:16px}
+.meal-meta{font-size:11px;color:var(--muted);margin-top:4px;padding-left:24px}
+.meal-note{font-size:11px;color:var(--muted);font-style:italic;margin-top:6px;padding-left:24px}
 .diff-modal{text-align:left}
 .diff-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
 .diff-emoji{font-size:30px;line-height:1.2;margin-top:4px}

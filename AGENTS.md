@@ -36,6 +36,7 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - One-screen rule: wenn der Mensch etwas nicht beantwortet, liegt es oft daran, dass
   er nur einen Screen sieht. Gern erinnern, außer es ist völlig trivial.
 - Optionaler Zugang oben rechts. Kein Pflicht-Login. Passwort nicht wiederherstellbar.
+- **Jede Antwort endet mit „Noch übrig:"** – einer kurzen Liste offener Punkte. Nie weglassen.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`
@@ -59,6 +60,7 @@ js/app.js           router, dropdown, guide, install, journey bar
 js/config.js        constants, profiles
 js/sync.js          optional Supabase sync
 js/resources.js     curated expert resources
+js/foods.js         offline curated food list for the Food view (no API, no photos)
 sw.js               service worker (bump cache on every deploy)
 manifest.json       PWA manifest
 assets/             icons

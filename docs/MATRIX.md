@@ -28,6 +28,9 @@ Der „Ein-Gedanke-raus" ist **optional**, nie Pflicht (sonst zweites Journal, d
 ## Arbeitsregel mit dem Menschen
 Er antwortet manchmal nicht auf alles – dann hat er **nur einen Screen** und sieht nicht alles gleichzeitig. Kein Versäumnis. **Ich erinnere ihn gern an offene Punkte, sobald sie nicht völlig trivial sind.** Triviales einfach selbst erledigen, kein Trubel darum machen.
 
+## Am Ende IMMER sagen, was noch übrig ist
+Jede Antwort endet mit einer kurzen, konkreten Liste **„Noch übrig:"** – auch wenn sie nur einen Punkt hat. Nicht im Kopf behalten, hinschreiben. Kein Druck, sondern Übersicht: der Mensch soll nie raten müssen, was offen ist.
+
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**
 

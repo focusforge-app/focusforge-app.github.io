@@ -1819,6 +1819,11 @@
             `).join('')}
           </div>
         </div>
+        <div class="card food-link-card">
+          <h3>🥗 Food – Ernährungsprotokoll</h3>
+          <p class="muted small">Essen ist ein eigener Ort geworden. Kurz notieren, ohne Bewertung.</p>
+          <button class="btn ghost small" id="healthToFood" style="margin-top:8px">Zum Foodtracker →</button>
+        </div>
         <div class="card">
           <h3>Dein Gesundheitsziel</h3>
           <p class="muted small">Wähle einen Schwerpunkt (du kannst ihn später ändern).</p>
@@ -1909,6 +1914,7 @@
         </div>
       </section>
     `);
+    document.getElementById('healthToFood')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
     document.querySelectorAll('.health-goal-btn').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ s.user.healthGoal = b.dataset.goal; });
       AudioFX.success(); Confetti.burst();
@@ -4166,8 +4172,79 @@
 
   window.showMoodModal = showMoodModal;
   window.showDifferenceModal = showDifferenceModal;
+  // ---------- Food – einfaches, lokales Ernährungsprotokoll (ohne Foto, ohne API) ----------
+  function food(){
+    const st = Store.get();
+    const lang = (window.Store && window.Store.get('lang')) || 'de';
+    const foods = window.FF_FOODS || [];
+    const foodName = f => (f.name && (f.name[lang] || f.name.de)) || f.id;
+    const today = todayKey();
+    const meals = (st.meals||[]).filter(m=>m.date===today);
+    const types = [['frueh','Frühstück','🌅'],['mittag','Mittagessen','☀️'],['abend','Abendessen','🌙'],['snack','Snack','🍎'],['getraenk','Getränk','🥤']];
+    const typeOf = k => types.find(t=>t[0]===k) || types[3];
+    const goals = (st.goals||[]).filter(g=>g.status!=='obsolete');
+    html(`
+      <section class="view food">
+        <div class="hero"><h1>🥗 Food</h1><p class="muted">Was war da?</p></div>
+        <div class="card food-add">
+          <h3>Mahlzeit hinzufügen</h3>
+          <p class="muted small">Kein Zählen, kein Bewerten. Ein Spiegel deiner Mahlzeiten.</p>
+          <div class="row" style="margin-top:8px">
+            <select id="mealType" style="width:auto">${types.map(t=>`<option value="${t[0]}">${t[2]} ${esc(t[1])}</option>`).join('')}</select>
+            <input id="mealText" list="foodList" type="text" placeholder="Was war es?" style="flex:1" />
+            <button class="btn primary small" id="mealSave">Notieren</button>
+          </div>
+          <datalist id="foodList">${foods.map(f=>`<option value="${esc(foodName(f))}"></option>`).join('')}</datalist>
+          <div class="food-quick">
+            <span class="muted small">Häufige Lebensmittel</span>
+            ${foods.slice(0,8).map(f=>`<button class="link-btn food-chip" data-food="${esc(foodName(f))}">${esc(foodName(f))}</button>`).join('')}
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label>Ziel zuordnen (optional)</label>
+            <select id="mealGoal"><option value="">Kein Ziel</option>${goals.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('')}</select>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <textarea id="mealNote" rows="2" placeholder="Was war daran? (nur für dich)"></textarea>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Heute</h3>
+          ${meals.length ? meals.map(m=>{
+            const ty = typeOf(m.type);
+            const g = goals.find(x=>String(x.id)===String(m.goalId));
+            return `<div class="meal-item">
+              <div class="meal-top"><span class="meal-emoji">${ty[2]}</span><strong>${esc(m.text)}</strong><span class="muted small">${esc(m.time||'')}</span><button class="icon-btn" data-meal-del="${esc(m.id)}" title="Entfernen">🗑️</button></div>
+              <div class="meal-meta">${esc(ty[1])}${g?' · 🎯 '+esc(g.title):''}</div>
+              ${m.note?`<div class="meal-note">„${esc(m.note)}"</div>`:''}
+            </div>`;
+          }).join('') : '<p class="muted small">Noch keine Mahlzeit heute.</p>'}
+        </div>
+        <p class="muted small" style="text-align:center;margin-top:14px">Kein Konto. Kein Upload. Kein Urteil.</p>
+      </section>`);
+    document.querySelectorAll('.food-chip').forEach(b=> b.addEventListener('click', ()=>{
+      const i=document.getElementById('mealText');
+      if(i){ i.value=b.dataset.food; i.focus(); }
+    }));
+    document.getElementById('mealSave')?.addEventListener('click', ()=>{
+      const text=(document.getElementById('mealText').value||'').trim();
+      if(!text){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.meals) s.meals=[];
+        s.meals.push({id:Date.now(), date:todayKey(), time:new Date().toTimeString().slice(0,5),
+          type:document.getElementById('mealType').value,
+          goalId:document.getElementById('mealGoal').value,
+          text, note:(document.getElementById('mealNote').value||'').trim()});
+      });
+      AudioFX.success(); toast('Mahlzeit notiert'); food();
+    });
+    document.querySelectorAll('[data-meal-del]').forEach(b=> b.addEventListener('click', ()=>{
+      Store.update(s=>{ if(s.meals) s.meals=s.meals.filter(m=>String(m.id)!==b.dataset.mealDel); });
+      food();
+    }));
+  }
+
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

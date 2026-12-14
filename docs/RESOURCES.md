@@ -5,12 +5,20 @@ Hier liegt die Essenz, damit sie nicht verloren geht. Fachlich ergänzt von Meli
 (Physiotherapeutin, Personal Trainerin, Medizinische Trainerin, Gruppen-Fitness,
 Aqua-Trainerin, Ernährungsberaterin).
 
-## Liebscher & Bracht
-**App-Zeile:** Wenn der Körper spannt oder schmerzt und du eine erste Orientierung suchst.
+**Änderung 2026-12-14 (Melina):** Liebscher & Bracht ist bewusst **raus**, Ido Portal
+bleibt **drin**, Dr. Eric Helms kommt **rein** – weil Ernährung jetzt ein eigener
+Menüpunkt wird. Die frühere „JA"-Einschätzung zu Liebscher & Bracht bleibt historisch
+gültig, die Quelle wird aber nicht mehr in der App gezeigt.
 
-- Offizieller Kanal: https://www.youtube.com/@Liebscher.Bracht
-- YouTube-Health-Siegel; fachgeprüfte Inhalte, Übungen für viele Körperbereiche.
-- **Melina:** „JA" zur Einordnung. Keine Korrektur nötig.
+## Dr. Eric Helms
+**App-Zeile:** Wenn du Ernährung sachlich und ohne Hype verstehen willst – ruhig, klar, fachlich.
+
+- Offizieller Kanal: https://www.youtube.com/@EricHelms
+- PhD in Sportnahrung, Mitautor von „The Muscle and Strength Pyramid: Nutrition".
+  Frei zugängliche Videos, keine Produkt-Schaltung, kein Heilversprechen.
+- **Warum von mir gewählt:** er passt zur Strong-&-Flex-Linie – wenig sinnloser Stuff,
+  professionell und sympathisch, Mindset inklusive. Kein Affiliate, kein Funnel.
+- **Offen:** Melinas fachliche Gegenprüfung steht noch aus. Nicht als ihre Empfehlung ausgeben.
 
 ## Strong & Flex
 **App-Zeile:** Wenn du fitter und beweglicher werden willst – ohne sinnlosen Stuff, mit natürlichen Bewegungsmustern.
