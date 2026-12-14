@@ -1,0 +1,84 @@
+# FocusForge – Agent Instructions
+
+## Project Overview
+Vanilla JS PWA for focus, gratitude and self-awareness. Offline-first, no build step,
+deployed to GitHub Pages. UI languages are a fixed set: **DE / EN / ES**. No runtime
+machine translation, no forced account; Supabase access is optional and opt-in.
+
+## Key Commands
+- **Run locally**: open `index.html` directly, or serve the folder (`npx serve .`)
+- **Deploy**: push to `main` → GitHub Pages serves from root
+- **Every deploy**: bump `const CACHE = 'focusforge-vXX'` in `sw.js`
+
+## Architecture
+- `index.html` loads scripts in this order: `i18n.js` → `i18n-strings.js` → `config.js`
+  → `sync.js` → `resources.js` → `store.js` → `methods.js` → `audio.js` → `confetti.js`
+  → `views.js` → `app.js`
+- **State**: `Store` (localStorage wrapper) in `js/store.js`, key `focusforge_state_v1`
+- **Routing**: `App.navigate(view)` in `js/app.js`; views are functions in `window.Views`
+- **i18n**: dictionaries `de`/`en`/`es` in `js/i18n.js`; hardcoded-string map in
+  `js/i18n-strings.js` (also `de`/`en`/`es`). Language button cycles de → en → es.
+  Method names/descriptions exist only in de/en and fall back to **de** for es.
+- **Methods**: 20 in `js/methods.js` (`window.METHODS`, `methodById`, `methodName`, `methodDesc`)
+- **Views**: Home, Mindset, Fokus, Aufgaben, Tagebuch, Gesundheit, Insights,
+  Einstellungen, Gateway, Schattenarbeit, Wahre Alchemie, Selbsttests, Beziehungen,
+  Ziele & Vision, Finanzen, Lernen, Kreativität, Habits, Gesamt/Map
+- **Resources**: static curated links in `js/resources.js` – no affiliates, no tracking
+
+## Current principles (non-negotiable)
+- Tiefe statt Breite. Keine 20. App, keine neuen Themenfelder.
+- Spiegel statt Führung – wir sagen nicht, was zu tun ist.
+- Kein Funnel, kein Popup, kein Gating. Alles ist frei erreichbar.
+- Dankbarkeit ist der Standard-Start. Journey: Dankbarkeit → Fokus → Aufgabe →
+  Tagebuch → Gesundheit → Sehen. Schritte sind anklickbar, nicht freigeschaltet.
+- Gesundheit ist eine Journey-Stufe, **nicht** hinter Bedingungen.
+- Kein Schuld-Tracking, kein "Streak stirbt", kein Leaderboard.
+- One-screen rule: wenn der Mensch etwas nicht beantwortet, liegt es oft daran, dass
+  er nur einen Screen sieht. Gern erinnern, außer es ist völlig trivial.
+- Optionaler Zugang oben rechts. Kein Pflicht-Login. Passwort nicht wiederherstellbar.
+
+## Critical patterns
+- Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`
+- Feedback: `toast(msg)`, `AudioFX.click/success/chime()`, `Confetti.burst()`
+- Mutations: `Store.update(s => { s.key = val })` → saves automatically
+- After XP changes: `recalcLevel(s)`
+- `navigate()` has an error boundary and redirects to onboarding if `!st.onboarded`
+
+## File structure
+```
+index.html          structure, topbar, dropdown
+css/styles.css      dark/light, responsive
+js/i18n.js          DE/EN/ES dictionaries
+js/i18n-strings.js  translation map for hardcoded strings
+js/store.js         State (defaultState includes lang, planSteps, startChoice, _lastMoodWhy)
+js/methods.js       20 methods
+js/audio.js         Web Audio (SFX + ambient), opt-in
+js/confetti.js      confetti
+js/views.js         all views
+js/app.js           router, dropdown, guide, install, journey bar
+js/config.js        constants, profiles
+js/sync.js          optional Supabase sync
+js/resources.js     curated expert resources
+sw.js               service worker (bump cache on every deploy)
+manifest.json       PWA manifest
+assets/             icons
+docs/               theory and working notes
+```
+
+## Common tasks
+- **Add a view**: function in `views.js`, register in `window.Views`, add to dropdown
+- **Add a method**: `window.METHODS` entry with `id`, `icon`, `color`, `dur`, `bestFor`,
+  `name{de,en}`, `desc{de,en}`
+- **Add UI text**: prefer `data-i18n` + key in both i18n files; for hardcoded strings add
+  a DE/EN/ES entry to `js/i18n-strings.js`
+- **Change state shape**: update `defaultState` in `store.js`
+
+## Gotchas
+- Service worker caches aggressively – always bump `sw.js` on deploy
+- `navigate()` redirects to onboarding when `!st.onboarded` – test with cleared localStorage
+- Dropdown accordion: one group open at a time (`app.js`)
+- Install prompt: onboarded + 3+ sessions + not dismissed
+- Daily reminder: `Notification` API, requires permission
+- Sound off by default (`settings.soundOptIn`)
+- Mood-why note is stored quietly in `_lastMoodWhy` – no toast, no scoring
+- `isHealthUnlocked()` in `app.js` is a legacy helper and is **not** used for gating

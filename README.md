@@ -2,24 +2,43 @@
 
 **Live:** https://focusforge-app.github.io/ · **Kurzlink:** https://v.gd/focusforge
 
-Besiege Prokrastination – bewusst und unterbewusst. Eine zweisprachige (DE/EN), offline-fähige Web-App mit 18 wissenschaftlich fundierten Methoden.
+Ein stilles, offline-fähiges Werkzeug für Fokus, Dankbarkeit und Selbstwahrnehmung.
+Kein Konto nötig. Keine Daten an Dritte. **DE / EN / ES.**
 
-## Features
-- 🎯 **One Thing** – automatisch der wichtigste nächste Schritt
-- 🧰 **18 Methoden**: Pomodoro, 5-Minuten-Regel, Eat the Frog, Body Doubling, Temptation Bundling, Implementation Intentions, …
-- ✅ **Aufgaben** mit kleinstem nächsten Schritt, Priorität, Tags, Aufteilung
-- 🎯 **Fokus-Session** mit Timer, Atem-Ritual, Ablenkungs-Parkplatz, Umgebungsgeräusch
-- 📊 **Insights**: Streaks (mit Grace-Day), XP/Level, Abzeichen, Wochenrückblick, Export/Import
-- 🌐 **Zweisprachig** DE/EN, Dark/Light, PWA (offline, installierbar)
-- 🔒 **Lokal** – alle Daten bleiben im Browser
+## Was drin ist
+
+- 🌱 **Start:** drei Wege rein – positives Mindset, Stimmung, Ziele oder Innenwelt. Keiner ist Pflicht.
+- 🗺️ **Mein Plan:** Schritt 1 + optionale weitere Schritte, jeder als 5-Min-Fokus-Session anklickbar.
+- 🎯 **20 Fokus-Methoden** mit Timer, Atem-Ritual, Parkplatz und Implementierungs-Intention.
+- ✅ **Aufgaben** mit kleinstem nächsten Schritt, Priorität und Aufteilung.
+- 📓 **Dankbarkeits-Journal** und Tagebuch – der Anfang ist überall Dankbarkeit.
+- 💚 **Gesundheit** als Ergebnis, nicht als Aufgabe: Framework, Tracker, optionaler Körper-Check, kuratierte Experten-Quellen.
+- 🌑 **Innenwelt:** 13 Selbsttests, Schattenarbeit, Wahre Alchemie, Gateway.
+- 🎯 **Ziele & Vision:** ein Hauptziel, max. 3 Sidequests, WARUM, Check-ins, Langzeit-Visionen.
+- 🛟 **Hilfe:** Prompt kopieren und bei einer KI der Wahl einfügen – die KI fragt, sie führt nicht.
+- 📊 **Insights:** Muster, Streak mit Schutz-Tag, XP/Level, Export/Import.
+- 🔑 **Optionaler Zugang** oben rechts – nie erforderlich, Passwort nicht wiederherstellbar.
+
+## Prinzipien
+
+Tiefe statt Breite. Spiegel statt Führung. Kein Funnel, kein Gating, kein Schuld-Tracking.
+Die App schreit nicht – sie wartet.
 
 ## Hosting (GitHub Pages)
-1. Repo erstellen, Dateien pushen.
+
+1. Dateien nach `main` pushen.
 2. Settings → Pages → Source: `main` / root.
-3. App unter `https://<user>.github.io/focus-forge/`.
+3. Ausgeliefert wird unter `https://focusforge-app.github.io/`.
 
 ## Lokal starten
-Einfach `index.html` im Browser öffnen (oder `npx serve .`).
+
+`index.html` im Browser öffnen (oder `npx serve .`). Service Worker bei jedem Deploy in
+`sw.js` bumpen.
 
 ## Theorie
-Prokrastination ist kein Faulheits-, sondern ein Emotionsregulationsproblem (Sirois & Pychyl). FocusForge adressiert die Ursachen: Aufgabenaversivität, Present Bias, Perfektionismus, Überforderung, fehlende Klarheit – über Methoden, Umgebung, Gamification und Selbstmitgefühl.
+
+Prokrastination ist kein Faulheits-, sondern ein Emotionsregulationsproblem (Sirois & Pychyl).
+FocusForge adressiert Aufgabenaversivität, Present Bias, Perfektionismus, Überforderung und
+fehlende Klarheit – über Methoden, Umgebung und Selbstmitgefühl.
+Die Arbeitsregeln liegen in `docs/WORKING-PRINCIPLES.md` und `docs/MATRIX.md`,
+die fachliche Einordnung der Ressourcen in `docs/RESOURCES.md`.
