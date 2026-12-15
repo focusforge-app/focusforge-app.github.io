@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<!-- FocusForge Partner page (unlisted). Contact target: edit CONTACT in the CONFIG script below. -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>FocusForge Partner</title>
+<meta name="description" content="FocusForge for coaches: free, no account, no funnel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script>
+/* ================= CONFIG =================
+   Set ONE contact target before publishing:
+   email:    e.g. "partner@example.com"  -> submit opens a prefilled mailto
+   whatsapp: e.g. "491701234567" (international, digits only) -> wa.me link
+   If both stay empty, the page offers "copy request" instead. */
+const CONTACT = { email: "brotjohn@proton.me", whatsapp: "" };
+/* =============== END CONFIG =============== */
+</script>
+<style>
+:root{--bg:#0b0d1a;--bg2:#11142a;--card:#161a33;--card2:#1c2142;--fg:#e8eaf6;--muted:#aab1d6;--border:#2a2f55;--accent:#5eead4;--accent2:#f59e0b;--pink:#f472b6;--purple:#a78bfa;--danger:#f87171;--success:#4ade80;--radius:16px;--radius-sm:10px;--shadow:0 10px 30px rgba(0,0,0,.35);--font:'Inter',system-ui,sans-serif;--display:'Space Grotesk','Inter',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--fg);line-height:1.6;overflow-x:hidden;background:radial-gradient(1200px 600px at 10% -10%,#1e2a5a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#2a1a4a 0%,transparent 60%),var(--bg)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;position:sticky;top:0;z-index:50;background:rgba(11,13,26,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:18px}
+.brand .mark{font-size:22px}.brand .tag{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;border:1px solid var(--accent);border-radius:999px;padding:2px 10px}
+.langs{display:flex;gap:6px}
+.lang-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 14px;cursor:pointer;font-family:var(--font);font-weight:600;font-size:13px}
+.lang-btn[aria-pressed="true"]{background:var(--accent);color:#0b0d1a;border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section{margin:56px 0}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.8px;color:var(--accent);font-weight:700;margin-bottom:10px}
+h1{font-family:var(--display);font-size:clamp(32px,5.5vw,54px);line-height:1.12;letter-spacing:-.5px;max-width:820px}
+h1 .hl{color:var(--accent)}
+h2{font-family:var(--display);font-size:clamp(24px,3.5vw,34px);letter-spacing:-.4px;margin-bottom:8px}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:720px;margin-top:16px}
+.sub{color:var(--muted);max-width:700px}
+.hero{padding:44px 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.badge{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.badge b{color:var(--accent)}
+.btn{display:inline-block;border:none;cursor:pointer;font-family:var(--font);font-weight:700;border-radius:999px;padding:14px 28px;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#2dd4bf);color:#0b0d1a;box-shadow:0 6px 20px rgba(94,234,212,.3)}
+.btn.ghost{background:var(--card2);color:var(--fg);border:1px solid var(--border)}
+.btn.small{padding:9px 18px;font-size:14px}
+.grid{display:grid;gap:14px;margin-top:24px}
+.grid.benefits{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid.steps{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card .icon{font-size:28px;margin-bottom:10px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:15px}
+.stepnum{font-family:var(--display);font-size:34px;font-weight:700;color:var(--accent2);line-height:1;margin-bottom:10px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:28px;justify-items:center}
+.phone{width:min(260px,86vw);background:#05060f;border:1px solid var(--border);border-radius:36px;padding:12px;box-shadow:var(--shadow)}
+.screen{background:radial-gradient(400px 220px at 10% -10%,#1e2a5a 0%,transparent 60%),var(--bg);border-radius:26px;padding:20px 16px;min-height:430px;display:flex;flex-direction:column;gap:12px}
+.notch{width:90px;height:5px;border-radius:99px;background:var(--border);margin:0 auto 4px}
+.scr-label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent);font-weight:700}
+.scr-title{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.25}
+.scr-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:13px;color:var(--muted)}
+.scr-card b{color:var(--fg)}
+.scr-btn{margin-top:auto;background:linear-gradient(135deg,var(--accent),#2dd4bf);color:#0b0d1a;text-align:center;font-weight:700;border-radius:999px;padding:12px;font-size:14px}
+.timer-ring{width:150px;height:150px;margin:14px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 0 68%,var(--card2) 68% 100%)}
+.timer-ring i{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-family:var(--display);font-size:30px;font-weight:700}
+.progress{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:66%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
+.checkrow{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.checkrow .done{color:var(--accent);font-weight:700}
+.trust{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--muted);font-size:15px;margin-top:18px}
+.trust b{color:var(--fg)}
+details{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin-top:8px;font-size:15px}
+form .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field .opt{font-weight:400}
+input,textarea{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--fg);padding:12px;border-radius:var(--radius-sm);font-family:var(--font);font-size:15px}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.err{font-size:13px;color:var(--danger);margin-top:6px;font-weight:600}
+.calwrap{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:14px;align-items:start}
+.weekdays,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.weekdays span{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;padding:4px 0}
+.day{background:var(--bg2);border:1px solid var(--border);color:var(--fg);border-radius:var(--radius-sm);padding:10px 2px;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:600}
+.day small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.day:hover:not(:disabled){border-color:var(--accent)}
+.day:disabled{opacity:.32;cursor:not-allowed}
+.day.active{background:var(--accent);color:#0b0d1a;border-color:var(--accent)}
+.day.active small{color:#0b0d1a}
+.day.has-pick{border-color:var(--accent2)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.slot{background:var(--card2);border:1px solid var(--border);color:var(--fg);border-radius:999px;padding:9px 18px;cursor:pointer;font-family:var(--font);font-weight:700;font-size:14px}
+.slot:hover:not(:disabled){border-color:var(--accent)}
+.slot:disabled{opacity:.4;cursor:not-allowed}
+.slot.picked{background:var(--accent2);color:#0b0d1a;border-color:var(--accent2)}
+.picklist{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.picklist h3{font-size:15px;margin-bottom:10px}
+.picklist ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;font-weight:600}
+.pick button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:2px 6px}
+.empty{color:var(--muted);font-size:14px}
+.msg{border-radius:var(--radius);padding:16px 20px;margin-top:18px;font-size:15px;display:none}
+.msg.show{display:block}
+.msg.error{background:rgba(248,113,113,.12);border:1px solid var(--danger);color:#fecaca}
+.msg.ok{background:rgba(74,222,128,.12);border:1px solid var(--success);color:#bbf7d0}
+.msg .btn{margin-top:12px}
+footer{border-top:1px solid var(--border);padding:26px 20px;text-align:center;color:var(--muted);font-size:14px}
+@media(max-width:820px){.calwrap{grid-template-columns:1fr}form .cols{grid-template-columns:1fr}section{margin:40px 0}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark" aria-hidden="true">⚡</span> FocusForge <span class="tag" data-i18n="brandTag">Partner</span></div>
+  <nav class="langs" aria-label="Language">
+    <button type="button" class="lang-btn" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow" data-i18n="heroEyebrow"></p>
+    <h1><span data-i18n="heroTitleA"></span> <span class="hl" data-i18n="heroTitleB"></span></h1>
+    <p class="lead" data-i18n="heroLead"></p>
+    <div class="badges">
+      <span class="badge">✓ <b data-i18n="badge1"></b></span>
+      <span class="badge">✓ <b data-i18n="badge2"></b></span>
+      <span class="badge">✓ <b data-i18n="badge3"></b></span>
+      <span class="badge">✓ <b data-i18n="badge4"></b></span>
+    </div>
+    <a class="btn primary" href="#kontakt" data-i18n="heroCta"></a>
+  </section>
+
+  <section aria-labelledby="benefitsH">
+    <p class="eyebrow" data-i18n="benefitsEyebrow"></p>
+    <h2 id="benefitsH" data-i18n="benefitsTitle"></h2>
+    <p class="sub" data-i18n="benefitsSub"></p>
+    <div class="grid benefits" id="benefitGrid"></div>
+  </section>
+
+  <section aria-labelledby="previewH">
+    <p class="eyebrow" data-i18n="previewEyebrow"></p>
+    <h2 id="previewH" data-i18n="previewTitle"></h2>
+    <p class="sub" data-i18n="previewSub"></p>
+    <div class="phones">
+      <div class="phone" role="img" data-i18n-aria="phone1Aria"><div class="screen">
+        <div class="notch"></div><p class="scr-label" data-i18n="p1Label"></p>
+        <p class="scr-title" data-i18n="p1Title"></p>
+        <div class="scr-card" data-i18n="p1Card"></div>
+        <div class="scr-card"><b data-i18n="p1Card2T"></b><br><span data-i18n="p1Card2"></span></div>
+        <div class="scr-btn" data-i18n="p1Btn"></div>
+      </div></div>
+      <div class="phone" role="img" data-i18n-aria="phone2Aria"><div class="screen">
+        <div class="notch"></div><p class="scr-label" data-i18n="p2Label"></p>
+        <p class="scr-title" data-i18n="p2Title"></p>
+        <div class="timer-ring"><i>3:24</i></div>
+        <div class="scr-card" data-i18n="p2Card"></div>
+        <div class="scr-btn" data-i18n="p2Btn"></div>
+      </div></div>
+      <div class="phone" role="img" data-i18n-aria="phone3Aria"><div class="screen">
+        <div class="notch"></div><p class="scr-label" data-i18n="p3Label"></p>
+        <p class="scr-title" data-i18n="p3Title"></p>
+        <div class="progress" aria-hidden="true"><i></i></div>
+        <p class="checkrow"><span class="done">✓</span><span data-i18n="p3Row1"></span></p>
+        <p class="checkrow"><span class="done">✓</span><span data-i18n="p3Row2"></span></p>
+        <p class="checkrow"><span aria-hidden="true">○</span><span data-i18n="p3Row3"></span></p>
+        <div class="scr-card" data-i18n="p3Card"></div>
+        <div class="scr-btn" data-i18n="p3Btn"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="stepsH">
+    <p class="eyebrow" data-i18n="stepsEyebrow"></p>
+    <h2 id="stepsH" data-i18n="stepsTitle"></h2>
+    <div class="grid steps" id="stepGrid"></div>
+    <div class="trust">
+      <span>🛡 <b data-i18n="trust1"></b></span>
+      <span>🌍 <b data-i18n="trust2"></b></span>
+      <span>📴 <b data-i18n="trust3"></b></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="faqH">
+    <p class="eyebrow" data-i18n="faqEyebrow"></p>
+    <h2 id="faqH" data-i18n="faqTitle"></h2>
+    <div id="faqList"></div>
+  </section>
+
+  <section id="kontakt" aria-labelledby="formH">
+    <p class="eyebrow" data-i18n="formEyebrow"></p>
+    <h2 id="formH" data-i18n="formTitle"></h2>
+    <p class="sub" data-i18n="formSub"></p>
+    <form id="partnerForm" novalidate style="margin-top:26px">
+      <div class="cols">
+        <div class="field">
+          <label for="fName"><span data-i18n="fName"></span> *</label>
+          <input id="fName" name="name" type="text" autocomplete="name" data-i18n-ph="fNamePh">
+          <p class="err" id="errName" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fPhone"><span data-i18n="fPhone"></span> <span class="opt" data-i18n="fOr"></span></label>
+          <input id="fPhone" name="phone" type="tel" autocomplete="tel" data-i18n-ph="fPhonePh">
+        </div>
+        <div class="field">
+          <label for="fEmail"><span data-i18n="fEmail"></span> <span class="opt" data-i18n="fOr"></span></label>
+          <input id="fEmail" name="email" type="email" autocomplete="email" data-i18n-ph="fEmailPh">
+          <p class="err" id="errContact" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fMsg"><span data-i18n="fMsg"></span> <span class="opt" data-i18n="fOptional"></span></label>
+          <textarea id="fMsg" name="message" rows="3" data-i18n-ph="fMsgPh"></textarea>
+        </div>
+      </div>
+
+      <fieldset style="border:none;margin-top:10px">
+        <legend style="font-weight:700;font-size:16px" data-i18n="calLegend"></legend>
+        <p class="hint" data-i18n="calHint"></p>
+        <div class="calwrap">
+          <div>
+            <div class="weekdays" id="weekdays" aria-hidden="true"></div>
+            <div class="cal" id="cal" role="group" data-i18n-aria="calAria"></div>
+            <p class="hint" id="slotHint"></p>
+            <div class="slots" id="slots" role="group" data-i18n-aria="slotsAria"></div>
+            <p class="err" id="errPicks" hidden></p>
+          </div>
+          <div class="picklist">
+            <h3 data-i18n="pickTitle"></h3>
+            <ul id="pickList"></ul>
+            <p class="empty" id="pickEmpty" data-i18n="pickEmpty"></p>
+            <p class="hint" id="pickCount"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="msg error" id="formError" role="alert" aria-live="assertive"></div>
+      <div class="msg ok" id="formOk" aria-live="polite"></div>
+      <button type="submit" class="btn primary" style="margin-top:22px" data-i18n="submit"></button>
+      <p class="hint" style="margin-top:10px" data-i18n="privacyHint"></p>
+    </form>
+  </section>
+</main>
+<footer><span data-i18n="footer"></span></footer>
+
+<script>
+"use strict";
+const SLOTS = ["09:00","11:00","14:00","16:00","18:00"];
+const MIN_PICKS = 2, MAX_PICKS = 3, DAYS = 28;
+
+const I18N = {
+de:{brandTag:"Partner",heroEyebrow:"Für Coaches, Gesundheits- & Persönlichkeits-Experten",
+heroTitleA:"Gib deinen Klienten einen Starthelfer.",heroTitleB:"Kostenlos. Ohne Haken.",
+heroLead:"FocusForge hilft Menschen, die prokrastinieren, in 5 Minuten anzufangen — mit einem Spiegel statt Druck, ohne Schuld-Tracking und ohne Account. Du gibst einfach den Link weiter. Zwischen deinen Sessions wirkt die App weiter.",
+badge1:"100 % kostenlos",badge2:"Kein Account nötig",badge3:"Kein Funnel",badge4:"Daten bleiben lokal",
+heroCta:"Partner werden — Gespräch wählen",
+benefitsEyebrow:"Warum Coaches FocusForge weitergeben",benefitsTitle:"Ein Werkzeug, das zu deiner Haltung passt",
+benefitsSub:"Kein Verkaufsdruck, keine versteckten Kosten für deine Klienten. Nur ein ruhiger, ehrlicher Begleiter für den Moment, in dem Anfangen schwerfällt.",
+benefits:[["🪞","Spiegel statt Druck","Die Reflexion zeigt Klienten ehrlich, was sie blockiert — ohne Bewertung, ohne Scham. Genau die Augenhöhe, die du in der Session lebst."],
+["⏱","5-Minuten-Start","Nicht „ändere dein Leben“, sondern: fünf Minuten. Klein genug, dass Widerstand keine Chance hat — groß genug für echten Fortschritt."],
+["🔓","Kein Account, kein Funnel","Klienten klicken auf „Weiter“ und sind drin. Keine Registrierung, keine E-Mail-Falle, kein Upsell. Dein Vertrauen bleibt unbeschädigt."],
+["🔒","Daten bleiben lokal","Alles wird auf dem Gerät gespeichert. Keine Cloud-Pflicht, kein Tracking, keine Weitergabe. Diskretion, die du versprechen kannst."],
+["🌍","DE · EN · ES","Die App spricht drei Sprachen — für deine Klienten, wo immer sie sind. Auch offline als PWA nutzbar."],
+["🤝","Du bleibst der Coach","FocusForge ersetzt dich nicht. Es hält zwischen den Terminen die Verbindung zu dem, was ihr gemeinsam erarbeitet habt."]],
+previewEyebrow:"Die App",previewTitle:"So fühlt sich FocusForge an",
+previewSub:"Drei Momente, die deine Klienten erleben: sich sehen, anfangen, Fortschritt spüren.",
+phone1Aria:"App-Vorschau: Reflexion, Dein Spiegel",p1Label:"Dein Spiegel",p1Title:"Was steht dir gerade im Weg?",
+p1Card:"Du bist nicht faul. Du bist überladen. Das ist ein Unterschied.",p1Card2T:"Deine eine Sache",p1Card2:"Nur der nächste kleine Schritt zählt.",p1Btn:"Weiter",
+phone2Aria:"App-Vorschau: 5-Minuten-Fokus-Timer",p2Label:"Fokus",p2Title:"Nur fünf Minuten. Mehr nicht.",p2Card:"Der Timer läuft. Alles andere darf warten.",p2Btn:"Pause",
+phone3Aria:"App-Vorschau: Fortschritt",p3Label:"Fortschritt",p3Title:"Du hast angefangen. Das zählt.",
+p3Row1:"Reflexion abgeschlossen",p3Row2:"5 Minuten Fokus geschafft",p3Row3:"Nächster kleiner Schritt",p3Card:"Kein Streak-Druck. Kein Schuldgefühl. Nur ehrlicher Fortschritt.",p3Btn:"Weiter geht’s",
+stepsEyebrow:"So funktioniert’s",stepsTitle:"In drei Schritten Partner",
+steps:[["Gespräch wählen","Such dir unten 2–3 Wunschtermine aus. Wir sprechen kurz und auf Augenhöhe — kein Verkaufsgespräch."],
+["Link bekommen","Du erhältst den FocusForge-Link für deine Klienten, auf Wunsch mit einer kurzen Empfehlungs-Formulierung für deine Kanäle."],
+["Weitergeben & wirken lassen","Klienten starten ohne Account. Du bleibst ihre Begleitung — die App ist nur der ruhige Helfer dazwischen."]],
+trust1:"Keine Tracker auf dieser Seite",trust2:"App in 3 Sprachen",trust3:"Offline nutzbar (PWA)",
+faqEyebrow:"Fragen",faqTitle:"Ehrliche Antworten",
+faq:[["Kostet mich oder meine Klienten das etwas?","Nein. FocusForge ist kostenlos, ohne Account und ohne versteckte Bezahlschranke. Wenn es später Zusatzangebote gibt, bleibt der Kern frei."],
+["Was passiert mit den Daten meiner Klienten?","Sie bleiben lokal auf dem Gerät. Kein Account, keine Cloud-Pflicht, kein Tracking. Du musst nichts erklären, was du selbst nicht vertreten kannst."],
+["Ersetzt die App meine Arbeit?","Nein — sie ergänzt sie. FocusForge hilft beim Anfangen zwischen den Sessions. Die Tiefe, die Beziehung und die Verantwortung bleiben bei dir."]],
+formEyebrow:"Kontakt",formTitle:"Lass uns sprechen",
+formSub:"Name und Telefonnummer oder E-Mail genügen. Wähle 2–3 Wunschtermine — wir melden uns mit einer Bestätigung.",
+fName:"Dein Name",fNamePh:"z. B. Anna Beispiel",fPhone:"Telefonnummer",fPhonePh:"+49 …",fEmail:"E-Mail",fEmailPh:"name@beispiel.de",
+fOr:"(oder E-Mail)",fMsg:"Nachricht",fOptional:"(optional)",fMsgPh:"Worum geht es bei dir? (optional)",
+calLegend:"Deine Wunschtermine",calHint:"Wähle zuerst einen Tag, dann eine Uhrzeit. 2 bis 3 Termine, damit wir flexibel bestätigen können.",
+calAria:"Kalender: Tag wählen",slotsAria:"Uhrzeit wählen",
+slotHintPick:"Uhrzeit wählen für",slotHintFirst:"Wähle zuerst einen Tag im Kalender.",
+pickTitle:"Deine Auswahl",pickEmpty:"Noch keine Termine gewählt.",pickCount:"{n} von {max} gewählt — mindestens {min} nötig.",
+remove:"Entfernen",submit:"Anfrage senden",
+privacyHint:"Keine Tracker, kein Newsletter. Deine Angaben werden nur für diese Anfrage verwendet.",
+errName:"Bitte gib deinen Namen an.",errContact:"Bitte gib eine Telefonnummer oder eine E-Mail-Adresse an (mindestens eins).",
+errEmail:"Diese E-Mail-Adresse sieht nicht gültig aus.",errPicks:"Bitte wähle mindestens 2 Wunschtermine (Datum + Uhrzeit).",
+errMax:"Maximal 3 Wunschtermine — entferne zuerst einen, wenn du wechseln willst.",
+errSummary:"Bitte korrigiere die markierten Felder.",
+okMail:"Dein E-Mail-Programm öffnet sich mit der fertigen Anfrage. Nur noch absenden!",
+okWhats:"WhatsApp öffnet sich mit der fertigen Anfrage. Nur noch absenden!",
+okCopy:"Das Kontaktziel wird gerade eingerichtet. Kopiere deine Anfrage und sende sie uns auf deinem Weg — oder schau in Kürze wieder vorbei.",
+copyBtn:"Anfrage kopieren",copied:"Kopiert! ✓",
+footer:"FocusForge — besiege Prokrastination mit ehrlichen Methoden. Tiefe statt Breite, Spiegel statt Druck.",
+reqSubject:"FocusForge Partner-Anfrage",reqName:"Name",reqPhone:"Telefon",reqEmail:"E-Mail",reqMsg:"Nachricht",reqPicks:"Wunschtermine",clock:"Uhr"},
+en:{brandTag:"Partner",heroEyebrow:"For coaches, health & personal-development experts",
+heroTitleA:"Give your clients a way to start.",heroTitleB:"Free. No strings.",
+heroLead:"FocusForge helps people who procrastinate begin in 5 minutes — with a mirror instead of pressure, no guilt tracking and no account. You simply pass on the link. Between your sessions, the app keeps working.",
+badge1:"100% free",badge2:"No account needed",badge3:"No funnel",badge4:"Data stays local",
+heroCta:"Become a partner — pick a time",
+benefitsEyebrow:"Why coaches share FocusForge",benefitsTitle:"A tool that matches your values",
+benefitsSub:"No sales pressure, no hidden costs for your clients. Just a calm, honest companion for the moment when starting feels hard.",
+benefits:[["🪞","Mirror, not pressure","The reflection honestly shows clients what blocks them — without judgment, without shame. The same eye-level stance you hold in session."],
+["⏱","The 5-minute start","Not “change your life”, just five minutes. Small enough that resistance has no chance — big enough for real progress."],
+["🔓","No account, no funnel","Clients tap “Continue” and they're in. No sign-up, no email trap, no upsell. Your trust stays intact."],
+["🔒","Data stays local","Everything is stored on the device. No forced cloud, no tracking, no sharing. Discretion you can promise."],
+["🌍","EN · DE · ES","The app speaks three languages — for your clients, wherever they are. Works offline as a PWA, too."],
+["🤝","You stay the coach","FocusForge doesn't replace you. It keeps the connection to your shared work alive between appointments."]],
+previewEyebrow:"The app",previewTitle:"How FocusForge feels",
+previewSub:"Three moments your clients experience: seeing themselves, starting, feeling progress.",
+phone1Aria:"App preview: reflection, your mirror",p1Label:"Your mirror",p1Title:"What's in your way right now?",
+p1Card:"You're not lazy. You're overloaded. That is a difference.",p1Card2T:"Your one thing",p1Card2:"Only the next small step counts.",p1Btn:"Continue",
+phone2Aria:"App preview: 5-minute focus timer",p2Label:"Focus",p2Title:"Just five minutes. Nothing more.",p2Card:"The timer is running. Everything else can wait.",p2Btn:"Pause",
+phone3Aria:"App preview: progress",p3Label:"Progress",p3Title:"You started. That counts.",
+p3Row1:"Reflection completed",p3Row2:"5 minutes of focus done",p3Row3:"Next small step",p3Card:"No streak pressure. No guilt. Just honest progress.",p3Btn:"Keep going",
+stepsEyebrow:"How it works",stepsTitle:"Partner in three steps",
+steps:[["Pick a time","Choose 2–3 preferred times below. We talk briefly and at eye level — no sales pitch."],
+["Get your link","You receive the FocusForge link for your clients, with a short recommendation text for your channels if you like."],
+["Share it & let it work","Clients start without an account. You remain their guide — the app is just the calm helper in between."]],
+trust1:"No trackers on this page",trust2:"App in 3 languages",trust3:"Works offline (PWA)",
+faqEyebrow:"Questions",faqTitle:"Honest answers",
+faq:[["Does it cost me or my clients anything?","No. FocusForge is free, with no account and no hidden paywall. If extras ever come, the core stays free."],
+["What happens to my clients' data?","It stays local on their device. No account, no forced cloud, no tracking. Nothing you'd have to defend."],
+["Does the app replace my work?","No — it complements it. FocusForge helps with starting between sessions. Depth, relationship and responsibility stay with you."]],
+formEyebrow:"Contact",formTitle:"Let's talk",
+formSub:"Your name plus a phone number or email is enough. Pick 2–3 preferred times — we'll reply with a confirmation.",
+fName:"Your name",fNamePh:"e.g. Anna Example",fPhone:"Phone number",fPhonePh:"+1 …",fEmail:"Email",fEmailPh:"name@example.com",
+fOr:"(or email)",fMsg:"Message",fOptional:"(optional)",fMsgPh:"What is this about for you? (optional)",
+calLegend:"Your preferred times",calHint:"Pick a day first, then a time. 2 to 3 options so we can confirm flexibly.",
+calAria:"Calendar: choose a day",slotsAria:"Choose a time",
+slotHintPick:"Choose a time for",slotHintFirst:"Choose a day in the calendar first.",
+pickTitle:"Your selection",pickEmpty:"No times chosen yet.",pickCount:"{n} of {max} chosen — at least {min} needed.",
+remove:"Remove",submit:"Send request",
+privacyHint:"No trackers, no newsletter. Your details are used only for this request.",
+errName:"Please enter your name.",errContact:"Please enter a phone number or an email address (at least one).",
+errEmail:"This email address doesn't look valid.",errPicks:"Please choose at least 2 preferred times (date + time).",
+errMax:"Maximum 3 preferred times — remove one first if you want to change.",
+errSummary:"Please correct the highlighted fields.",
+okMail:"Your email app is opening with the ready-made request. Just hit send!",
+okWhats:"WhatsApp is opening with the ready-made request. Just hit send!",
+okCopy:"Our contact channel is being set up right now. Copy your request and send it your way — or check back shortly.",
+copyBtn:"Copy request",copied:"Copied! ✓",
+footer:"FocusForge — beat procrastination with honest methods. Depth over breadth, mirror over pressure.",
+reqSubject:"FocusForge partner request",reqName:"Name",reqPhone:"Phone",reqEmail:"Email",reqMsg:"Message",reqPicks:"Preferred times",clock:""},
+es:{brandTag:"Aliado",heroEyebrow:"Para coaches y expertos en salud y desarrollo personal",
+heroTitleA:"Da a tus clientes una forma de empezar.",heroTitleB:"Gratis. Sin letra pequeña.",
+heroLead:"FocusForge ayuda a las personas que procrastinan a empezar en 5 minutos — con un espejo en lugar de presión, sin seguimiento de culpa y sin cuenta. Tú solo compartes el enlace. Entre tus sesiones, la app sigue trabajando.",
+badge1:"100 % gratis",badge2:"Sin cuenta",badge3:"Sin embudo",badge4:"Datos locales",
+heroCta:"Sé aliado — elige un horario",
+benefitsEyebrow:"Por qué los coaches comparten FocusForge",benefitsTitle:"Una herramienta acorde a tus valores",
+benefitsSub:"Sin presión de venta, sin costes ocultos para tus clientes. Solo un acompañante tranquilo y honesto para el momento en que empezar cuesta.",
+benefits:[["🪞","Espejo, no presión","La reflexión muestra con honestidad qué bloquea a tus clientes — sin juicio, sin vergüenza. La misma igualdad que vives en sesión."],
+["⏱","El inicio de 5 minutos","No «cambia tu vida», solo cinco minutos. Tan pequeño que la resistencia no tiene oportunidad — tan grande como para avanzar de verdad."],
+["🔓","Sin cuenta, sin embudo","Tus clientes tocan «Continuar» y ya están dentro. Sin registro, sin trampa de correo, sin ventas extra. Tu confianza queda intacta."],
+["🔒","Los datos quedan locales","Todo se guarda en el dispositivo. Sin nube obligatoria, sin rastreo, sin compartir. Discreción que puedes prometer."],
+["🌍","ES · DE · EN","La app habla tres idiomas — para tus clientes, estén donde estén. También funciona sin conexión como PWA."],
+["🤝","Tú sigues siendo el coach","FocusForge no te reemplaza. Mantiene viva la conexión con vuestro trabajo entre sesiones."]],
+previewEyebrow:"La app",previewTitle:"Así se siente FocusForge",
+previewSub:"Tres momentos que viven tus clientes: verse, empezar, sentir progreso.",
+phone1Aria:"Vista de la app: reflexión, tu espejo",p1Label:"Tu espejo",p1Title:"¿Qué te está frenando ahora?",
+p1Card:"No eres vago. Estás saturado. Es una diferencia.",p1Card2T:"Tu única cosa",p1Card2:"Solo cuenta el siguiente paso pequeño.",p1Btn:"Continuar",
+phone2Aria:"Vista de la app: temporizador de foco de 5 minutos",p2Label:"Foco",p2Title:"Solo cinco minutos. Nada más.",p2Card:"El temporizador corre. Todo lo demás puede esperar.",p2Btn:"Pausa",
+phone3Aria:"Vista de la app: progreso",p3Label:"Progreso",p3Title:"Empezaste. Eso cuenta.",
+p3Row1:"Reflexión completada",p3Row2:"5 minutos de foco logrados",p3Row3:"Siguiente paso pequeño",p3Card:"Sin presión de rachas. Sin culpa. Solo progreso honesto.",p3Btn:"Seguir",
+stepsEyebrow:"Cómo funciona",stepsTitle:"Aliado en tres pasos",
+steps:[["Elige un horario","Escoge abajo 2–3 horarios preferidos. Hablamos breve y de igual a igual — sin discurso de ventas."],
+["Recibe tu enlace","Recibes el enlace de FocusForge para tus clientes, con un texto breve de recomendación para tus canales si quieres."],
+["Compártelo y deja que actúe","Tus clientes empiezan sin cuenta. Tú sigues siendo su guía — la app es solo la ayuda tranquila entre sesiones."]],
+trust1:"Sin rastreadores en esta página",trust2:"App en 3 idiomas",trust3:"Funciona sin conexión (PWA)",
+faqEyebrow:"Preguntas",faqTitle:"Respuestas honestas",
+faq:[["¿Me cuesta algo a mí o a mis clientes?","No. FocusForge es gratis, sin cuenta y sin muro de pago oculto. Si algún día hay extras, el núcleo seguirá libre."],
+["¿Qué pasa con los datos de mis clientes?","Quedan locales en su dispositivo. Sin cuenta, sin nube obligatoria, sin rastreo. Nada que tengas que defender."],
+["¿La app reemplaza mi trabajo?","No — lo complementa. FocusForge ayuda a empezar entre sesiones. La profundidad, la relación y la responsabilidad siguen contigo."]],
+formEyebrow:"Contacto",formTitle:"Hablemos",
+formSub:"Tu nombre y un teléfono o correo bastan. Elige 2–3 horarios preferidos — responderemos con una confirmación.",
+fName:"Tu nombre",fNamePh:"p. ej. Ana Ejemplo",fPhone:"Teléfono",fPhonePh:"+34 …",fEmail:"Correo",fEmailPh:"nombre@ejemplo.es",
+fOr:"(o correo)",fMsg:"Mensaje",fOptional:"(opcional)",fMsgPh:"¿De qué se trata en tu caso? (opcional)",
+calLegend:"Tus horarios preferidos",calHint:"Elige primero un día y luego una hora. De 2 a 3 opciones para confirmar con flexibilidad.",
+calAria:"Calendario: elige un día",slotsAria:"Elige una hora",
+slotHintPick:"Elige una hora para",slotHintFirst:"Elige primero un día en el calendario.",
+pickTitle:"Tu selección",pickEmpty:"Aún no hay horarios elegidos.",pickCount:"{n} de {max} elegidos — se necesitan al menos {min}.",
+remove:"Quitar",submit:"Enviar solicitud",
+privacyHint:"Sin rastreadores, sin boletín. Tus datos se usan solo para esta solicitud.",
+errName:"Por favor escribe tu nombre.",errContact:"Por favor escribe un teléfono o un correo (al menos uno).",
+errEmail:"Este correo no parece válido.",errPicks:"Por favor elige al menos 2 horarios preferidos (fecha + hora).",
+errMax:"Máximo 3 horarios — quita uno primero si quieres cambiar.",
+errSummary:"Por favor corrige los campos marcados.",
+okMail:"Tu correo se está abriendo con la solicitud lista. ¡Solo pulsa enviar!",
+okWhats:"WhatsApp se está abriendo con la solicitud lista. ¡Solo pulsa enviar!",
+okCopy:"Nuestro canal de contacto se está configurando ahora mismo. Copia tu solicitud y envíala por tu vía — o vuelve en breve.",
+copyBtn:"Copiar solicitud",copied:"¡Copiado! ✓",
+footer:"FocusForge — vence la procrastinación con métodos honestos. Profundidad antes que amplitud, espejo antes que presión.",
+reqSubject:"Solicitud de aliado FocusForge",reqName:"Nombre",reqPhone:"Teléfono",reqEmail:"Correo",reqMsg:"Mensaje",reqPicks:"Horarios preferidos",clock:""}
+};
+
+let lang = "de";
+const picks = [];           // [{iso:"2026-12-16", time:"09:00"}]
+let activeDay = null;       // iso string
+const $ = id => document.getElementById(id);
+const t = () => I18N[lang];
+const locale = () => ({de:"de-DE",en:"en-US",es:"es-ES"})[lang];
+const isoOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmtDay = iso => new Intl.DateTimeFormat(locale(),{weekday:"short",day:"numeric",month:"short"}).format(new Date(iso+"T12:00:00"));
+const fmtPick = p => fmtDay(p.iso)+", "+p.time+(t().clock?" "+t().clock:"");
+
+function applyLang(next){
+  lang = I18N[next] ? next : "de";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t()[el.dataset.i18n] || ""; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder = t()[el.dataset.i18nPh] || ""; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>{ el.setAttribute("aria-label", t()[el.dataset.i18nAria] || ""); });
+  document.querySelectorAll(".lang-btn").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lang===lang)));
+  $("benefitGrid").innerHTML = t().benefits.map(b=>
+    `<article class="card"><div class="icon" aria-hidden="true">${b[0]}</div><h3>${b[1]}</h3><p>${b[2]}</p></article>`).join("");
+  $("stepGrid").innerHTML = t().steps.map((s,i)=>
+    `<article class="card"><div class="stepnum">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join("");
+  $("faqList").innerHTML = t().faq.map(f=>
+    `<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+  buildCalendar(); renderSlots(); renderPicks();
+}
+
+function buildCalendar(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const wd = new Intl.DateTimeFormat(locale(),{weekday:"short"});
+  const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay()+6)%7));
+  $("weekdays").innerHTML = Array.from({length:7},(_,i)=>{
+    const d=new Date(monday); d.setDate(monday.getDate()+i);
+    return `<span>${wd.format(d)}</span>`;}).join("");
+  const monFmt = new Intl.DateTimeFormat(locale(),{month:"short"});
+  let html = "";
+  for(let i=0;i<DAYS;i++){
+    const d = new Date(today); d.setDate(today.getDate()+i);
+    const iso = isoOf(d), disabled = i===0;               // today disabled, past never rendered
+    const cls = ["day", iso===activeDay?"active":"", picks.some(p=>p.iso===iso)?"has-pick":""].join(" ");
+    html += `<button type="button" class="${cls}" data-iso="${iso}" ${disabled?"disabled":""}
+      aria-pressed="${iso===activeDay}" aria-label="${fmtDay(iso)}">${d.getDate()}<small>${monFmt.format(d)}</small></button>`;
+  }
+  $("cal").innerHTML = html;
+  $("cal").querySelectorAll(".day:not(:disabled)").forEach(b=>b.addEventListener("click",()=>{
+    activeDay = b.dataset.iso; buildCalendar(); renderSlots();
+  }));
+}
+
+function renderSlots(){
+  $("slotHint").textContent = activeDay ? t().slotHintPick+" "+fmtDay(activeDay)+":" : t().slotHintFirst;
+  $("slots").innerHTML = SLOTS.map(s=>{
+    const picked = activeDay && picks.some(p=>p.iso===activeDay && p.time===s);
+    return `<button type="button" class="slot${picked?" picked":""}" data-time="${s}"
+      ${activeDay?"":"disabled"} aria-pressed="${!!picked}">${s}</button>`;}).join("");
+  $("slots").querySelectorAll(".slot:not(:disabled)").forEach(b=>b.addEventListener("click",()=>togglePick(b.dataset.time)));
+}
+
+function togglePick(time){
+  const idx = picks.findIndex(p=>p.iso===activeDay && p.time===time);
+  if(idx>=0){ picks.splice(idx,1); }
+  else{
+    if(picks.length>=MAX_PICKS){ showError(t().errMax); return; }
+    picks.push({iso:activeDay,time});
+    picks.sort((a,b)=>(a.iso+a.time).localeCompare(b.iso+b.time));
+  }
+  hideError(); buildCalendar(); renderSlots(); renderPicks();
+}
+
+function renderPicks(){
+  $("pickList").innerHTML = picks.map((p,i)=>
+    `<li class="pick"><span>${fmtPick(p)}</span>
+     <button type="button" data-rm="${i}" aria-label="${t().remove}: ${fmtPick(p)}">✕</button></li>`).join("");
+  $("pickEmpty").style.display = picks.length ? "none" : "block";
+  $("pickCount").textContent = t().pickCount.replace("{n}",picks.length).replace("{max}",MAX_PICKS).replace("{min}",MIN_PICKS);
+  $("pickList").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{
+    picks.splice(Number(b.dataset.rm),1); buildCalendar(); renderSlots(); renderPicks();
+  }));
+}
+
+function showError(text){ const e=$("formError"); e.textContent=text; e.classList.add("show"); }
+function hideError(){ $("formError").classList.remove("show"); }
+function fieldError(id,inputId,text){
+  const e=$(id); e.textContent=text||""; e.hidden=!text;
+  if(inputId) $(inputId).setAttribute("aria-invalid", text?"true":"false");
+}
+
+function buildRequest(){
+  const name=$("fName").value.trim(), phone=$("fPhone").value.trim(),
+        email=$("fEmail").value.trim(), msg=$("fMsg").value.trim();
+  const lines=[t().reqSubject,"",t().reqName+": "+name];
+  if(phone) lines.push(t().reqPhone+": "+phone);
+  if(email) lines.push(t().reqEmail+": "+email);
+  lines.push("",t().reqPicks+":");
+  picks.forEach(p=>lines.push("- "+fmtPick(p)));
+  if(msg) lines.push("",t().reqMsg+": "+msg);
+  return lines.join("\n");
+}
+
+$("partnerForm").addEventListener("submit",ev=>{
+  ev.preventDefault(); hideError(); $("formOk").classList.remove("show");
+  const name=$("fName").value.trim(), phone=$("fPhone").value.trim(), email=$("fEmail").value.trim();
+  let bad=false;
+  fieldError("errName","fName", name?"":t().errName); if(!name) bad=true;
+  let contactErr="";
+  if(!phone && !email) contactErr=t().errContact;
+  else if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) contactErr=t().errEmail;
+  fieldError("errContact","fEmail",contactErr);
+  $("fPhone").setAttribute("aria-invalid", contactErr?"true":"false");
+  if(contactErr) bad=true;
+  fieldError("errPicks",null, picks.length>=MIN_PICKS?"":t().errPicks);
+  if(picks.length<MIN_PICKS) bad=true;
+  if(bad){ showError(t().errSummary);
+    const first=document.querySelector('[aria-invalid="true"]'); if(first) first.focus();
+    return; }
+  const text=buildRequest(), ok=$("formOk");
+  if(CONTACT.email){
+    ok.textContent=t().okMail; ok.classList.add("show");
+    location.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(t().reqSubject)+"&body="+encodeURIComponent(text);
+  }else if(CONTACT.whatsapp){
+    ok.textContent=t().okWhats; ok.classList.add("show");
+    window.open("https://wa.me/"+CONTACT.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(text),"_blank","noopener");
+  }else{
+    ok.innerHTML="";
+    const p=document.createElement("p"); p.textContent=t().okCopy; ok.appendChild(p);
+    const btn=document.createElement("button"); btn.type="button"; btn.className="btn ghost small";
+    btn.textContent=t().copyBtn;
+    btn.addEventListener("click",async()=>{
+      try{ await navigator.clipboard.writeText(text); }
+      catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); ta.remove(); }
+      btn.textContent=t().copied;
+    });
+    ok.appendChild(btn); ok.classList.add("show");
+  }
+});
+
+document.querySelectorAll(".lang-btn").forEach(b=>b.addEventListener("click",()=>applyLang(b.dataset.lang)));
+const browserLang=(navigator.language||"de").slice(0,2).toLowerCase();
+applyLang(I18N[browserLang]?browserLang:"de");
+</script>
+</body>
+</html>
