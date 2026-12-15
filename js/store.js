@@ -20,7 +20,7 @@
     guideShown2: false,
     fromDaily: false,
     user: { name: '', emoji: '🦊', profile: 'overwhelmed', goal: '', phone: '', cueTime: '', waOptin: false, healthGoal: '', mindsetTopics: [], gatewayProgress: {} },
-    tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], meals: [], relationships: [], habits: [], finances: [], learning: [], creativity: [], goals: [], startBudget: 0, subscriptions: [], accounts: [], accountBalances: {}, healthScreen: null, planSteps: [], startChoice: null, nutritionCheck: null, lastView: null, mirrorProfile: null,
+    tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], meals: [], relationships: [], habits: [], finances: [], learning: [], creativity: [], goals: [], startBudget: 0, subscriptions: [], accounts: [], accountBalances: {}, healthScreen: null, planSteps: [], startChoice: null, nutritionCheck: null, lastView: null, mirrorProfile: null, trainingLog: [],
     streak: { current: 0, longest: 0, lastDate: null, freezesUsed: 0, freezeWeek: null, lastShieldDate: null },
     xp: 0, level: 1, badges: [],
     settings: { sound: false, ambient: 'none', notifications: false, pomodoroWork: 25, pomodoroBreak: 5, reducedMotion: false, waGroupLink: '', reminderTime: '', soundOptIn: false, contactEmail: 'brotjohn@proton.me', contactWhatsapp: '01738561859' }
@@ -35,7 +35,7 @@
     update(fn){ if(state===null) load(); fn(state); save(); return state; },
     reset(){ state = Object.assign({}, defaultState); save(); return state; },
     export(){ return JSON.stringify(state, null, 2); },
-    import(json){ try { const o = JSON.parse(json); if(typeof o!=='object' || o===null) return false; const safe = Object.assign({}, defaultState, o); if(!Array.isArray(safe.tasks)) safe.tasks=[]; if(!Array.isArray(safe.sessions)) safe.sessions=[]; if(!Array.isArray(safe.wins)) safe.wins=[]; if(!Array.isArray(safe.distractions)) safe.distractions=[]; if(!Array.isArray(safe.gratitude)) safe.gratitude=[]; if(!Array.isArray(safe.meals)) safe.meals=[]; if(!Array.isArray(safe.badges)) safe.badges=[]; if(typeof safe.visionImage!=='string') safe.visionImage=null; if(!safe.visions || typeof safe.visions!=='object') safe.visions={'1j':'','3j':'','10j':'','life':''}; state = safe; save(); return true; } catch(e){ return false; } }
+    import(json){ try { const o = JSON.parse(json); if(typeof o!=='object' || o===null) return false; const safe = Object.assign({}, defaultState, o); if(!Array.isArray(safe.tasks)) safe.tasks=[]; if(!Array.isArray(safe.sessions)) safe.sessions=[]; if(!Array.isArray(safe.wins)) safe.wins=[]; if(!Array.isArray(safe.distractions)) safe.distractions=[]; if(!Array.isArray(safe.gratitude)) safe.gratitude=[]; if(!Array.isArray(safe.meals)) safe.meals=[]; if(!Array.isArray(safe.trainingLog)) safe.trainingLog=[]; if(!Array.isArray(safe.badges)) safe.badges=[]; if(typeof safe.visionImage!=='string') safe.visionImage=null; if(!safe.visions || typeof safe.visions!=='object') safe.visions={'1j':'','3j':'','10j':'','life':''}; state = safe; save(); return true; } catch(e){ return false; } }
   };
   window.Store.init();
 })();

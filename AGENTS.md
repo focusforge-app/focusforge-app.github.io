@@ -42,7 +42,12 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - **Resume:** `lastView` lokal speichern; beim Laden dort weitermachen, nicht zum Start zurückschicken.
 - **Magic Moment:** `js/mirror.js` – abhängige Fragen in Mindset → drei echte Empfehlungen.
   Das ist der erste „die kennt mich"-Moment; höchste Sorgfalt.
-- **Portionen:** Gramm **und** haushaltsübliche Menge (`js/foods.js`), keine Nährwertzahlen.
+- **Portionen:** Gramm **und** haushaltsübliche Menge (`js/foods.js`), bei Mahlzeiten gespeichert und angezeigt, keine Nährwertzahlen.
+- **Magic-Moment-Pfade:** `gesundheitStress` → Trainings-Tagebuch + Ido Portal + 7-Tage-Check. Kein Score zuerst; «kein Urteil von außen».
+- **Trainings-Tagebuch:** `training` im Dropdown unter Gesundheit, State `trainingLog`, kein Plan/Vergleich.
+- **Login-Resume:** nach Supabase-Pull `App.navigate(cloud.lastView)` statt `home()`; `lastView` liegt im sync-Blob.
+- **7-Tage-Check:** Reflexion erst ab 7 notierten Tagen; Popup nur einmal (`bridgeSeen`).
+- **i18n:** `applyI18n()` scannt auch `.modal-overlay`; dynamische Popups rufen es nach dem Einhängen auf.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`

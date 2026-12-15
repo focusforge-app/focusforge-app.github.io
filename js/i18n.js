@@ -160,7 +160,7 @@ window.applyI18n = () => {
   const map = (window.I18N_STRINGS && window.I18N_STRINGS[lang]) || {};
   if(lang !== 'de' && Object.keys(map).length){
     const keys = Object.keys(map).sort((a,b)=>b.length-a.length);
-    document.querySelectorAll('#main *, .topbar *, .cookie-banner *').forEach(el=>{
+    document.querySelectorAll('#main *, .topbar *, .cookie-banner *, .modal-overlay *').forEach(el=>{
       // attributes
       ['placeholder','title'].forEach(attr=>{
         const v = el.getAttribute && el.getAttribute(attr);

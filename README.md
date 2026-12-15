@@ -7,7 +7,8 @@ Kein Konto nötig. Keine Daten an Dritte. **DE / EN / ES.**
 
 ## Was drin ist
 
-- 🌱 **Start:** drei Wege rein – positives Mindset, Stimmung, Ziele oder Innenwelt. Keiner ist Pflicht.
+- 🪞 **Start:** immer Mindset. Der Spiegel stellt abhängige Fragen und zeigt drei echte Wege – der „die kennt mich"-Moment.
+- 💪 **Trainings-Tagebuch** und 🥗 **Food** als eigene Punkte unter Gesundheit, plus 7-Tage-Check in den Selbsttests.
 - 🗺️ **Mein Plan:** Schritt 1 + optionale weitere Schritte, jeder als 5-Min-Fokus-Session anklickbar.
 - 🎯 **20 Fokus-Methoden** mit Timer, Atem-Ritual, Parkplatz und Implementierungs-Intention.
 - ✅ **Aufgaben** mit kleinstem nächsten Schritt, Priorität und Aufteilung.

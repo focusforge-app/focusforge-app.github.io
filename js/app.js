@@ -217,12 +217,12 @@
     document.getElementById('cookieDecline')?.addEventListener('click', ()=>{ localStorage.setItem('ff_cookie_consent','declined'); banner.style.display='none'; toast('Hinweis: Daten werden nicht gespeichert.'); });
     // initial
     const st = Store.get();
-    const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'home' : 'onboarding');
+    const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'mindset' : 'onboarding');
     navigate(resume);
     // daily companion message (once per day, after 00:00)
     if(typeof window.showDailyMessage === 'function') window.showDailyMessage();
     // first-run quest (only if no daily overlay is currently up)
-    if(!document.querySelector('.daily-overlay') && typeof window.showStartQuest === 'function') window.showStartQuest();
+    if(st.mirrorProfile && !st.onboardingQuestDone && !document.querySelector('.daily-overlay') && typeof window.showStartQuest === 'function') window.showStartQuest();
     // daily reminder check
     if(st.settings.notifications) scheduleReminder();
   }

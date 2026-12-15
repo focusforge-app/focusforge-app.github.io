@@ -51,11 +51,11 @@
       AudioFX.success();
       Confetti.burst();
       toast(t('msg.saved'));
-      App.navigate('home');
+      App.navigate('mindset');
     };
     document.getElementById('obSkip')?.addEventListener('click', ()=>{
       Store.update(s=>{ s.onboarded=true; if(!s.firstUseDate) s.firstUseDate=new Date().toISOString(); });
-      App.navigate('home');
+      App.navigate('mindset');
     });
   }
 
@@ -142,9 +142,9 @@
           const last = st.startChoice;
           const lang = (window.Store && window.Store.get('lang')) || 'de';
           const echo = last ? ({
-            de: `Du bist heute bei ${last.icon} ${last.label} gestartet.`,
-            en: `Today you started with ${last.icon} ${last.label}.`,
-            es: `Hoy empezaste con ${last.icon} ${last.label}.`
+            de: `Du bist heute bei ${last.icon} ${t(last.label)} gestartet.`,
+            en: `Today you started with ${last.icon} ${t(last.label)}.`,
+            es: `Hoy empezaste con ${last.icon} ${t(last.label)}.`
           }[lang] || `Du bist heute bei ${last.icon} ${last.label} gestartet.`) : '';
           return `<div class="card start-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🌱 Dein Start</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
@@ -1391,9 +1391,10 @@
             <p class="muted small">${esc(M.quote)} „${esc(mirrorQuote[0])}" · „${esc(mirrorQuote[1])}" · „${esc(mirrorQuote[2])}"</p>
             <p class="muted small">${esc(M.because)}</p>
             <div class="mirror-recs">
+              ${mp.step5?`<button class="mirror-rec" data-mirror-step="${esc(mp.step5)}">→ „${esc(mp.step5)}"</button>`:''}
               ${(mp.rec||[]).map(r=>{
                 const label = M.r[r.k] || r.k;
-                return r.url ? `<a class="mirror-rec" href="${esc(r.url)}" target="_blank" rel="noopener">↗ ${esc(label)}</a>`
+                return r.url ? `<a class="mirror-rec" href="${esc(r.url)}" target="_blank" rel="noopener">↗ ${esc(label)} <small>(YouTube)</small></a>`
                   : `<button class="mirror-rec" data-mirror-go="${esc(r.view)}">→ ${esc(label)}</button>`;
               }).join('')}
             </div>
@@ -1601,6 +1602,11 @@
     });
     document.getElementById('mirrorChange')?.addEventListener('click', ()=>{ Store.update(s=>{ s.mirrorProfile=null; }); mindset(); });
     document.querySelectorAll('[data-mirror-go]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.mirrorGo); }));
+    document.querySelectorAll('[data-mirror-step]').forEach(b=> b.addEventListener('click', ()=>{
+      AudioFX.click();
+      Store.set('_pendingFocus', {method:'fivemin', taskId:null, duration:5, title:b.dataset.mirrorStep});
+      App.navigate('focus');
+    }));
     document.getElementById('saveGratitude')?.addEventListener('click', ()=> saveGratitudeWithRelease());
     document.getElementById('gratitudeNothing')?.addEventListener('click', ()=> saveGratitudeWithRelease(''));
     document.getElementById('chainGoals')?.addEventListener('click', ()=>{ App.navigate('goals'); });
@@ -1627,7 +1633,8 @@
     document.querySelectorAll('.bridge-tool').forEach(b=>{
       b.addEventListener('click', ()=>{
         AudioFX.click();
-        App.navigate(b.dataset.view);
+        const v = b.dataset.view==='method' ? 'methods' : b.dataset.view;
+        App.navigate(v);
         if(b.textContent.includes('Dankbarkeits-Journal')) setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
       });
     });
@@ -1913,6 +1920,7 @@
           <div class="row" style="margin-top:8px">
             <button class="btn ghost small" id="healthToFood">Zum Foodtracker →</button>
             <button class="btn ghost small" id="healthToNc">7-Tage-Check in den Selbsttests →</button>
+            <button class="btn ghost small" id="healthToTraining">Trainings-Tagebuch →</button>
           </div>
         </div>
         <div class="card">
@@ -2007,6 +2015,7 @@
     `);
     document.getElementById('healthToFood')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
     document.getElementById('healthToNc')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('selftests'); });
+    document.getElementById('healthToTraining')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('training'); });
     document.querySelectorAll('.health-goal-btn').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ s.user.healthGoal = b.dataset.goal; });
       AudioFX.success(); Confetti.burst();
@@ -2816,7 +2825,7 @@
             </div>
             <div class="row" style="margin-top:8px">
               <button class="btn ghost small" id="ncSaveBtn">Notizen speichern</button>
-              <button class="btn primary small" id="ncReflectBtn">${nc.reflection?'Reflexion ansehen':'Woche abschließen'}</button>
+              ${(ncFilled===7 || nc.reflection) ? `<button class="btn primary small" id="ncReflectBtn">${nc.reflection?'Reflexion ansehen':'Reflexion beginnen'}</button>` : `<span class="muted small">${ncFilled}/7</span>`}
             </div>
             <div id="ncReflectBox" style="display:${nc.reflection?'block':'none'};margin-top:12px">
               ${['Was ist dir beim Essen aufgefallen, das du vorher nicht gesehen hast?','Wann warst du wirklich aufmerksam?','Was möchtest du weiter beobachten?'].map((q,i)=>`
@@ -2861,9 +2870,16 @@
     });
     document.getElementById('ncReflectSave')?.addEventListener('click', ()=>{
       const vals=[...document.querySelectorAll('[data-ncr]')].map(t=>t.value.trim());
-      Store.update(s=>{ if(s.nutritionCheck) s.nutritionCheck.reflection=vals; });
+      let firstTime=false;
+      Store.update(s=>{
+        if(!s.nutritionCheck) return;
+        s.nutritionCheck.reflection=vals;
+        firstTime=!s.nutritionCheck.bridgeSeen;
+        s.nutritionCheck.bridgeSeen=true;
+      });
       AudioFX.success();
-      if(typeof window.showFoodBridge==='function') window.showFoodBridge();
+      if(firstTime && typeof window.showFoodBridge==='function') window.showFoodBridge();
+      else selftests();
     });
     document.getElementById('ncFoodFooter')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
     document.querySelectorAll('.test-btn').forEach(b=>{
@@ -3924,7 +3940,8 @@
           Object.keys(cloud).forEach(k=>{ if(k!=='accessEmail') Store.set(k, cloud[k]); });
           toast('☁️ Daten übernommen');
         } else { await sync.pushState(Store.get()); toast('☁️ Daten hochgeladen'); }
-        close(); home();
+        const resumeView = cloud && cloud.lastView && window.Views[cloud.lastView] ? cloud.lastView : 'home';
+        close(); App.navigate(resumeView);
       } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
@@ -4258,8 +4275,8 @@
     });
     document.getElementById('dmExplore')?.addEventListener('click', ()=>{ close(); App.navigate('home'); });
     document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
-    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); if(typeof window.showStartQuest==='function') window.showStartQuest(); });
-    overlay.addEventListener('click', e=>{ if(e.target===overlay){ close(); if(typeof window.showStartQuest==='function') window.showStartQuest(); } });
+    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); if(Store.get('mirrorProfile') && !Store.get('onboardingQuestDone') && typeof window.showStartQuest==='function') window.showStartQuest(); });
+    overlay.addEventListener('click', e=>{ if(e.target===overlay){ close(); if(Store.get('mirrorProfile') && !Store.get('onboardingQuestDone') && typeof window.showStartQuest==='function') window.showStartQuest(); } });
   }
   window.showDailyMessage = showDailyMessage;
 
@@ -4314,6 +4331,7 @@
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
     const close = ()=> overlay.remove();
     document.getElementById('diffSave').addEventListener('click', ()=>{
       const note = (document.getElementById('diffNote').value||'').trim();
@@ -4341,6 +4359,7 @@
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
     const close = ()=> overlay.remove();
     document.getElementById('fbLater').addEventListener('click', close);
     document.getElementById('fbOpen').addEventListener('click', ()=>{ close(); App.navigate('food'); });
@@ -4348,25 +4367,74 @@
   }
   window.showFoodBridge = showFoodBridge;
 
+  // ---------- Trainings-Tagebuch – lokal, ohne Bewertung ----------
+  function training(){
+    const st = Store.get();
+    const types = [['kraft','Kraft'],['ausdauer','Ausdauer'],['mobilitaet','Mobilität'],['atem','Atem'],['bewegung','Bewegung']];
+    const logs = (st.trainingLog||[]).slice(-30).reverse();
+    const label = k => (types.find(t=>t[0]===k)||types[4])[1];
+    html(`
+      <section class="view training">
+        <div class="hero"><h1>💪 Trainings-Tagebuch</h1><p class="muted">Nur hinsschreiben, was war. Kein Plan, kein Vergleich, kein Score.</p></div>
+        <div class="card">
+          <h3>Einheit eintragen</h3>
+          <div class="row" style="margin-top:8px">
+            <select id="trType">${types.map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join('')}</select>
+            <input id="trMin" type="number" value="20" min="1" max="600" style="width:80px" title="Minuten" />
+            <input id="trDate" type="date" value="${todayKey()}" />
+          </div>
+          <textarea id="trNote" rows="2" placeholder="Was war daran? (optional – nur für dich)" style="margin-top:8px"></textarea>
+          <button class="btn primary small" id="trSave" style="margin-top:8px">Eintragen</button>
+        </div>
+        <div class="card">
+          <h3>Letzte Einheiten</h3>
+          ${logs.length ? logs.map(e=>`
+            <div class="meal-item">
+              <div class="meal-top"><span class="meal-emoji">💪</span><strong>${esc(label(e.type))} · ${esc(e.min)} Min.</strong><span class="muted small">${esc(e.date)}</span><button class="icon-btn" data-tr-del="${esc(e.id)}" title="Entfernen">🗑️</button></div>
+              ${e.note?`<div class="meal-note">„${esc(e.note)}"</div>`:''}
+            </div>`).join('') : '<p class="muted small">Noch keine Einheit.</p>'}
+        </div>
+      </section>`);
+    document.getElementById('trSave')?.addEventListener('click', ()=>{
+      Store.update(s=>{
+        if(!s.trainingLog) s.trainingLog=[];
+        s.trainingLog.push({id:Date.now(), type:document.getElementById('trType').value, min:Math.max(1,+document.getElementById('trMin').value||20), date:document.getElementById('trDate').value||todayKey(), note:(document.getElementById('trNote').value||'').trim()});
+      });
+      AudioFX.success(); toast('💪 Eingetragen'); training();
+    });
+    document.querySelectorAll('[data-tr-del]').forEach(b=> b.addEventListener('click', ()=>{
+      Store.update(s=>{ if(s.trainingLog) s.trainingLog=s.trainingLog.filter(e=>String(e.id)!==b.dataset.trDel); });
+      training();
+    }));
+  }
+
   // ---------- Ziele anders definieren – kurz, verbunden mit Plan, Fokus und dem passenden Tool ----------
   function goalPath(){
     const st = Store.get();
+    const mp = st.mirrorProfile;
+    const prefill = mp ? {title:(mp.step5||'').slice(0,80), why:(mp.step4||'').slice(0,120)} : {title:'',why:''};
+    const catFromMirror = mp ? ({gesundheit:'gesundheit',gesundheitStress:'gesundheit',beziehungen:'beziehungen',sinn:'sinn',aufschieben:'arbeit',stress:'alltag',selbstwert:'sinn'}[mp.q1]||'gesundheit') : 'gesundheit';
+    const catLinks = {
+      alltag:[['habits','Habits']], gesundheit:[['health','Gesundheit'],['food','Foodtool'],['selftests','Selbsttests']],
+      beziehungen:[['relationships','Beziehungen']], arbeit:[['tasks','Aufgaben'],['focus','Fokus']],
+      kreativitaet:[['creativity','Kreativität']], sinn:[['gateway','Gateway'],['alchemy','Wahre Alchemie']]
+    };
     const cats = [['alltag','🌅','Alltag'],['gesundheit','💚','Gesundheit'],['beziehungen','🤝','Beziehungen'],['arbeit','💼','Arbeit'],['kreativitaet','🎨','Kreativität'],['sinn','🌱','Sinn & Entwicklung']];
     html(`
       <section class="view goalpath">
         <div class="hero"><h1>🧭 Ziele anders definieren</h1><p class="muted">Du musst keinen Test machen. Vier Fragen – und das Ziel hängt an Plan, Fokus und dem Werkzeug, das zu ihm passt.</p></div>
         <div class="card">
-          <div class="field"><label>Was ist das Ziel?</label><input id="gpTitle" type="text" placeholder="In einem Satz" /></div>
-          <div class="field" style="margin-top:10px"><label>WARUM ist es dir wichtig?</label><input id="gpWhy" type="text" placeholder="Der Satz, der bleibt" /></div>
+          <div class="field"><label>Was ist das Ziel?</label><input id="gpTitle" type="text" value="${esc(prefill.title)}" placeholder="In einem Satz" /></div>
+          <div class="field" style="margin-top:10px"><label>WARUM ist es dir wichtig?</label><input id="gpWhy" type="text" value="${esc(prefill.why)}" placeholder="Der Satz, der bleibt" /></div>
           <div class="field" style="margin-top:10px"><label>Welcher Bereich ist es?</label>
-            <div class="mirror-opts">${cats.map(c=>`<button class="mirror-opt ${c[0]==='gesundheit'?'selected':''}" data-gpcat="${c[0]}">${c[1]} ${esc(c[2])}</button>`).join('')}</div>
+            <div class="mirror-opts">${cats.map(c=>`<button class="mirror-opt ${c[0]===catFromMirror?'selected':''}" data-gpcat="${c[0]}">${c[1]} ${esc(c[2])}</button>`).join('')}</div>
           </div>
           <div class="field" style="margin-top:10px"><label>Was ist der kleinste erste Schritt?</label><input id="gpStep" type="text" placeholder="5 Minuten reichen" /></div>
           <button class="btn primary" id="gpSave" style="margin-top:12px">Ziel & Plan anlegen</button>
         </div>
         <div id="gpResult" style="display:none"></div>
       </section>`);
-    let cat='gesundheit';
+    let cat=catFromMirror;
     document.querySelectorAll('[data-gpcat]').forEach(b=> b.addEventListener('click', ()=>{
       document.querySelectorAll('[data-gpcat]').forEach(x=>x.classList.remove('selected'));
       b.classList.add('selected'); cat=b.dataset.gpcat;
@@ -4384,7 +4452,7 @@
         s.startChoice={key:'goalpath', icon:'🧭', label:'Ziele anders definieren', at:new Date().toISOString()};
       });
       AudioFX.success();
-      const context = cat==='gesundheit' ? '<button class="mirror-rec" data-gp-go="food">→ Foodtool</button>' : '';
+      const context = (catLinks[cat]||[]).map(([v,l])=>`<button class="mirror-rec" data-gp-go="${v}">→ ${esc(l)}</button>`).join('');
       const r=document.getElementById('gpResult');
       r.style.display='block';
       r.innerHTML=`<div class="card"><h3>Das steht jetzt.</h3><p class="muted small">„${esc(title)}" ist angelegt. Der erste Schritt liegt im Plan – und du kannst ihn direkt starten.</p>
@@ -4435,7 +4503,7 @@
             const g = goals.find(x=>String(x.id)===String(m.goalId));
             return `<div class="meal-item">
               <div class="meal-top"><span class="meal-emoji">${ty[2]}</span><strong>${esc(m.text)}</strong><span class="muted small">${esc(m.time||'')}</span><button class="icon-btn" data-meal-del="${esc(m.id)}" title="Entfernen">🗑️</button></div>
-              <div class="meal-meta">${esc(ty[1])}${g?' · 🎯 '+esc(g.title):''}</div>
+              <div class="meal-meta">${esc(ty[1])}${m.portion?` · ${esc(m.portion.g)} g · ${esc(m.portion.hh)}`:''}${g?' · 🎯 '+esc(g.title):''}</div>
               ${m.note?`<div class="meal-note">„${esc(m.note)}"</div>`:''}
             </div>`;
           }).join('') : '<p class="muted small">Noch keine Mahlzeit heute.</p>'}
@@ -4449,12 +4517,14 @@
     document.getElementById('mealSave')?.addEventListener('click', ()=>{
       const text=(document.getElementById('mealText').value||'').trim();
       if(!text){ toast('⚠️'); return; }
+      const match = foods.find(f=>foodName(f).toLowerCase()===text.toLowerCase());
+      const portion = match ? {g:match.g, hh:(match.hh&&match.hh[lang])||''} : null;
       Store.update(s=>{
         if(!s.meals) s.meals=[];
         s.meals.push({id:Date.now(), date:todayKey(), time:new Date().toTimeString().slice(0,5),
           type:document.getElementById('mealType').value,
           goalId:document.getElementById('mealGoal').value,
-          text, note:(document.getElementById('mealNote').value||'').trim()});
+          text, portion, note:(document.getElementById('mealNote').value||'').trim()});
       });
       AudioFX.success(); toast('Mahlzeit notiert'); food();
     });
@@ -4465,7 +4535,7 @@
   }
 
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

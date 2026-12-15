@@ -35,7 +35,9 @@ in `nutritionCheck`. Kein Score, keine Auswertung, keine Diagnose. Am Ende gibt 
 Reflektionsfragen; danach öffnet eine kleine Brücke mit dem Hinweis auf den größeren
 Tracker (Foodtool). Ganz unten steht dauerhaft klein:
 *„Für Unterstützung bei der Selbstreflektion nutze unser Foodtool →"*.
-Der Hinweis ist dezent und führt nicht aus der App/Session heraus.
+Der Hinweis ist dezent und führt nicht aus der App/Session heraus. Die Reflexion öffnet sich erst nach **7 notierten Tagen**; die Popup-Brücke erscheint nur einmal (`bridgeSeen`).
+
+Mahlzeiten speichern die Portion (`g` + haushaltsübliche Menge) aus der Offline-Liste; sie erscheint in der Tagesliste. Das Trainings-Tagebuch (`training`) ist ein eigenes Submenü unter Gesundheit und im Spiegel-Pfad „Gesundheit & Stress" verlinkt.
 
 ## Bewusste Entscheidungen
 

@@ -25,7 +25,7 @@ Dankbarkeit (3 Dinge, OPTIONAL 1 Gedanke raus / "Nichts")
 
 Der „Ein-Gedanke-raus" ist **optional**, nie Pflicht (sonst zweites Journal, das keiner will). Alles ist von einer Karte aus erreichbar – kein neues Menü, kein Popup.
 
-**Start immer Mindset – nie anders.** Der erste Magic Moment ist der Spiegel: abhängige Fragen in `js/mirror.js` → drei echte Wege in die App, mit den Worten des Menschen zurückgespiegelt. „Ziele anders definieren" liegt **darunter**, für Leute die keinen Test wollen – aber es bleibt mit Plan, Fokus und dem passenden Tool verbunden. Wer die Journey geht, wird nicht zum Start zurückgeschickt: `lastView` merkt sich lokal, wo er war.
+**Start immer Mindset – nie anders.** Der erste Magic Moment ist der Spiegel: abhängige Fragen in `js/mirror.js` → drei echte Wege in die App, mit den Worten des Menschen zurückgespiegelt. Der stärkste Pfad ist „Gesundheit & Stress" → **Trainings-Tagebuch + Ido-Portal-Video + 7-Tage-Check** (bewusst kein Score zuerst). „Ziele anders definieren" liegt **darunter**, für Leute die keinen Test wollen – aber es bleibt mit Plan, Fokus und allen passenden Tools verbunden. Wer die Journey geht, wird nicht zum Start zurückgeschickt: `lastView` merkt sich lokal und – bei angerufener Synchronisation – im Supabase-State. Der Start-Quest wartet, bis der Spiegel da war.
 
 ## Arbeitsregel mit dem Menschen
 Er antwortet manchmal nicht auf alles – dann hat er **nur einen Screen** und sieht nicht alles gleichzeitig. Kein Versäumnis. **Ich erinnere ihn gern an offene Punkte, sobald sie nicht völlig trivial sind.** Triviales einfach selbst erledigen, kein Trubel darum machen.
