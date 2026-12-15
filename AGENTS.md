@@ -51,6 +51,7 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - **Auto-Sync:** bei Navigation gedrosselt (60 s) und bei `visibilitychange=hidden` sofort, still und ohne UI.
 - **Gesundheits-Reihenfolge:** Framework → Essensprotokoll-Menü → Körper-Check → Ziele/Tracker → Journey → YouTuber-Quellen ganz unten.
 - **Entscheidung Popup:** nach der 7-Tage-Reflexion bewusst **ein** Popup (explizite Vorgabe), einmalig (`bridgeSeen`); der Food-Hinweis unten bleibt dauerhaft.
+- **Dropdown:** Gruppen heißen jetzt Bedarfsfragen („Willst du was machen?", „Willst du dich verstehen?", „Womit verbindest du dich?"); „Dein Körper" ist eine eigene Gruppe mit Gesundheit/Food/Training. Abstrakte Begriffe wie „Innenwelt" oder „Verbindung & Sinn" sind raus.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`
