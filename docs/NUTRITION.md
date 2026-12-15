@@ -35,7 +35,9 @@ in `nutritionCheck`. Kein Score, keine Auswertung, keine Diagnose. Am Ende gibt 
 Reflektionsfragen; danach öffnet eine kleine Brücke mit dem Hinweis auf den größeren
 Tracker (Foodtool). Ganz unten steht dauerhaft klein:
 *„Für Unterstützung bei der Selbstreflektion nutze unser Foodtool →"*.
-Der Hinweis ist dezent und führt nicht aus der App/Session heraus. Die Reflexion öffnet sich erst nach **7 notierten Tagen**; die Popup-Brücke erscheint nur einmal (`bridgeSeen`).
+Der Hinweis ist dezent und führt nicht aus der App/Session heraus. Die Reflexion öffnet sich erst nach **7 notierten Tagen**; die Popup-Brücke erscheint nur einmal (`bridgeSeen`). Entscheidung: das Popup **bleibt** (Melina hat es ausdrücklich gewollt), aber gedrosselt auf einmal; der kleine Hinweis unten ist die stille Dauerlösung.
+
+**Gesundheit:** das Essensprotokoll steht direkt unter dem Framework, der **Körper-Check direkt darunter**; die kuratierten YouTuber-Quellen stehen bewusst ganz unten.
 
 Mahlzeiten speichern die Portion (`g` + haushaltsübliche Menge) aus der Offline-Liste; sie erscheint in der Tagesliste. Das Trainings-Tagebuch (`training`) ist ein eigenes Submenü unter Gesundheit und im Spiegel-Pfad „Gesundheit & Stress" verlinkt.
 

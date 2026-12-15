@@ -76,8 +76,17 @@
     const fn = window.Views[view];
     if(fn){ try { fn(); } catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML = '<div class="card"><h2>⚠️ Fehler</h2><p class="muted">'+String(e.message||e)+'</p><button class="btn primary" onclick="location.reload()">Neu laden</button></div>'; } }
     // (focus timer cleanup handled in views.js)
-    if(st.onboarded && view!=='onboarding'){ Store.set('lastView', view); }
+    if(st.onboarded && view!=='onboarding'){ Store.set('lastView', view); autoPush(); }
   }
+  function autoPush(force){
+    const ff = window.FFSync;
+    if(!ff || typeof ff.isSignedIn!=='function' || !ff.isSignedIn()) return;
+    const now = Date.now();
+    if(!force && window._ffAutoSyncAt && now-window._ffAutoSyncAt<60000) return;
+    window._ffAutoSyncAt = now;
+    try{ Promise.resolve(ff.pushState(Store.get())).catch(()=>{}); }catch(e){}
+  }
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') autoPush(true); });
   window.App = { navigate };
   window.updateTopbar = () => updateTopbar();
 

@@ -48,6 +48,9 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - **Login-Resume:** nach Supabase-Pull `App.navigate(cloud.lastView)` statt `home()`; `lastView` liegt im sync-Blob.
 - **7-Tage-Check:** Reflexion erst ab 7 notierten Tagen; Popup nur einmal (`bridgeSeen`).
 - **i18n:** `applyI18n()` scannt auch `.modal-overlay`; dynamische Popups rufen es nach dem Einhängen auf.
+- **Auto-Sync:** bei Navigation gedrosselt (60 s) und bei `visibilitychange=hidden` sofort, still und ohne UI.
+- **Gesundheits-Reihenfolge:** Framework → Essensprotokoll-Menü → Körper-Check → Ziele/Tracker → Journey → YouTuber-Quellen ganz unten.
+- **Entscheidung Popup:** nach der 7-Tage-Reflexion bewusst **ein** Popup (explizite Vorgabe), einmalig (`bridgeSeen`); der Food-Hinweis unten bleibt dauerhaft.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`

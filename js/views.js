@@ -1901,19 +1901,6 @@
           <h3>Dankbarkeit verändert das Nervensystem. Klarheit folgt. Gesundheit ist das Ergebnis – nicht die Aufgabe.</h3>
           <p class="muted small">Du hast schon ${gCount} ${gCount===1?'Dankbarkeitseintrag':'Dankbarkeitseinträge'} und ${sCount} ${sCount===1?'Session':'Sessions'} für dich gemacht. Das kann deiner Gesundheit helfen – bevor du hier irgendwas tracken musstest. Micromanagement ist optional. Ein Anfang ist schon da.</p>
         </div>` : `<div class="card"><p class="muted small">Starte mit Dankbarkeit und einer Fokus-Session. Danach zeigt sich hier, was dein Nervensystem schon getan hat.</p></div>`}
-        <div class="card resource-card">
-          <h3>🗺️ Experten-Ressourcen (kuratiert)</h3>
-          <p class="muted small">Keine Werbung, keine Affiliates, kein Tracking. Nur Quellen, die etwas beitragen – fachlich prüfbar.</p>
-          <div class="resource-list">
-            ${(window.FF_RESOURCES||[]).map(r=>`
-              <a class="resource-item" href="${esc(r.url)}" target="_blank" rel="noopener">
-                <div class="resource-head"><strong>${esc(r.name)}</strong><span class="tag">${esc(r.area)}</span></div>
-                <p class="resource-when">${esc(r.when)}</p>
-                <p class="muted small">${esc(r.note)}</p>
-              </a>
-            `).join('')}
-          </div>
-        </div>
         <div class="card food-link-card">
           <h3>🥗 Food – Ernährungsprotokoll</h3>
           <p class="muted small">Essen ist ein eigener Ort geworden. Kurz notieren, ohne Bewertung.</p>
@@ -1923,6 +1910,32 @@
             <button class="btn ghost small" id="healthToTraining">Trainings-Tagebuch →</button>
           </div>
         </div>
+
+        <div class="card body-check-card">
+          <h3>🫱 Körper-Check (freiwillig)</h3>
+          <p class="muted small">Gibt es etwas, das dir gerade Energie nimmt? Kein Test, keine Diagnose – nur ein Spiegel für dich selbst. Du kennst deinen Körper besser als jede App.</p>
+          ${st.healthScreen ? `
+            <p class="muted small" style="margin-top:8px">Deine Reflexion vom ${esc(st.healthScreen.date)}:</p>
+            <div class="body-check-result">${Object.entries(st.healthScreen.answers||{}).map(([k,v])=>`
+              <div class="body-row"><span>${esc(BODY_Q.find(q=>q.k===k)?.label||k)}</span><strong>${esc(v)}</strong></div>
+            `).join('')}</div>
+            <button class="btn ghost small" id="bodyReset" style="margin-top:10px">Neu reflektieren</button>
+          ` : `
+            <div class="body-check-q">${BODY_Q.map(q=>`
+              <div class="field">
+                <label>${esc(q.label)}</label>
+                <select class="body-answer" data-q="${q.k}">
+                  <option value="—">—</option>
+                  <option value="kaum">kaum</option>
+                  <option value="manchmal">manchmal</option>
+                  <option value="öfter">öfter</option>
+                </select>
+              </div>
+            `).join('')}</div>
+            <button class="btn primary small" id="bodySave" style="margin-top:8px">Reflexion speichern</button>
+          `}
+        </div>
+
         <div class="card">
           <h3>Dein Gesundheitsziel</h3>
           <p class="muted small">Wähle einen Schwerpunkt (du kannst ihn später ändern).</p>
@@ -1983,33 +1996,24 @@
           </ul>
           <p class="muted small" style="margin-top:8px">Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.</p>
         </div>
-        <div class="card body-check-card">
-          <h3>🫱 Körper-Check (freiwillig)</h3>
-          <p class="muted small">Gibt es etwas, das dir gerade Energie nimmt? Kein Test, keine Diagnose – nur ein Spiegel für dich selbst. Du kennst deinen Körper besser als jede App.</p>
-          ${st.healthScreen ? `
-            <p class="muted small" style="margin-top:8px">Deine Reflexion vom ${esc(st.healthScreen.date)}:</p>
-            <div class="body-check-result">${Object.entries(st.healthScreen.answers||{}).map(([k,v])=>`
-              <div class="body-row"><span>${esc(BODY_Q.find(q=>q.k===k)?.label||k)}</span><strong>${esc(v)}</strong></div>
-            `).join('')}</div>
-            <button class="btn ghost small" id="bodyReset" style="margin-top:10px">Neu reflektieren</button>
-          ` : `
-            <div class="body-check-q">${BODY_Q.map(q=>`
-              <div class="field">
-                <label>${esc(q.label)}</label>
-                <select class="body-answer" data-q="${q.k}">
-                  <option value="—">—</option>
-                  <option value="kaum">kaum</option>
-                  <option value="manchmal">manchmal</option>
-                  <option value="öfter">öfter</option>
-                </select>
-              </div>
-            `).join('')}</div>
-            <button class="btn primary small" id="bodySave" style="margin-top:8px">Reflexion speichern</button>
-          `}
-        </div>
+
         <div class="card">
           <h3>Gesundheits-Journey</h3>
           <p class="muted small">Dankbarkeit → Klarheit → Fokus → Gesundheit als Wirkung. Du bist schon mittendrin.</p>
+        </div>
+
+        <div class="card resource-card">
+          <h3>🗺️ Experten-Ressourcen (kuratiert)</h3>
+          <p class="muted small">Keine Werbung, keine Affiliates, kein Tracking. Nur Quellen, die etwas beitragen – fachlich prüfbar.</p>
+          <div class="resource-list">
+            ${(window.FF_RESOURCES||[]).map(r=>`
+              <a class="resource-item" href="${esc(r.url)}" target="_blank" rel="noopener">
+                <div class="resource-head"><strong>${esc(r.name)}</strong><span class="tag">${esc(r.area)}</span></div>
+                <p class="resource-when">${esc(r.when)}</p>
+                <p class="muted small">${esc(r.note)}</p>
+              </a>
+            `).join('')}
+          </div>
         </div>
       </section>
     `);
