@@ -148,26 +148,23 @@
           }[lang] || `Du bist heute bei ${last.icon} ${last.label} gestartet.`) : '';
           return `<div class="card start-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🌱 Dein Start</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
-            <p class="muted small">Drei Wege rein. Keiner ist der richtige – nimm, was heute dran ist.</p>
+            <p class="muted small">Alles beginnt mit Selbstreflektion. Der Rest kommt danach – in deinem Tempo.</p>
             <div class="start-entries">
-              <button class="start-entry" data-start="mindset">
+              <button class="start-entry primary" data-start="mindset">
                 <span class="se-icon">🌱</span>
-                <span class="se-body"><strong>Positives Mindset</strong><small>Dankbarkeit zuerst</small></span>
-                <span class="se-arrow">→</span>
-              </button>
-              <button class="start-entry" data-start="mood">
-                <span class="se-icon">💙</span>
-                <span class="se-body"><strong>Wie fühlst du dich?</strong><small>Nur für dich – es wird nichts ausgelöst</small></span>
+                <span class="se-body"><strong>Bei dir anfangen</strong><small>Dankbarkeit &amp; ehrliches Hinschauen</small></span>
                 <span class="se-arrow">→</span>
               </button>
               <div class="start-entry split">
-                <span class="se-icon">🎯</span>
-                <span class="se-body"><strong>Bereit?</strong><small>Ziele – oder an dir arbeiten</small></span>
-                <div class="se-choices">
-                  <button class="btn ghost small" data-start="goals">An Zielen →</button>
-                  <button class="btn ghost small" data-start="inner" id="startInner">An mir →</button>
-                </div>
+                <span class="se-icon">🧭</span>
+                <span class="se-body"><strong>Ziele anders definieren</strong><small>Wenn du schon weißt, wonach du suchst</small></span>
+                <button class="btn ghost small" data-start="goalpath">Los →</button>
               </div>
+              <button class="start-entry" data-start="inner" id="startInner">
+                <span class="se-icon">🌑</span>
+                <span class="se-body"><strong>An mir arbeiten</strong><small>Innenwelt – Tests, Schatten, Alchemie</small></span>
+                <span class="se-arrow">→</span>
+              </button>
               <div id="startInnerBox" class="start-inner-box" style="display:none">
                 <button class="link-btn" data-inner="selftests">Selbsttests →</button>
                 <button class="link-btn" data-inner="shadow">Schattenarbeit →</button>
@@ -460,6 +457,9 @@
       } else if(key==='goals'){
         markStart('goals','🎯','An Zielen arbeiten');
         document.getElementById('goalSnapshot')?.scrollIntoView({behavior:'smooth', block:'center'});
+      } else if(key==='goalpath'){
+        markStart('goalpath','🧭','Ziele anders definieren');
+        App.navigate('goalpath');
       } else if(key==='inner'){
         const box=document.getElementById('startInnerBox');
         if(box) box.style.display = box.style.display==='none'?'flex':'none';
@@ -1369,12 +1369,53 @@
       'Worauf freust du dich?'
     ];
     const prompt = prompts[new Date().getDate() % prompts.length];
+    const F = window.FF_MIRROR;
+    const M = F ? F.text(st.lang||'de') : null;
+    const mp = st.mirrorProfile;
+    const mirrorQuote = mp && F ? [
+      F.optionText(st.lang||'de','q1',mp.q1),
+      F.optionText(st.lang||'de',mp.q1,mp.q2),
+      F.optionText(st.lang||'de','q3',mp.q3)
+    ] : [];
     html(`
       <section class="view mindset">
         <div class="hero">
           <h1>🌱 Mindset & Dankbarkeit</h1>
           <p class="muted">Kleine tägliche Rituale, die den Blick verschieben – von dem, was fehlt, zu dem, was wirkt.</p>
         </div>
+        ${M ? `<div class="card mirror-card" id="mirrorCard">
+          <h3>${esc(M.title)}</h3>
+          <p class="muted small">${esc(M.intro)}</p>
+          ${mp ? `<div class="mirror-result">
+            <h4>${esc(M.resultTitle)}</h4>
+            <p class="muted small">${esc(M.quote)} „${esc(mirrorQuote[0])}" · „${esc(mirrorQuote[1])}" · „${esc(mirrorQuote[2])}"</p>
+            <p class="muted small">${esc(M.because)}</p>
+            <div class="mirror-recs">
+              ${(mp.rec||[]).map(r=>{
+                const label = M.r[r.k] || r.k;
+                return r.url ? `<a class="mirror-rec" href="${esc(r.url)}" target="_blank" rel="noopener">↗ ${esc(label)}</a>`
+                  : `<button class="mirror-rec" data-mirror-go="${esc(r.view)}">→ ${esc(label)}</button>`;
+              }).join('')}
+            </div>
+            ${mp.step4?`<p class="muted small" style="margin-top:8px">„${esc(mp.step4)}"</p>`:''}
+            ${mp.step5?`<p class="muted small" style="margin-top:6px">„${esc(mp.step5)}"</p>`:''}
+            <button class="link-btn" id="mirrorChange" style="margin-top:10px">${esc(M.change)}</button>
+          </div>` : `
+            <div class="mirror-step" id="mirrorStep1">
+              <p class="muted small">${esc(M.q1)}</p>
+              <div class="mirror-opts">${Object.keys(M.o1).map(k=>`<button class="mirror-opt" data-mq="q1" data-mv="${k}">${esc(M.o1[k])}</button>`).join('')}</div>
+            </div>
+            <div class="mirror-step" id="mirrorStep2" style="display:none"></div>
+            <div class="mirror-step" id="mirrorStep3" style="display:none">
+              <p class="muted small">${esc(M.q3)}</p>
+              <div class="mirror-opts">${Object.keys(M.o3).map(k=>`<button class="mirror-opt" data-mq="q3" data-mv="${k}">${esc(M.o3[k])}</button>`).join('')}</div>
+            </div>
+            <div class="mirror-step" id="mirrorStep4" style="display:none">
+              <p class="muted small">${esc(M.q4)}</p><input id="mirrorStep4Input" type="text" />
+              <p class="muted small" style="margin-top:8px">${esc(M.q5)}</p><input id="mirrorStep5Input" type="text" />
+              <button class="btn primary small" id="mirrorFinish" style="margin-top:10px">${esc(M.cta)}</button>
+            </div>`}
+        </div>` : ''}
         <div class="card">
           <h3>Impuls des Tages</h3>
           <p class="muted" style="font-style:italic">„${esc(prompt)}"</p>
@@ -1513,6 +1554,53 @@
       toast('💙 Gedanke abgelegt');
       mindset();
     });
+    // Spiegel: abhängige Fragen, am Ende drei echte Wege statt eines Urteils.
+    let mAns = {};
+    const mirrorPick = (b)=>{
+      const q=b.dataset.mq, v=b.dataset.mv;
+      mAns[q]=v;
+      b.parentElement?.querySelectorAll('.mirror-opt')?.forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      if(q==='q1'){
+        const block = M && M.q2[v];
+        if(!block) return;
+        const s2=document.getElementById('mirrorStep2');
+        if(s2){
+          s2.innerHTML = `<p class="muted small">${esc(block.q)}</p><div class="mirror-opts">${block.opts.map(o=>`<button class="mirror-opt" data-mq="q2" data-mv="${o.k}">${esc(o.t)}</button>`).join('')}</div>`;
+          s2.style.display='block';
+          s2.querySelectorAll('[data-mq]').forEach(x=>x.addEventListener('click', ()=>mirrorPick(x)));
+        }
+        const s1=document.getElementById('mirrorStep1'); if(s1) s1.style.display='none';
+      } else if(q==='q2'){
+        const s2=document.getElementById('mirrorStep2'); if(s2) s2.style.display='none';
+        const s3=document.getElementById('mirrorStep3'); if(s3) s3.style.display='block';
+      } else if(q==='q3'){
+        const s3=document.getElementById('mirrorStep3'); if(s3) s3.style.display='none';
+        const s4=document.getElementById('mirrorStep4'); if(s4) s4.style.display='block';
+      }
+    };
+    document.querySelectorAll('#mirrorCard [data-mq]').forEach(b=> b.addEventListener('click', ()=>mirrorPick(b)));
+    document.getElementById('mirrorFinish')?.addEventListener('click', ()=>{
+      if(!mAns.q1||!mAns.q2||!mAns.q3){ toast('⚠️'); return; }
+      const F=window.FF_MIRROR;
+      const lang=st.lang||'de';
+      const profile={
+        q1:mAns.q1, q2:mAns.q2, q3:mAns.q3,
+        quote1:F.optionText(lang,'q1',mAns.q1),
+        quote2:F.optionText(lang,mAns.q1,mAns.q2),
+        quote3:F.optionText(lang,'q3',mAns.q3),
+        step4:(document.getElementById('mirrorStep4Input')?.value||'').trim(),
+        step5:(document.getElementById('mirrorStep5Input')?.value||'').trim(),
+        rec:F.rec(mAns.q1,mAns.q2,mAns.q3),
+        at:new Date().toISOString()
+      };
+      Store.update(s=>{ s.mirrorProfile=profile; });
+      AudioFX.success();
+      mindset();
+      setTimeout(()=> document.getElementById('mirrorCard')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+    });
+    document.getElementById('mirrorChange')?.addEventListener('click', ()=>{ Store.update(s=>{ s.mirrorProfile=null; }); mindset(); });
+    document.querySelectorAll('[data-mirror-go]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.mirrorGo); }));
     document.getElementById('saveGratitude')?.addEventListener('click', ()=> saveGratitudeWithRelease());
     document.getElementById('gratitudeNothing')?.addEventListener('click', ()=> saveGratitudeWithRelease(''));
     document.getElementById('chainGoals')?.addEventListener('click', ()=>{ App.navigate('goals'); });
@@ -4260,6 +4348,51 @@
   }
   window.showFoodBridge = showFoodBridge;
 
+  // ---------- Ziele anders definieren – kurz, verbunden mit Plan, Fokus und dem passenden Tool ----------
+  function goalPath(){
+    const st = Store.get();
+    const cats = [['alltag','🌅','Alltag'],['gesundheit','💚','Gesundheit'],['beziehungen','🤝','Beziehungen'],['arbeit','💼','Arbeit'],['kreativitaet','🎨','Kreativität'],['sinn','🌱','Sinn & Entwicklung']];
+    html(`
+      <section class="view goalpath">
+        <div class="hero"><h1>🧭 Ziele anders definieren</h1><p class="muted">Du musst keinen Test machen. Vier Fragen – und das Ziel hängt an Plan, Fokus und dem Werkzeug, das zu ihm passt.</p></div>
+        <div class="card">
+          <div class="field"><label>Was ist das Ziel?</label><input id="gpTitle" type="text" placeholder="In einem Satz" /></div>
+          <div class="field" style="margin-top:10px"><label>WARUM ist es dir wichtig?</label><input id="gpWhy" type="text" placeholder="Der Satz, der bleibt" /></div>
+          <div class="field" style="margin-top:10px"><label>Welcher Bereich ist es?</label>
+            <div class="mirror-opts">${cats.map(c=>`<button class="mirror-opt ${c[0]==='gesundheit'?'selected':''}" data-gpcat="${c[0]}">${c[1]} ${esc(c[2])}</button>`).join('')}</div>
+          </div>
+          <div class="field" style="margin-top:10px"><label>Was ist der kleinste erste Schritt?</label><input id="gpStep" type="text" placeholder="5 Minuten reichen" /></div>
+          <button class="btn primary" id="gpSave" style="margin-top:12px">Ziel & Plan anlegen</button>
+        </div>
+        <div id="gpResult" style="display:none"></div>
+      </section>`);
+    let cat='gesundheit';
+    document.querySelectorAll('[data-gpcat]').forEach(b=> b.addEventListener('click', ()=>{
+      document.querySelectorAll('[data-gpcat]').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected'); cat=b.dataset.gpcat;
+    }));
+    document.getElementById('gpSave')?.addEventListener('click', ()=>{
+      const title=(document.getElementById('gpTitle').value||'').trim();
+      if(!title){ toast('⚠️'); return; }
+      const why=(document.getElementById('gpWhy').value||'').trim();
+      const step=(document.getElementById('gpStep').value||'').trim() || title;
+      Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.push({id:Date.now(), title, why, vision:'', category:cat, targetDate:'', status:'active', created:todayKey(), checkIns:[], history:[], main:!s.goals.some(g=>g.main)});
+        if(!s.planSteps) s.planSteps=[];
+        s.planSteps.push({title:step, done:false});
+        s.startChoice={key:'goalpath', icon:'🧭', label:'Ziele anders definieren', at:new Date().toISOString()};
+      });
+      AudioFX.success();
+      const context = cat==='gesundheit' ? '<button class="mirror-rec" data-gp-go="food">→ Foodtool</button>' : '';
+      const r=document.getElementById('gpResult');
+      r.style.display='block';
+      r.innerHTML=`<div class="card"><h3>Das steht jetzt.</h3><p class="muted small">„${esc(title)}" ist angelegt. Der erste Schritt liegt im Plan – und du kannst ihn direkt starten.</p>
+        <div class="mirror-recs"><button class="mirror-rec" data-gp-go="home">→ Mein Plan</button><button class="mirror-rec" data-gp-go="focus">→ 5 Min. starten</button>${context}<button class="mirror-rec" data-gp-go="goals">→ Ziele & Vision</button></div></div>`;
+      r.querySelectorAll('[data-gp-go]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.gpGo); }));
+    });
+  }
+
   // ---------- Food – einfaches, lokales Ernährungsprotokoll (ohne Foto, ohne API) ----------
   function food(){
     const st = Store.get();
@@ -4285,7 +4418,7 @@
           <datalist id="foodList">${foods.map(f=>`<option value="${esc(foodName(f))}"></option>`).join('')}</datalist>
           <div class="food-quick">
             <span class="muted small">Häufige Lebensmittel</span>
-            ${foods.slice(0,8).map(f=>`<button class="link-btn food-chip" data-food="${esc(foodName(f))}">${esc(foodName(f))}</button>`).join('')}
+            ${foods.slice(0,8).map(f=>`<button class="link-btn food-chip" data-food="${esc(foodName(f))}">${esc(foodName(f))}${f.g?`<small>${esc(f.g)} g · ${esc((f.hh&&f.hh[lang])||f.hh?.de||'')}</small>`:''}</button>`).join('')}
           </div>
           <div class="field" style="margin-top:10px">
             <label>Ziel zuordnen (optional)</label>
@@ -4332,7 +4465,7 @@
   }
 
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

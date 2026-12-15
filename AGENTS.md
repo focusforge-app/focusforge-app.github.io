@@ -37,6 +37,12 @@ machine translation, no forced account; Supabase access is optional and opt-in.
   er nur einen Screen sieht. Gern erinnern, außer es ist völlig trivial.
 - Optionaler Zugang oben rechts. Kein Pflicht-Login. Passwort nicht wiederherstellbar.
 - **Jede Antwort endet mit „Noch übrig:"** – einer kurzen Liste offener Punkte. Nie weglassen.
+- **Start immer Mindset/Selbstreflektion** – nie mit Zielen oder Innenwelt gleichwertig einsteigen.
+  „Ziele anders definieren" liegt darunter (`goalpath`), nicht daneben.
+- **Resume:** `lastView` lokal speichern; beim Laden dort weitermachen, nicht zum Start zurückschicken.
+- **Magic Moment:** `js/mirror.js` – abhängige Fragen in Mindset → drei echte Empfehlungen.
+  Das ist der erste „die kennt mich"-Moment; höchste Sorgfalt.
+- **Portionen:** Gramm **und** haushaltsübliche Menge (`js/foods.js`), keine Nährwertzahlen.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`

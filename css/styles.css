@@ -269,6 +269,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .nc-day{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
 .nc-day input{flex:1;min-width:0;font-size:12px}
 .nc-footer{margin-top:14px;font-size:11px;text-align:center}
+.food-chip small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+.start-entry.primary{border-color:var(--accent)}
+.mirror-card{border-color:var(--accent2)}
+.mirror-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mirror-opt{background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--fg);font-family:var(--font);cursor:pointer}
+.mirror-opt:hover,.mirror-opt.selected{border-color:var(--accent);color:var(--accent)}
+.mirror-step{margin-top:10px}
+.mirror-result{margin-top:10px;padding:10px;border-radius:8px;background:var(--bg2)}
+.mirror-result h4{margin:0 0 6px}
+.mirror-recs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mirror-rec{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--fg);font-family:var(--font);cursor:pointer;text-decoration:none}
+.mirror-rec:hover{border-color:var(--accent)}
 .diff-modal{text-align:left}
 .diff-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
 .diff-emoji{font-size:30px;line-height:1.2;margin-top:4px}

@@ -66,7 +66,7 @@ Keine Foto-ID, keine externen URLs, keine Makros.
 1. Foto/IndexedDB – erst bei echter AI-Integration außerhalb von Venice.
 2. „Muster sehen" – bisher nur „Heute". Bewusst noch nicht gebaut, damit es kein
    Bewertungs-Dashboard wird.
-3. Portionseinheiten: Gramm, Handmaß oder haushaltsüblich? Offene Fachfrage.
+3. ~~Portionseinheiten~~ – von Melina entschieden: **Gramm und haushaltsübliche Mengen** (in `js/foods.js` umgesetzt).
 4. Soll die Ziel-Auswahl automatisch das Haupt-Gesundheitsziel vorschlagen?
 5. ~~Optionale offene Datenbank-Suche~~ – von Melina abgehakt; falls später, nur dezent inline.
 6. ~~Fachliche Gegenprüfung der Food-Liste und von Dr. Eric Helms~~ – von Melina mit abgehakt.

@@ -76,6 +76,7 @@
     const fn = window.Views[view];
     if(fn){ try { fn(); } catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML = '<div class="card"><h2>⚠️ Fehler</h2><p class="muted">'+String(e.message||e)+'</p><button class="btn primary" onclick="location.reload()">Neu laden</button></div>'; } }
     // (focus timer cleanup handled in views.js)
+    if(st.onboarded && view!=='onboarding'){ Store.set('lastView', view); }
   }
   window.App = { navigate };
   window.updateTopbar = () => updateTopbar();
@@ -216,7 +217,8 @@
     document.getElementById('cookieDecline')?.addEventListener('click', ()=>{ localStorage.setItem('ff_cookie_consent','declined'); banner.style.display='none'; toast('Hinweis: Daten werden nicht gespeichert.'); });
     // initial
     const st = Store.get();
-    navigate(st.onboarded ? 'home' : 'onboarding');
+    const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'home' : 'onboarding');
+    navigate(resume);
     // daily companion message (once per day, after 00:00)
     if(typeof window.showDailyMessage === 'function') window.showDailyMessage();
     // first-run quest (only if no daily overlay is currently up)
