@@ -4,6 +4,60 @@
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function html(s){ main().innerHTML = s; applyI18n(); }
+
+  // P0-1: sichtbares, freundliches Pflichtfeld-Feedback statt stillem Scheitern.
+  const ERR = {
+    name:'Gib einen Namen ein – oder tippe auf „Überspringen“.',
+    task:'Schreib kurz die Aufgabe, z. B. „E-Mail an …“.',
+    start:'Schreib die eine Sache hin, mit der du anfangen willst.',
+    plan:'Schreib zuerst einen Schritt hin.',
+    side:'Schreib zuerst eine Sidequest hin.',
+    newTask:'Schreib kurz die Aufgabe hin.',
+    import:'Füge zuerst deine Daten ein.',
+    gratitude:'Schreib einen Gedanken – oder tippe auf „Nichts“.',
+    thought:'Schreib den Gedanken kurz hin.',
+    mirror:'Wähle zuerst eine Antwort.',
+    body:'Wähle mindestens eine Antwort.',
+    shadow:'Schreib kurz, was du loswerden willst.',
+    alchemy:'Schreib zuerst Blei und Gold hin.',
+    habit:'Schreib zuerst die Gewohnheit hin.',
+    ritual:'Schreib zuerst die Aufgabe hin.',
+    account:'Gib dem Konto einen Namen.',
+    amount:'Gib einen gültigen Betrag ein.',
+    budget:'Gib ein Startbudget ab 0 ein.',
+    subscription:'Name und Betrag fehlen.',
+    finAmount:'Gib einen Betrag über 0 ein.',
+    learn:'Thema und Minuten fehlen.',
+    idea:'Schreib zuerst die Idee hin.',
+    goal:'Schreib zuerst ein Ziel hin.',
+    access:'E-Mail und Passwort fehlen.',
+    goalpath:'Schreib zuerst das Ziel hin.',
+    food:'Schreib hin, was du gegessen hast.'
+  };
+  function markFieldError(id, message){
+    const input = document.getElementById(id);
+    if(!input) return;
+    let err = document.getElementById(id+'Error');
+    if(!err){
+      err = document.createElement('div');
+      err.className = 'field-error';
+      err.id = id+'Error';
+      err.setAttribute('role','alert');
+      input.insertAdjacentElement('afterend', err);
+    }
+    err.textContent = t(message);
+    input.classList.add('input-error');
+    input.setAttribute('aria-invalid','true');
+    try{ input.focus({preventScroll:true}); }catch(e){ input.focus(); }
+    input.scrollIntoView({behavior:'smooth', block:'center'});
+    const clear = ()=>{
+      err.textContent='';
+      input.classList.remove('input-error');
+      input.removeAttribute('aria-invalid');
+    };
+    input.addEventListener('input', clear, {once:true});
+    input.addEventListener('change', clear, {once:true});
+  }
   let finSelectedAccount = 'all';
 
   // ---------- Onboarding ----------
@@ -45,6 +99,7 @@
     });
     document.getElementById('obFinish').onclick=()=>{
       const name = document.getElementById('obName').value.trim();
+      if(!name){ markFieldError('obName', ERR.name); return; }
       const cueTime = document.getElementById('obCueTime').value.trim();
       Store.update(s=>{ s.user.name=name; s.user.cueTime=cueTime; s.onboarded=true; if(cueTime) s.settings.reminderTime=cueTime; if(!s.firstUseDate) s.firstUseDate=new Date().toISOString(); });
       if(cueTime) requestNotifPermission();
@@ -493,7 +548,7 @@
     });
     document.getElementById('snapSideSave')?.addEventListener('click', ()=>{
       const title = document.getElementById('snapSideInput').value.trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('snapSideInput', ERR.side); return; }
       const goalsNow = Store.get().goals||[];
       if(goalsNow.filter(g=>!g.main).length>=3){ toast('⚠️ Max 3 Sidequests'); return; }
       Store.update(s=>{
@@ -540,7 +595,7 @@
     });
     document.getElementById('planAddSave')?.addEventListener('click', ()=>{
       const title=(document.getElementById('planInput')?.value||'').trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('planInput', ERR.plan); return; }
       Store.update(s=>{ if(!s.planSteps) s.planSteps=[]; s.planSteps.push({title, done:false}); });
       AudioFX.success();
       toast('🗺️ Schritt angelegt');
@@ -729,7 +784,7 @@
     `);
     document.getElementById('addTaskBtn').onclick = ()=>{
       const title = document.getElementById('taskTitle').value.trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('taskTitle', ERR.task); return; }
       const next = document.getElementById('taskNext').value.trim();
       const prio = document.getElementById('taskPrio').value;
       const tag = document.getElementById('taskTag').value.trim();
@@ -912,7 +967,7 @@
     };
     document.getElementById('newTaskSave')?.addEventListener('click', ()=>{
       const title = document.getElementById('newTaskTitle').value.trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('newTaskTitle', ERR.newTask); return; }
       const id = Date.now();
       Store.update(s=>{
         if(!s.tasks) s.tasks=[];
@@ -1187,7 +1242,7 @@
     };
     document.getElementById('importBtn').onclick = ()=>{
       const val = document.getElementById('dataArea').value.trim();
-      if(!val){ toast('⚠️'); return; }
+      if(!val){ markFieldError('dataArea', ERR.import); return; }
       if(Store.import(val)){ toast(t('msg.imported')); insights(); }
       else toast('❌');
     };
@@ -1524,7 +1579,7 @@
       const g1=document.getElementById('g1'), g2=document.getElementById('g2'), g3=document.getElementById('g3');
       const items = [g1?.value, g2?.value, g3?.value].map(x=>(x||'').trim()).filter(Boolean);
       let rel = (release===undefined) ? ((document.getElementById('gRelease')?.value)||'').trim() : release;
-      if(items.length===0 && rel===undefined){ toast('⚠️'); return; }
+      if(items.length===0 && rel===undefined){ markFieldError('g1', ERR.gratitude); return; }
       if(items.length===0 && rel==='') rel = 'Nichts – und das ist okay';
       Store.update(s=>{
         if(!s.gratitude) s.gratitude=[];
@@ -1544,7 +1599,7 @@
     });
     document.getElementById('addThoughtSave')?.addEventListener('click', ()=>{
       const text = (document.getElementById('addThoughtInput')?.value||'').trim();
-      if(!text){ toast('⚠️'); return; }
+      if(!text){ markFieldError('addThoughtInput', ERR.thought); return; }
       Store.update(s=>{
         const g = (s.gratitude||[]).find(x=>x.date===today);
         if(!g) return;
@@ -1582,7 +1637,7 @@
     };
     document.querySelectorAll('#mirrorCard [data-mq]').forEach(b=> b.addEventListener('click', ()=>mirrorPick(b)));
     document.getElementById('mirrorFinish')?.addEventListener('click', ()=>{
-      if(!mAns.q1||!mAns.q2||!mAns.q3){ toast('⚠️'); return; }
+      if(!mAns.q1||!mAns.q2||!mAns.q3){ markFieldError('mirrorFinish', ERR.mirror); return; }
       const F=window.FF_MIRROR;
       const lang=st.lang||'de';
       const profile={
@@ -2079,7 +2134,7 @@
       document.querySelectorAll('.body-answer').forEach(sel=>{
         if(sel.value!=='—') answers[sel.dataset.q] = sel.value;
       });
-      if(!Object.keys(answers).length){ toast('⚠️'); return; }
+      if(!Object.keys(answers).length){ markFieldError('bodySave', ERR.body); return; }
       Store.update(s=>{ s.healthScreen = {date:todayKey(), answers}; });
       AudioFX.success();
       toast('🫱 Reflexion gespeichert');
@@ -2387,7 +2442,7 @@
     }
     document.getElementById('saveShadow')?.addEventListener('click', ()=>{
       const text = document.getElementById('shadowText').value.trim();
-      if(!text){ toast('⚠️'); return; }
+      if(!text){ markFieldError('shadowText', ERR.shadow); return; }
       Store.update(s=>{
         if(!s.shadow) s.shadow=[];
         s.shadow.push({date:todayKey(), text});
@@ -2423,7 +2478,7 @@
     ];
     document.getElementById('shadowChatSend')?.addEventListener('click', ()=>{
       const text = chatInput.value.trim();
-      if(!text) return;
+      if(!text){ markFieldError('shadowChatInput', ERR.thought); return; }
       chatHistory.push({role:'user', text});
       // shadow responds
       const resp = shadowResponses[Math.floor(Math.random()*shadowResponses.length)];
@@ -2566,7 +2621,7 @@
     document.getElementById('saveAlchemy')?.addEventListener('click', ()=>{
       const lead = document.getElementById('alchemyLead').value.trim();
       const gold = document.getElementById('alchemyGold').value.trim();
-      if(!lead || !gold){ toast('⚠️'); return; }
+      if(!lead || !gold){ markFieldError(!lead?'alchemyLead':'alchemyGold', ERR.alchemy); return; }
       Store.update(s=>{
         if(!s.alchemy) s.alchemy=[];
         s.alchemy.push({date:todayKey(), lead, gold});
@@ -3143,7 +3198,7 @@
     }
     document.getElementById('addHabit')?.addEventListener('click', ()=>{
       const name = document.getElementById('habitName').value.trim();
-      if(!name){ toast('⚠️'); return; }
+      if(!name){ markFieldError('habitName', ERR.habit); return; }
       const freq = document.getElementById('habitFreq').value;
       Store.update(s=>{
         if(!s.habits) s.habits=[];
@@ -3193,7 +3248,7 @@
     });
     document.getElementById('ritualTaskSave')?.addEventListener('click', ()=>{
       const title = document.getElementById('ritualTaskInput').value.trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('ritualTaskInput', ERR.ritual); return; }
       Store.update(s=>{
         if(!s.tasks) s.tasks=[];
         s.tasks.unshift({id:Date.now(), title, nextAction:'Erst 3 Atemzüge, dann los', priority:'high', tag:'Ritual', done:false, createdAt:Date.now(), breakdown:[]});
@@ -3371,7 +3426,7 @@
       const name=document.getElementById('newAccountName').value.trim();
       const icon=document.getElementById('newAccountIcon').value;
       const bal=parseFloat(document.getElementById('newAccountBalance').value)||0;
-      if(!name){ toast('⚠️'); return; }
+      if(!name){ markFieldError('newAccountName', ERR.account); return; }
       const id='acc_'+Date.now();
       Store.update(s=>{
         if(!s.accounts) s.accounts=[];
@@ -3386,7 +3441,7 @@
     });
     document.getElementById('saveBalance')?.addEventListener('click', ()=>{
       const v=parseFloat(document.getElementById('editBalance').value);
-      if(isNaN(v)){ toast('⚠️'); return; }
+      if(isNaN(v)){ markFieldError('editBalance', ERR.amount); return; }
       Store.update(s=>{ if(!s.accountBalances) s.accountBalances={}; s.accountBalances[finSelectedAccount]=v; });
       toast('💰 Stand gespeichert'); finances();
     });
@@ -3397,7 +3452,7 @@
     });
     document.getElementById('saveBudget')?.addEventListener('click', ()=>{
       const v = parseFloat(document.getElementById('startBudget').value);
-      if(isNaN(v) || v<0){ toast('⚠️'); return; }
+      if(isNaN(v) || v<0){ markFieldError('startBudget', ERR.budget); return; }
       Store.update(s=>{ s.startBudget = v; });
       AudioFX.success();
       toast('💰 Startbudget gespeichert');
@@ -3407,7 +3462,7 @@
       const name = document.getElementById('subName').value.trim();
       const amount = parseFloat(document.getElementById('subAmount').value);
       const category = document.getElementById('subCat').value;
-      if(!name || isNaN(amount) || amount<=0){ toast('⚠️'); return; }
+      if(!name || isNaN(amount) || amount<=0){ markFieldError(!name?'subName':'subAmount', ERR.subscription); return; }
       Store.update(s=>{
         if(!s.subscriptions) s.subscriptions=[];
         s.subscriptions.push({name, amount, category, accountId:finSelectedAccount==='all'?null:finSelectedAccount});
@@ -3428,7 +3483,7 @@
       const amount = parseFloat(document.getElementById('finAmount').value);
       const category = document.getElementById('finCategory').value.trim() || 'Sonstiges';
       const note = document.getElementById('finNote').value.trim();
-      if(!amount || amount<=0){ toast('⚠️'); return; }
+      if(!amount || amount<=0){ markFieldError('finAmount', ERR.finAmount); return; }
       Store.update(s=>{
         if(!s.finances) s.finances=[];
         const account = acc==='all' ? null : (s.accounts||[]).find(a=>a.id===acc);
@@ -3497,7 +3552,7 @@
       const topic = document.getElementById('learnTopic').value.trim();
       const minutes = +document.getElementById('learnMin').value;
       const type = document.getElementById('learnType').value;
-      if(!topic || !minutes){ toast('⚠️'); return; }
+      if(!topic || !minutes){ markFieldError(!topic?'learnTopic':'learnMin', ERR.learn); return; }
       Store.update(s=>{
         if(!s.learning) s.learning=[];
         s.learning.push({date:today, topic, minutes, type});
@@ -3565,7 +3620,7 @@
     document.getElementById('addIdea')?.addEventListener('click', ()=>{
       const text = document.getElementById('ideaText').value.trim();
       const type = document.getElementById('ideaType').value;
-      if(!text){ toast('⚠️'); return; }
+      if(!text){ markFieldError('ideaText', ERR.idea); return; }
       Store.update(s=>{
         if(!s.creativity) s.creativity=[];
         s.creativity.push({date:today, text, type});
@@ -3705,7 +3760,7 @@
     });
     document.getElementById('addGoal')?.addEventListener('click', ()=>{
       const title = document.getElementById('goalTitle').value.trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('goalTitle', ERR.goal); return; }
       const category = document.getElementById('goalCat').value;
       const targetDate = document.getElementById('goalDate').value;
       const vision = document.getElementById('goalVision').value.trim();
@@ -3936,7 +3991,7 @@
     });
     document.getElementById('accSignIn')?.addEventListener('click', async ()=>{
       const [email, pass] = values();
-      if(!email || !pass){ toast('⚠️'); return; }
+      if(!email || !pass){ markFieldError(!email?'accEmail':'accPass', ERR.access); return; }
       try {
         await sync.signIn(email, pass);
         const cloud = await sync.pullState();
@@ -4091,6 +4146,7 @@
     const finish = ()=>{
       const killers = [...overlay.querySelectorAll('.quest-killer')].map(x=>x.value.trim()).filter(Boolean);
       const thing = (document.getElementById('questThing')?.value||'').trim();
+      if(!thing){ markFieldError('questThing', ERR.start); return; }
       Store.update(s=>{
         s.onboardingQuestDone = true;
         s.focusKillers = killers;
@@ -4445,7 +4501,7 @@
     }));
     document.getElementById('gpSave')?.addEventListener('click', ()=>{
       const title=(document.getElementById('gpTitle').value||'').trim();
-      if(!title){ toast('⚠️'); return; }
+      if(!title){ markFieldError('gpTitle', ERR.goalpath); return; }
       const why=(document.getElementById('gpWhy').value||'').trim();
       const step=(document.getElementById('gpStep').value||'').trim() || title;
       Store.update(s=>{
@@ -4520,7 +4576,7 @@
     }));
     document.getElementById('mealSave')?.addEventListener('click', ()=>{
       const text=(document.getElementById('mealText').value||'').trim();
-      if(!text){ toast('⚠️'); return; }
+      if(!text){ markFieldError('mealText', ERR.food); return; }
       const match = foods.find(f=>foodName(f).toLowerCase()===text.toLowerCase());
       const portion = match ? {g:match.g, hh:(match.hh&&match.hh[lang])||''} : null;
       Store.update(s=>{

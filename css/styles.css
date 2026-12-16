@@ -269,6 +269,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .nc-day{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 8px}
 .nc-day input{flex:1;min-width:0;font-size:12px}
 .nc-footer{margin-top:14px;font-size:11px;text-align:center}
+.field-error{color:#f59e0b;font-size:11px;margin-top:4px;line-height:1.35}
+.input-error{border-color:#f59e0b!important;box-shadow:0 0 0 2px rgba(245,158,11,.15)}
 .food-chip small{display:block;font-size:9px;color:var(--muted);font-weight:400}
 .start-entry.primary{border-color:var(--accent)}
 .mirror-card{border-color:var(--accent2)}
