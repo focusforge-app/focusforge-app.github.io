@@ -288,6 +288,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .diff-emoji{font-size:30px;line-height:1.2;margin-top:4px}
 .diff-arrow{color:var(--muted);font-size:20px}
 .diff-modal textarea{width:100%;margin-top:6px}
+.goal-why-bridge{margin-top:8px;padding:8px 10px;background:var(--bg2);border-radius:8px}
+.leave-modal{text-align:left}
 .resource-card{border-color:var(--accent2)}
 .resource-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .resource-item{display:block;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-decoration:none;color:var(--fg);font-family:var(--font)}

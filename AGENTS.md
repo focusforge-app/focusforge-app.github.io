@@ -51,7 +51,10 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - **Auto-Sync:** bei Navigation gedrosselt (60 s) und bei `visibilitychange=hidden` sofort, still und ohne UI.
 - **Gesundheits-Reihenfolge:** Framework → Essensprotokoll-Menü → Körper-Check → Ziele/Tracker → Journey → YouTuber-Quellen ganz unten.
 - **Entscheidung Popup:** nach der 7-Tage-Reflexion bewusst **ein** Popup (explizite Vorgabe), einmalig (`bridgeSeen`); der Food-Hinweis unten bleibt dauerhaft.
-- **Dropdown:** Gruppen heißen jetzt Bedarfsfragen („Willst du was machen?", „Willst du dich verstehen?", „Womit verbindest du dich?"); „Dein Körper" ist eine eigene Gruppe mit Gesundheit/Food/Training. Abstrakte Begriffe wie „Innenwelt" oder „Verbindung & Sinn" sind raus.
+- **Verbindungen (Flow, nicht Funnel):** Stimmung ≤2 → Schattenarbeit-Link; Fokus-Differenz → Tagebuch; Bewegungs-Checks → Trainings-Tagebuch; Körper-Check „öfter" → Atem-Ritual; Ziel geändert → Warum ins Spiegel; jeder Selbsttest → genau ein passendes Tool.
+- **Anti-Funnel:** nach dem 7. Dankbarkeitseintrag **einmalig** „Verlass die App" (kein Timer, kein Score, kein „Komm zurück").
+- **Home:** nur **eine** `moodCard` – doppelte ID entfernt.
+- **Dropdown:** Gruppen heißen jetzt Themen („Sich organisieren & Produktivität", „Körper & Ernährung", „Mindset & Schattenarbeit", „Beziehungen, Ziele & Kreativität"); Fokus/Aufgaben/Dankbarkeit sind direkt erreichbar. Abstrakte Begriffe wie „Innenwelt" sind raus.
 
 ## Critical patterns
 - Views start with `const st = Store.get()`, render via `html(...)`, then `applyI18n()`

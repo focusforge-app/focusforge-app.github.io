@@ -32,7 +32,8 @@
     goal:'Schreib zuerst ein Ziel hin.',
     access:'E-Mail und Passwort fehlen.',
     goalpath:'Schreib zuerst das Ziel hin.',
-    food:'Schreib hin, was du gegessen hast.'
+    food:'Schreib hin, was du gegessen hast.',
+    move:'Hake zuerst eine Bewegung ab.'
   };
   function markFieldError(id, message){
     const input = document.getElementById(id);
@@ -305,6 +306,9 @@
               <div id="moodWhyBox" style="display:none;margin-top:8px">
                 <input id="moodWhy" type="text" value="${esc(st._lastMoodWhy||'')}" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
               </div>
+              <div id="moodShadowBox" style="display:none;margin-top:8px">
+                <button class="link-btn" id="moodToShadow">${esc(t('mood.to.shadow'))}</button>
+              </div>
             </div>
             <div>
               <div class="label" data-i18n="home.energy">Energie</div>
@@ -428,26 +432,6 @@
           <div class="stat-card"><div class="stat-val">${todayMin}</div><div class="stat-label" data-i18n="home.focusTime">Fokuszeit heute</div></div>
           <div class="stat-card"><div class="stat-val">${weekWins}</div><div class="stat-label" data-i18n="home.wins">Wins diese Woche</div></div>
           <div class="stat-card"><div class="stat-val">${openTasks.length}</div><div class="stat-label">Offene Aufgaben</div></div>
-        </div>
-
-        <div class="card mood-card" id="moodCard">
-          <div class="row">
-            <div>
-              <div class="label" data-i18n="home.mood">Stimmung</div>
-              <div class="emoji-scale" id="moodScale">
-                ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn" data-mood="${i+1}">${e}</button>`).join('')}
-              </div>
-              <div id="moodWhyBox" style="display:none;margin-top:8px">
-                <input id="moodWhy" type="text" value="${esc(st._lastMoodWhy||'')}" placeholder="Warum fühlst du dich so? (nur für dich)" style="width:100%" />
-              </div>
-            </div>
-            <div>
-              <div class="label" data-i18n="home.energy">Energie</div>
-              <div class="emoji-scale" id="energyScale">
-                ${['🪫','🔋','⚡','🔥','🚀'].map((e,i)=>`<button class="scale-btn" data-energy="${i+1}">${e}</button>`).join('')}
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="card">
@@ -665,6 +649,12 @@
       const box=document.getElementById('moodWhyBox');
       if(box) box.style.display='block';
     }
+    const syncMoodShadow = (val)=>{
+      const box=document.getElementById('moodShadowBox');
+      if(box) box.style.display = (val && val<=2) ? 'block' : 'none';
+    };
+    syncMoodShadow(st._lastMood);
+    document.getElementById('moodToShadow')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('shadow'); });
     document.querySelectorAll('#moodScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{
       document.querySelectorAll('#moodScale .scale-btn').forEach(x=>x.classList.remove('selected'));
       b.classList.add('selected');
@@ -672,6 +662,7 @@
       Store.update(s=>{ s._lastMood=moodVal; });
       const why=document.getElementById('moodWhyBox');
       if(why){ why.style.display='block'; document.getElementById('moodWhy')?.focus(); }
+      syncMoodShadow(moodVal);
     }));
     document.querySelectorAll('#energyScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{ document.querySelectorAll('#energyScale .scale-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); energyVal=+b.dataset.energy; Store.update(s=>{ s._lastEnergy=energyVal; }); toast('⚡'); }));
     document.getElementById('honestYes')?.addEventListener('click', ()=>{ document.getElementById('honestResp').textContent = t('home.honest.response.yes'); Store.update(s=>{ s.wins.push({id:Date.now(), text:'Ehrlich reflektiert', date:new Date().toISOString()}); }); });
@@ -1591,6 +1582,10 @@
       AudioFX.success(); Confetti.burst();
       toast('💙 Gespeichert');
       mindset();
+      if(Store.get('gratitude').length===7 && !Store.get('leavePromptSeen')){
+        Store.set('leavePromptSeen', true);
+        setTimeout(()=>{ if(typeof window.showLeaveApp==='function') window.showLeaveApp(); }, 500);
+      }
     };
     document.getElementById('addThoughtBtn')?.addEventListener('click', ()=>{
       const box = document.getElementById('addThoughtBox');
@@ -1974,6 +1969,7 @@
             <div class="body-check-result">${Object.entries(st.healthScreen.answers||{}).map(([k,v])=>`
               <div class="body-row"><span>${esc(BODY_Q.find(q=>q.k===k)?.label||k)}</span><strong>${esc(v)}</strong></div>
             `).join('')}</div>
+            ${['stress','atmen'].some(k=>(st.healthScreen.answers||{})[k]==='öfter') ? `<button class="btn ghost small" id="bodyToBreath" style="margin-top:8px">${esc(t('body.to.breath'))}</button>` : ''}
             <button class="btn ghost small" id="bodyReset" style="margin-top:10px">Neu reflektieren</button>
           ` : `
             <div class="body-check-q">${BODY_Q.map(q=>`
@@ -2049,6 +2045,7 @@
           <ul class="health-ex-list">
             ${['2 Min. Dehnen','10 Kniebeugen','1 Min. Atemübung (Box Breathing)','10 Min. Spaziergang','Schulter/Nacken lockern','Augen entspannen (20-20-20)'].map(e=>`<li><label><input type="checkbox" class="move-check" data-move="${esc(e)}" ${((st.movementLog||[]).find(m=>m.date===todayKey())?.moves||[]).includes(e)?'checked':''} /> ${esc(e)}</label></li>`).join('')}
           </ul>
+          <button class="btn ghost small" id="moveToTraining" style="margin-top:8px">${esc(t('move.to.training'))}</button>
           <p class="muted small" style="margin-top:8px">Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.</p>
         </div>
 
@@ -2129,6 +2126,15 @@
         AudioFX.click();
       });
     });
+    document.getElementById('moveToTraining')?.addEventListener('click', ()=>{
+      const moves = [...document.querySelectorAll('.move-check:checked')].map(cb=>cb.dataset.move);
+      if(!moves.length){ markFieldError('moveToTraining', ERR.move); return; }
+      Store.update(s=>{
+        if(!s.trainingLog) s.trainingLog=[];
+        s.trainingLog.push({id:Date.now(), type:'bewegung', min:10, date:todayKey(), note:moves.join(', ')});
+      });
+      AudioFX.success(); toast('💪');
+    });
     document.getElementById('bodySave')?.addEventListener('click', ()=>{
       const answers = {};
       document.querySelectorAll('.body-answer').forEach(sel=>{
@@ -2139,6 +2145,10 @@
       AudioFX.success();
       toast('🫱 Reflexion gespeichert');
       health();
+    });
+    document.getElementById('bodyToBreath')?.addEventListener('click', ()=>{
+      Store.set('_pendingFocus', {method:'ritual', taskId:null, duration:3});
+      AudioFX.click(); App.navigate('focus');
     });
     document.getElementById('bodyReset')?.addEventListener('click', ()=>{
       Store.update(s=>{ s.healthScreen = null; });
@@ -2848,6 +2858,14 @@
         {max:30, label:'Gute Balance', advice:'Du hast eine gesunde Balance. Weiter so.'}
       ]}
     ];
+    // Ein Test führt zu genau einem nächsten Ort – nicht zu einer Liste.
+    const TEST_TOOL = {
+      adhd:['focus','Fokus-Session'], anxiety:['focus','Atem-Ritual'], depression:['mindset','Dankbarkeit'],
+      perfectionism:['shadow','Schattenarbeit'], burnout:['health','Gesundheit'], stress:['health','Gesundheit'],
+      selfworth:['mindset','Dankbarkeit'], sleep:['health','Gesundheit'], socialanxiety:['relationships','Beziehungen'],
+      resilience:['habits','Habits'], attachment:['relationships','Beziehungen'], mindfulness:['gateway','Gateway'],
+      worklife:['habits','Habits']
+    };
     // state for current test
     let currentTest = null;
     let testAnswers = {};
@@ -2993,10 +3011,12 @@
               <p><strong>${esc(band.label)}</strong></p>
               <p class="muted small" style="margin-top:8px">${esc(band.advice)}</p>
               <p class="muted small" style="margin-top:12px">⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.</p>
+              ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" data-tool="${TEST_TOOL[test.id][0]}" style="margin-top:8px">→ ${esc(t(TEST_TOOL[test.id][1]))}</button>` : ''}
               <button class="btn ghost small" id="retryTest" style="margin-top:8px">Nochmal</button>
               <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">Zurück zur Übersicht</button>
             </div>
           `;
+          document.getElementById('testTool')?.addEventListener('click', (e)=>{ AudioFX.click(); App.navigate(e.currentTarget.dataset.tool); });
           document.getElementById('retryTest')?.addEventListener('click', ()=>{
             resultEl.style.display='none';
             // re-render test
@@ -3700,6 +3720,11 @@
             </div>
             <div class="muted small">${catLabel(g.category)}${days!==null?' · '+(days>=0?'Noch '+days+' Tage':Math.abs(days)+' Tage über dem Ziel'):''} · angelegt ${g.created}</div>
             ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${last.date}</span></div>`:''}
+            ${['changed','drift'].includes(g.status||'') ? `<div class="goal-why-bridge">
+              <p class="muted small">${esc(t('goal.why.bridge'))}</p>
+              <textarea id="whygoal${gi}" data-whygoal="${gi}" rows="2" placeholder="${esc(t('goal.why.ph'))}">${esc(g.why||'')}</textarea>
+              <button class="btn ghost small" data-whysave="${gi}" style="margin-top:6px">${esc(t('goal.why.save'))}</button>
+            </div>` : ''}
             <textarea class="goal-reflection" data-refl="${gi}" rows="2" placeholder="Kurze Reflexion (optional) …"></textarea>
             <div class="goal-actions">
               <button class="btn small" data-check="${gi}" data-val="ontrack">✓ On track</button>
@@ -3773,6 +3798,18 @@
       toast('🎯 Ziel angelegt');
       goals();
     });
+    document.querySelectorAll('[data-whysave]').forEach(b=> b.addEventListener('click', ()=>{
+      const el=document.querySelector('[data-whygoal="'+b.dataset.whysave+'"]');
+      const value=(el?.value||'').trim();
+      if(!value){ markFieldError(el?.id||('whygoal'+b.dataset.whysave), ERR.mirror); return; }
+      Store.update(s=>{
+        const g=s.goals[+b.dataset.whysave];
+        if(g) g.why=value;
+        s.mirrorProfile = Object.assign({}, s.mirrorProfile||{}, {step4:value});
+      });
+      AudioFX.success(); toast('🪞');
+      goals();
+    }));
     document.querySelectorAll('[data-check]').forEach(b=>{
       b.addEventListener('click', ()=>{
         const gi = +b.dataset.check;
@@ -4386,6 +4423,7 @@
         </div>
         <textarea id="diffNote" rows="2" placeholder="${esc(t('focus.diff.ph'))}">${esc(last.difference||'')}</textarea>
         <div class="row" style="margin-top:10px;justify-content:flex-end">
+          <button class="btn ghost" id="diffToDiary" style="display:none">${esc(t('focus.diff.todiary'))}</button>
           <button class="btn ghost" id="diffSkip">${esc(t('common.skip'))}</button>
           <button class="btn primary" id="diffSave">${esc(t('focus.diff.save'))}</button>
         </div>
@@ -4393,8 +4431,24 @@
     document.body.appendChild(overlay);
     if(typeof applyI18n==='function') applyI18n();
     const close = ()=> overlay.remove();
+    const diffNoteEl = document.getElementById('diffNote');
+    const diffDiaryBtn = document.getElementById('diffToDiary');
+    const syncDiffDiary = ()=>{ if(diffDiaryBtn) diffDiaryBtn.style.display = (diffNoteEl.value||'').trim() ? 'inline-block' : 'none'; };
+    diffNoteEl?.addEventListener('input', syncDiffDiary);
+    syncDiffDiary();
+    diffDiaryBtn?.addEventListener('click', ()=>{
+      const note = (diffNoteEl.value||'').trim();
+      if(!note) return;
+      Store.update(s=>{
+        if(!s.journal) s.journal=[];
+        s.journal.push({date:todayKey(), text:note, mood:last.moodAfter||null});
+      });
+      AudioFX.success();
+      toast('📓');
+      close();
+    });
     document.getElementById('diffSave').addEventListener('click', ()=>{
-      const note = (document.getElementById('diffNote').value||'').trim();
+      const note = (diffNoteEl.value||'').trim();
       Store.update(s=>{ const x=s.sessions[s.sessions.length-1]; if(x) x.difference=note; });
       close();
     });
@@ -4426,6 +4480,28 @@
     overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
   }
   window.showFoodBridge = showFoodBridge;
+
+  // Anti-Funnel: selten, still, ohne Timer und ohne Belohnung. Die App darf sagen: geh raus.
+  function showLeaveApp(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal leave-modal">
+        <h3>Verlass die App</h3>
+        <p class="muted small">Du musst hier heute nichts mehr tun. Leg das Handy drei Minuten weg – nichts denken üben. Wir zählen nichts, wir warten nicht.</p>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="leaveLater">Später</button>
+          <button class="btn primary" id="leaveNow">Handy weglegen</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
+    const close = ()=> overlay.remove();
+    document.getElementById('leaveLater').addEventListener('click', close);
+    document.getElementById('leaveNow').addEventListener('click', close);
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+  }
+  window.showLeaveApp = showLeaveApp;
 
   // ---------- Trainings-Tagebuch – lokal, ohne Bewertung ----------
   function training(){
