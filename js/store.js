@@ -27,7 +27,7 @@
   };
   let state = null;
   function load(){ try { const raw = localStorage.getItem(KEY); state = raw ? Object.assign({}, defaultState, JSON.parse(raw)) : Object.assign({}, defaultState); } catch(e){ state = Object.assign({}, defaultState); } if(!state.streak) state.streak={current:0,longest:0,lastDate:null,freezesUsed:0,freezeWeek:null}; if(state.settings && state.settings.sound===true && !state.settings.soundOptIn){ state.settings.sound=false; state.settings.soundOptIn=true; save(); } return state; }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ console.warn('save fail', e); } }
+  function save(){ try { state._updatedAt = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ console.warn('save fail', e); } }
   window.Store = {
     init(){ load(); },
     get(k){ if(state===null) load(); if(k===undefined) return state; return state[k]; },

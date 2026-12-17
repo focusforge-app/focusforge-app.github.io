@@ -139,6 +139,21 @@
   }
 
   function init(){
+    // Deploy-Wache: alte Service-Worker-Caches dürfen angemeldete Nutzer nicht auf altem Stand halten.
+    const expected = window.FOCUSFORGE_CONFIG && window.FOCUSFORGE_CONFIG.version;
+    if(expected && !sessionStorage.getItem('ffVersionChecked')){
+      sessionStorage.setItem('ffVersionChecked','1');
+      fetch('sw.js', {cache:'no-store'}).then(r=>r.text()).then(t=>{
+        const actual = (t.match(/focusforge-v\d+/)||[])[0];
+        if(actual && actual!==expected && 'serviceWorker' in navigator){
+          navigator.serviceWorker.getRegistrations()
+            .then(rs=>Promise.all(rs.map(r=>r.unregister())))
+            .then(()=>caches.keys())
+            .then(ks=>Promise.all(ks.map(k=>caches.delete(k))))
+            .then(()=>location.reload());
+        }
+      }).catch(()=>{});
+    }
     // apply stored theme/lang
     document.documentElement.setAttribute('data-theme', Store.get('theme')||'dark');
     document.documentElement.lang = Store.get('lang')||'de';

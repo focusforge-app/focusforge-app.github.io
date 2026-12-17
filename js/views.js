@@ -4123,11 +4123,18 @@
       try {
         await sync.signIn(email, pass);
         const cloud = await sync.pullState();
-        if(cloud && typeof cloud==='object'){
-          Object.keys(cloud).forEach(k=>{ if(k!=='accessEmail') Store.set(k, cloud[k]); });
-          toast('☁️ Daten übernommen');
-        } else { await sync.pushState(Store.get()); toast('☁️ Daten hochgeladen'); }
-        const resumeView = cloud && cloud.lastView && window.Views[cloud.lastView] ? cloud.lastView : 'home';
+        const cloudAt = cloud && cloud.updated_at ? Date.parse(cloud.updated_at) : 0;
+        const localAt = Date.parse(Store.get('_updatedAt')||'') || 0;
+        let pulled = null;
+        if(cloud && cloud.data && (cloudAt > localAt || !localAt)){
+          Object.keys(cloud.data).forEach(k=>{ if(k!=='accessEmail') Store.set(k, cloud.data[k]); });
+          pulled = cloud.data;
+          toast('☁️ Neuere Daten übernommen');
+        } else {
+          await sync.pushState(Store.get());
+          toast('☁️ Lokale Daten hochgeladen');
+        }
+        const resumeView = pulled && pulled.lastView && window.Views[pulled.lastView] ? pulled.lastView : 'home';
         close(); App.navigate(resumeView);
       } catch(e){ toast('⚠️ '+e.message); }
     });

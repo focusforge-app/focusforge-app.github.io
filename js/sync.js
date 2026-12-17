@@ -52,8 +52,11 @@
   async function pullState(){
     if(!isSignedIn()) return null;
     const uid = getSession().user && getSession().user.id;
-    const rows = await req('/rest/v1/ff_state?select=data&user_id=eq.'+encodeURIComponent(uid));
-    if(Array.isArray(rows) && rows.length) { localStorage.setItem('ff_last_sync', new Date().toISOString()); return rows[0].data; }
+    const rows = await req('/rest/v1/ff_state?select=data,updated_at&user_id=eq.'+encodeURIComponent(uid));
+    if(Array.isArray(rows) && rows.length) {
+      localStorage.setItem('ff_last_sync', new Date().toISOString());
+      return { data:rows[0].data, updated_at:rows[0].updated_at };
+    }
     return null;
   }
   window.FFSync = { ready, isSignedIn, getSession, signUp, signIn, signOut, pushState, pullState };
