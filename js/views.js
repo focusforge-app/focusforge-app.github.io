@@ -151,6 +151,15 @@
       const prioRank = {high:0,med:1,low:2};
       one = [...openTasks].sort((a,b)=> (prioRank[a.priority]??1)-(prioRank[b.priority]??1) || (a.createdAt-b.createdAt))[0];
     }
+    // Wenn noch keine offene Aufgabe da ist, spiegelt der nächste Schritt das bereits Getane.
+    const todayGratitude = (st.gratitude||[]).find(g=>g.date===todayKey());
+    const finishedTasks = (st.tasks||[]).filter(t=>t.done).length;
+    let suggestion = null;
+    if(!one){
+      if(todayGratitude) suggestion = {title:t('next.gratitude'), sub:t('next.gratitude.sub'), view:'mindset'};
+      else if(finishedTasks>0) suggestion = {title:t('next.taskdone'), sub:t('next.taskdone.sub'), view:'focus'};
+      else suggestion = {title:t('next.start'), sub:t('next.start.sub'), view:'mindset'};
+    }
     const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===todayKey());
     const todayMin = todaySessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay());
@@ -214,15 +223,16 @@
           const gCount = (st.gratitude||[]).length;
           const sCount = (st.sessions||[]).length;
           const healthDone = (st.sleepLog||[]).length + (st.hydration||[]).length + (st.movementLog||[]).length > 0;
+          const doneTasks = (st.tasks||[]).filter(x=>x.done).length;
           const steps = [
             {n:1, v:'mindset', i:'🌱', label:'Dankbarkeit', done:gCount>=3, progress:Math.min(gCount,3), total:3},
             {n:2, v:'focus', i:'🎯', label:'Fokus', done:sCount>=3, progress:Math.min(sCount,3), total:3},
-            {n:3, v:'tasks', i:'✅', label:'Eine Aufgabe', done:(st.tasks||[]).length>=1, progress:Math.min((st.tasks||[]).length,1), total:1},
+            {n:3, v:'tasks', i:'✅', label:'Eine Aufgabe', done:doneTasks>=1, progress:Math.min(doneTasks,1), total:1},
             {n:4, v:'diary', i:'📓', label:'Tagebuch', done:(st.journal||[]).length>=1, progress:Math.min((st.journal||[]).length,1), total:1},
             {n:5, v:'health', i:'💚', label:'Gesundheit', done:healthDone, progress:healthDone?1:0, total:1},
             {n:6, v:'insights', i:'📊', label:'Sehen (Insights)', done:sCount>=5, progress:Math.min(sCount,5), total:5}
           ];
-          const doneCount = steps.filter(s=>s.done).length;
+          const doneCount = steps.filter(s=>s.progress>0).length;
           const last = st.startChoice;
           const lang = (window.Store && window.Store.get('lang')) || 'de';
           const echo = last ? ({
@@ -261,7 +271,7 @@
             <div class="journey-divider"></div>
             <div class="journey-steps">
               ${steps.map(s=>`
-                <button class="journey-step ${s.done?'done':''}" data-journey="${s.v}">
+                <button class="journey-step ${s.done?'done':(s.progress>0?'started':'')}" data-journey="${s.v}">
                   <div class="js-num">${s.done?'✅':s.n}</div>
                   <div class="js-icon">${s.i}</div>
                   <div class="js-info">
@@ -284,6 +294,13 @@
               <button class="btn primary" id="homeStart5" data-i18n="home.oneThing.cta">Jetzt 5 Min. starten</button>
               <button class="btn ghost" id="homeStartFocus">🎯 Fokus-Session</button>
               <button class="btn ghost" id="homeMarkDone">✅ ${t('tasks.done')}</button>
+            </div>
+          ` : suggestion ? `
+            <div class="one-thing-title">${esc(suggestion.title)}</div>
+            <div class="one-thing-next">→ ${esc(suggestion.sub)}</div>
+            <div class="one-thing-actions">
+              <button class="btn primary" id="homeSuggestGo">${esc(t('next.go'))}</button>
+              <button class="btn ghost" id="homeAddTask">+ ${t('tasks.add')}</button>
             </div>
           ` : `
             <div class="muted" data-i18n="home.oneThing.empty">Noch keine Aufgabe. Leg los – füge eine hinzu.</div>
@@ -585,6 +602,11 @@
     document.getElementById('homeStart5')?.addEventListener('click', ()=>{ AudioFX.click(); startFocus('fivemin', one); });
     document.getElementById('homeStartFocus')?.addEventListener('click', ()=>{ AudioFX.click(); startFocus(one?'nextaction':'fivemin', one); });
     document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
+    document.getElementById('homeSuggestGo')?.addEventListener('click', ()=>{
+      AudioFX.click();
+      if(suggestion && window.Views[suggestion.view]) App.navigate(suggestion.view);
+      else App.navigate('mindset');
+    });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
     const buildHelpPrompt = ()=>{
@@ -1101,7 +1123,7 @@
     AudioFX.stopAmbient();
     // if aborted early, still maybe log? only log if completed
     if(!aborted) completeFocusSession();
-    else { toast('⏹️'); App.navigate('home'); }
+    else { toast(t('focus.aborted')); App.navigate('home'); }
   }
   function completeFocusSession(){
     const durMin = Math.round((focusTotal - focusRemaining)/60) || Math.round(focusTotal/60);
@@ -1621,19 +1643,19 @@
     const saveGratitudeWithRelease = (release)=>{
       const g1=document.getElementById('g1'), g2=document.getElementById('g2'), g3=document.getElementById('g3');
       const items = [g1?.value, g2?.value, g3?.value].map(x=>(x||'').trim()).filter(Boolean);
-      let rel = (release===undefined) ? ((document.getElementById('gRelease')?.value)||'').trim() : release;
-      if(items.length===0 && rel===undefined){ markFieldError('g1', ERR.gratitude); return; }
-      if(items.length===0 && rel==='') rel = 'Nichts – und das ist okay';
+      const typedRelease = ((document.getElementById('gRelease')?.value)||'').trim();
+      const rel = release===undefined ? typedRelease : release;
+      if(items.length===0 && !typedRelease && release!==''){ markFieldError('g1', ERR.gratitude); return; }
+      const storedRelease = (release==='' && items.length===0) ? 'Nichts – und das ist okay' : (rel||null);
       Store.update(s=>{
         if(!s.gratitude) s.gratitude=[];
         s.gratitude = s.gratitude.filter(g=>g.date!==today);
-        s.gratitude.push({date:today, items, prompt, release:rel||null});
-        s.xp += 3; recalcLevel(s);
-        s.wins.push({id:Date.now(), text:'Dankbarkeit geloggt', date:new Date().toISOString()});
+        s.gratitude.push({date:today, items, prompt, release:storedRelease});
+        if(items.length){ s.xp += 3; recalcLevel(s); s.wins.push({id:Date.now(), text:'Dankbarkeit geloggt', date:new Date().toISOString()}); }
       });
       AudioFX.success(); Confetti.burst();
       toast('💙 Gespeichert');
-      noteAction();
+      if(items.length) noteAction();
       mindset();
       if(Store.get('gratitude').length===7 && !Store.get('carePromptDate')){
         Store.set('carePromptDate', todayKey());
