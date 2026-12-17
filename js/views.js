@@ -59,7 +59,7 @@
     input.addEventListener('input', clear, {once:true});
     input.addEventListener('change', clear, {once:true});
   }
-  let visitActions = 0, careShownThisVisit = false;
+  let visitActions = 0, careShownThisVisit = false, limitShownThisVisit = false;
   function scrollToNext(sel, delay){
     setTimeout(()=>{ const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }, delay||120);
   }
@@ -69,6 +69,11 @@
       careShownThisVisit = true;
       Store.set('carePromptDate', todayKey());
       setTimeout(()=>{ if(typeof window.showCarePrompt==='function') window.showCarePrompt(); }, 600);
+    }
+    if(visitActions>=12 && !limitShownThisVisit && Store.get('careLimitDate')!==todayKey()){
+      limitShownThisVisit = true;
+      Store.set('careLimitDate', todayKey());
+      setTimeout(()=>{ if(typeof window.showCareLimit==='function') window.showCareLimit(); }, 400);
     }
   }
   let finSelectedAccount = 'all';
@@ -163,6 +168,17 @@
     const filledV = visionKeys.filter(k=> (st.visions||{})[k]);
     const activeVisionKey = filledV.length ? filledV[new Date().getDate() % filledV.length] : null;
     const changedGoals = (st.goals||[]).filter(g=> g.status==='changed' || g.status==='drift');
+    // Wiederkehr: zählt echte Aktivität, nicht einen Streak-Zähler.
+    const activeDates = [];
+    (st.sessions||[]).forEach(x=>{ if(x.startedAt) activeDates.push(x.startedAt.slice(0,10)); });
+    (st.gratitude||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
+    (st.journal||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
+    (st.meals||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
+    (st.trainingLog||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
+    const lastActive = activeDates.sort().slice(-1)[0];
+    const daysAway = lastActive ? Math.floor((Date.now()-new Date(lastActive+'T00:00:00').getTime())/86400000) : 0;
+    const showReturn = daysAway>=2 && st.returnSeenDate!==todayKey();
+    if(showReturn) Store.set('returnSeenDate', todayKey());
     // 3-day guidance: Begleitung, kein Tor
     const start = st.firstUseDate ? new Date(st.firstUseDate) : new Date();
     const guidanceDay = Math.min(3, Math.floor((Date.now()-start.getTime())/86400000)+1);
@@ -385,17 +401,17 @@
           const today = todayKey();
           const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===today);
           const cueTime = st.user.cueTime || st.settings.reminderTime;
+          if(showReturn){
+            return `<div class="card cue-card" id="returnCard" style="border-color:var(--accent)">
+              <strong>💙 ${esc(t('return.title'))}</strong>
+              <p class="muted small">${esc(t('return.sub'))}</p>
+            </div>`;
+          }
           if(cueTime && todaySessions.length===0){
             return `<div class="card cue-card">
               <strong>⏰ Zeit für deine tägliche Session</strong>
               <p class="muted small">Du hast heute noch nicht fokussiert. Ein winziger Schritt zählt.</p>
               <button class="btn primary small" id="cueStartBtn">Jetzt 5 Min.</button>
-            </div>`;
-          }
-          if(st.streak.current===0 && st.sessions.length>0){
-            return `<div class="card cue-card">
-              <strong>💙 Schön, dass du wieder da bist</strong>
-              <p class="muted small">Eine Pause ist kein Scheitern. Ein winziger Schritt reicht – ich fang mit dir an.</p>
             </div>`;
           }
           if(st.streak.lastShieldDate===today){
@@ -4611,6 +4627,27 @@
   window.showQuickFind = showQuickFind;
 
   // Anti-Funnel als ruhige Karte: nach vielen Taten pro Tag genau einmal. Kein Score, kein Zählen.
+  function showCareLimit(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal care-modal limit-modal">
+        <h3>${esc(t('limit.title'))}</h3>
+        <p class="muted small">${esc(t('limit.sub'))}</p>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="limitLater">${esc(t('common.skip'))}</button>
+          <button class="btn primary" id="limitAway">${esc(t('Handy weglegen'))}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
+    const close=()=> overlay.remove();
+    document.getElementById('limitLater').addEventListener('click', close);
+    document.getElementById('limitAway').addEventListener('click', close);
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+  }
+  window.showCareLimit = showCareLimit;
+
   function showCarePrompt(){
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';

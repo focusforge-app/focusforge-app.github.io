@@ -67,6 +67,8 @@ Der Schnellfinder `?` ist lokal und hat Tippfehler-Toleranz (~2 Zeichen). Kein N
 
 **Ausnahme vom 17.12. (Marcel):** die ruhige Karte ist **jetzt** gebaut. Sie erscheint, wenn jemand in einem Besuch fünf oder mehr Dinge getan hat – höchstens einmal pro Tag. Kein Score, kein Timer, kein „Komm zurück". Sie bietet Handy weglegen, Wasser, Bewegung mit Zähler, Stillsitzen, Atem, Lesen, Nichts tun, Spaziergang. Die Sprache ist sachlich, nicht albern.
 
+**Wiederkehr & Maß (17.12., Marcel):** die Wiederkehr wird belohnt, aber ohne Zähler – `returnSeenDate` + echte Aktivität statt Streak-0. Bei exzessiver Nutzung (ab 12 Aktionen im Besuch) folgt ein zweites, kurzes „Du warst heute viel hier" (`careLimitDate`), höchstens einmal pro Tag. Beides sachlich, kein Schuldton, kein „versumpfen".
+
 Noch offen, erst wenn die Basis sitzt:
 
 - Streak ganz aus

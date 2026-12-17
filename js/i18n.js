@@ -2,7 +2,7 @@
 window.I18N = {
   de: {
     'nav.home':'Home','nav.methods':'Methoden','nav.tasks':'Aufgaben','nav.focus':'Fokus','nav.insights':'Insights','nav.settings':'Einstellungen',
-    'help.start5':'Dann 5 Min. starten','gratitude.to.sleep':'Wie war dein Schlaf? →','rel.to.gratitude':'Dankbarkeit schreiben →','insight.next':'Ein nächster Schritt →','qf.fuzzy':'Ähnliche Treffer:','journey.continue':'Weiter von hier:',
+    'return.title':'Schön, dass du wieder da bist.','return.sub':'Du warst schon mal hier. Das bleibt – heute muss nichts neu bewiesen werden.','limit.title':'Du warst heute viel hier.','limit.sub':'Alles gut. Du darfst auch einfach aufhören.','help.start5':'Dann 5 Min. starten','gratitude.to.sleep':'Wie war dein Schlaf? →','rel.to.gratitude':'Dankbarkeit schreiben →','insight.next':'Ein nächster Schritt →','qf.fuzzy':'Ähnliche Treffer:','journey.continue':'Weiter von hier:',
 'qf.title':'Was suchst du?','qf.ph':'z. B. Schlaf, Dankbarkeit, Ziele …','qf.hint':'Enter öffnet den ersten Treffer. Esc schließt.','qf.none':'Kein Treffer. Such kürzer oder anders.','common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen','common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen','common.yes':'Ja','common.no':'Nein','common.back':'Zurück','common.next':'Weiter','common.start':'Start','common.stop':'Stopp','common.pause':'Pause','common.resume':'Fortsetzen','common.done':'Fertig','common.skip':'Überspringen','common.running':'Timer läuft',
     'home.greeting.morning':'Guten Morgen','home.greeting.afternoon':'Guten Tag','home.greeting.evening':'Guten Abend','home.greeting.night':'Gute Nacht',
     'home.subtitle':'Was ist heute dein EIN Ding?',
@@ -53,7 +53,7 @@ window.I18N = {
   },
   en: {
     'nav.home':'Home','nav.methods':'Methods','nav.tasks':'Tasks','nav.focus':'Focus','nav.insights':'Insights','nav.settings':'Settings',
-    'help.start5':'Then start 5 min','gratitude.to.sleep':'How was your sleep? →','rel.to.gratitude':'Write gratitude →','insight.next':'One next step →','qf.fuzzy':'Similar matches:','journey.continue':'Continue from here:',
+    'return.title':'Nice to see you again.','return.sub':'You have been here before. That stays – nothing to prove today.','limit.title':'You have been here a lot today.','limit.sub':'All good. You are allowed to simply stop.','help.start5':'Then start 5 min','gratitude.to.sleep':'How was your sleep? →','rel.to.gratitude':'Write gratitude →','insight.next':'One next step →','qf.fuzzy':'Similar matches:','journey.continue':'Continue from here:',
 'qf.title':'What are you looking for?','qf.ph':'e.g. sleep, gratitude, goals …','qf.hint':'Enter opens the first result. Esc closes.','qf.none':'No match. Try a shorter word.','common.save':'Save','common.cancel':'Cancel','common.delete':'Delete','common.edit':'Edit','common.add':'Add','common.close':'Close','common.yes':'Yes','common.no':'No','common.back':'Back','common.next':'Next','common.start':'Start','common.stop':'Stop','common.pause':'Pause','common.resume':'Resume','common.done':'Done','common.skip':'Skip','common.running':'Timer running',
     'home.greeting.morning':'Good morning','home.greeting.afternoon':'Good afternoon','home.greeting.evening':'Good evening','home.greeting.night':'Good night',
     'home.subtitle':'What is your ONE thing today?',
@@ -100,7 +100,7 @@ window.I18N = {
   },
   es: {
     'nav.home':'Inicio','nav.methods':'Métodos','nav.tasks':'Tareas','nav.focus':'Foco','nav.insights':'Análisis','nav.settings':'Ajustes',
-    'help.start5':'Entonces empieza 5 min','gratitude.to.sleep':'¿Cómo dormiste? →','rel.to.gratitude':'Escribir gratitud →','insight.next':'Un siguiente paso →','qf.fuzzy':'Resultados similares:','journey.continue':'Continuar desde aquí:',
+    'return.title':'Qué gusto verte de nuevo.','return.sub':'Ya estuviste aquí. Eso queda – hoy no tienes que demostrar nada.','limit.title':'Hoy has estado mucho aquí.','limit.sub':'Está bien. También puedes simplemente parar.','help.start5':'Entonces empieza 5 min','gratitude.to.sleep':'¿Cómo dormiste? →','rel.to.gratitude':'Escribir gratitud →','insight.next':'Un siguiente paso →','qf.fuzzy':'Resultados similares:','journey.continue':'Continuar desde aquí:',
 'qf.title':'¿Qué buscas?','qf.ph':'p. ej. sueño, gratitud, metas …','qf.hint':'Enter abre el primer resultado. Esc cierra.','qf.none':'Sin resultados. Busca con una palabra más corta.','common.save':'Guardar','common.cancel':'Cancelar','common.delete':'Eliminar','common.edit':'Editar','common.add':'Añadir','common.close':'Cerrar','common.yes':'Sí','common.no':'No','common.back':'Volver','common.next':'Siguiente','common.start':'Empezar','common.stop':'Detener','common.pause':'Pausa','common.resume':'Continuar','common.done':'Hecho','common.skip':'Omitir','common.running':'Temporizador en marcha',
     'home.greeting.morning':'Buenos días','home.greeting.afternoon':'Buenas tardes','home.greeting.evening':'Buenas noches','home.greeting.night':'Buenas noches',
     'home.subtitle':'¿Cuál es tu ÚNICA cosa hoy?',
