@@ -36,7 +36,7 @@ Jede Antwort endet mit einer kurzen, konkreten Liste **„Noch übrig:"** – au
 ## Verbindungen statt Menüs
 Ein Bereich führt zum nächsten, aber nie automatisch und nie mit Drängen: niedrige Stimmung → Schattenarbeit, Fokus-Differenz → Tagebuch, Bewegung → Trainings-Tagebuch, Anspannung → Atem-Ritual, geändertes Ziel → „Warum?" zurück in den Spiegel, jeder Test → genau ein Tool.
 
-**Anti-Funnel:** nach sieben Dankbarkeitseinträgen fragt die App **einmalig**, ob man sie verlassen und nichts denken will. Kein Timer, kein Score, keine Belohnung. Ein nicht-verkäufliches Produkt darf sagen: du brauchst mich gerade nicht.
+**Anti-Funnel:** nach fünf Aktionen in einem Besuch – oder alternativ am siebten Dankbarkeitseintrag – erscheint **einmal pro Tag** eine ruhige Karte: Handy weglegen, Wasser, Bewegung mit Zähler, Stillsitzen, Atem, Lesen, Nichts tun, Spaziergang. Kein Timer, kein Score, keine Belohnung, kein „Komm zurück". Ein nicht-verkäufliches Produkt darf sagen: du brauchst mich gerade nicht. Sprache sachlich, nicht albern.
 
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**

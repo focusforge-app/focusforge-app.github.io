@@ -56,7 +56,9 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - **Gesundheits-Reihenfolge:** Framework → Essensprotokoll-Menü → Körper-Check → Ziele/Tracker → Journey → YouTuber-Quellen ganz unten.
 - **Entscheidung Popup:** nach der 7-Tage-Reflexion bewusst **ein** Popup (explizite Vorgabe), einmalig (`bridgeSeen`); der Food-Hinweis unten bleibt dauerhaft.
 - **Verbindungen (Flow, nicht Funnel):** Stimmung ≤2 → Schattenarbeit-Link; Fokus-Differenz → Tagebuch; Bewegungs-Checks → Trainings-Tagebuch; Körper-Check „öfter" → Atem-Ritual; Ziel geändert → Warum ins Spiegel; jeder Selbsttest → genau ein passendes Tool.
-- **Anti-Funnel:** nach dem 7. Dankbarkeitseintrag **einmalig** „Verlass die App" (kein Timer, kein Score, kein „Komm zurück").
+- **Anti-Funnel:** ruhige Karte nach fünf Aktionen in einem Besuch, höchstens einmal pro Tag
+  (`carePromptDate`); Alternative Auslösung am 7. Dankbarkeitseintrag. Kein Timer, kein Score,
+  kein „Komm zurück". Sprache sachlich, nicht albern. Details in `docs/team/hy4free/INSTRUCTIONS.md`.
 - **Home:** nur **eine** `moodCard` – doppelte ID entfernt.
 - **Dropdown:** Gruppen heißen jetzt Themen („Sich organisieren & Produktivität", „Körper & Ernährung", „Mindset & Schattenarbeit", „Beziehungen, Ziele & Kreativität"); Fokus/Aufgaben/Dankbarkeit sind direkt erreichbar. Abstrakte Begriffe wie „Innenwelt" sind raus.
 

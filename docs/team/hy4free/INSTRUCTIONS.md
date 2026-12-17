@@ -61,7 +61,11 @@ Damit ist „Dankbarkeit als Standard-Start" **aufgehoben**: Dankbarkeit ist jet
 - Monatsspiegel
 - „Ein Satz am Abend"
 
-## Anti-Funnel (erst wenn die Basis sitzt)
+## Anti-Funnel
+
+**Ausnahme vom 17.12. (Marcel):** die ruhige Karte ist **jetzt** gebaut. Sie erscheint, wenn jemand in einem Besuch fünf oder mehr Dinge getan hat – höchstens einmal pro Tag. Kein Score, kein Timer, kein „Komm zurück". Sie bietet Handy weglegen, Wasser, Bewegung mit Zähler, Stillsitzen, Atem, Lesen, Nichts tun, Spaziergang. Die Sprache ist sachlich, nicht albern.
+
+Noch offen, erst wenn die Basis sitzt:
 
 - Streak ganz aus
 - „Lösch mich"

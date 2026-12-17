@@ -59,6 +59,15 @@
     input.addEventListener('input', clear, {once:true});
     input.addEventListener('change', clear, {once:true});
   }
+  let visitActions = 0, careShownThisVisit = false;
+  function noteAction(){
+    visitActions++;
+    if(visitActions>=5 && !careShownThisVisit && Store.get('carePromptDate')!==todayKey()){
+      careShownThisVisit = true;
+      Store.set('carePromptDate', todayKey());
+      setTimeout(()=>{ if(typeof window.showCarePrompt==='function') window.showCarePrompt(); }, 600);
+    }
+  }
   let finSelectedAccount = 'all';
 
   // ---------- Onboarding ----------
@@ -662,6 +671,7 @@
       Store.update(s=>{ s._lastMood=moodVal; });
       const why=document.getElementById('moodWhyBox');
       if(why){ why.style.display='block'; document.getElementById('moodWhy')?.focus(); }
+      noteAction();
       syncMoodShadow(moodVal);
     }));
     document.querySelectorAll('#energyScale .scale-btn').forEach(b=> b.addEventListener('click', ()=>{ document.querySelectorAll('#energyScale .scale-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); energyVal=+b.dataset.energy; Store.update(s=>{ s._lastEnergy=energyVal; }); toast('⚡'); }));
@@ -782,6 +792,7 @@
       Store.update(s=>{ s.tasks.unshift({id:Date.now(), title, nextAction:next, priority:prio, tag, done:false, createdAt:Date.now(), breakdown:[]}); });
       AudioFX.click();
       toast(t('msg.taskAdded'));
+      noteAction();
       tasks(filter);
     };
     document.querySelectorAll('[data-toggle]').forEach(b=> b.onclick=()=>{
@@ -790,7 +801,7 @@
       if(!tk) return;
       if(!tk.done){
         Store.update(s=>{ const t=s.tasks.find(x=>x.id===id); t.done=true; t.completedAt=new Date().toISOString(); s.xp+=10; recalcLevel(s); s.wins.push({id:Date.now(),text:t.title+' ✓',date:new Date().toISOString()}); });
-        AudioFX.success(); Confetti.burst();
+        AudioFX.success(); Confetti.burst(); noteAction();
       } else {
         Store.update(s=>{ const t=s.tasks.find(x=>x.id===id); t.done=false; t.completedAt=null; });
       }
@@ -1073,6 +1084,7 @@
     checkBadges();
     AudioFX.success(); Confetti.burst();
     toast(t('focus.completed'));
+    noteAction();
     App.navigate('insights');
     setTimeout(()=> showMoodModal(), 400);
   }
@@ -1581,10 +1593,11 @@
       });
       AudioFX.success(); Confetti.burst();
       toast('💙 Gespeichert');
+      noteAction();
       mindset();
-      if(Store.get('gratitude').length===7 && !Store.get('leavePromptSeen')){
-        Store.set('leavePromptSeen', true);
-        setTimeout(()=>{ if(typeof window.showLeaveApp==='function') window.showLeaveApp(); }, 500);
+      if(Store.get('gratitude').length===7 && !Store.get('carePromptDate')){
+        Store.set('carePromptDate', todayKey());
+        setTimeout(()=>{ if(typeof window.showCarePrompt==='function') window.showCarePrompt(); }, 500);
       }
     };
     document.getElementById('addThoughtBtn')?.addEventListener('click', ()=>{
@@ -1646,7 +1659,7 @@
         at:new Date().toISOString()
       };
       Store.update(s=>{ s.mirrorProfile=profile; });
-      AudioFX.success();
+      AudioFX.success(); noteAction();
       mindset();
       setTimeout(()=> document.getElementById('mirrorCard')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
     });
@@ -2144,6 +2157,7 @@
       Store.update(s=>{ s.healthScreen = {date:todayKey(), answers}; });
       AudioFX.success();
       toast('🫱 Reflexion gespeichert');
+      noteAction();
       health();
     });
     document.getElementById('bodyToBreath')?.addEventListener('click', ()=>{
@@ -2938,7 +2952,7 @@
       Store.update(s=>{ s.nutritionCheck={startedAt:new Date().toISOString(),notes:{},reflection:null}; });
       AudioFX.click(); selftests();
     });
-    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); selftests(); });
+    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); noteAction(); selftests(); });
     document.getElementById('ncReflectBtn')?.addEventListener('click', ()=>{
       saveNcNotes();
       const box=document.getElementById('ncReflectBox');
@@ -4481,6 +4495,61 @@
   }
   window.showFoodBridge = showFoodBridge;
 
+  // Anti-Funnel als ruhige Karte: nach vielen Taten pro Tag genau einmal. Kein Score, kein Zählen.
+  function showCarePrompt(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal care-modal">
+        <h3>Du hast heute schon viel getan.</h3>
+        <p class="muted small">Kein Score. Nur ein paar Dinge, die dir guttun könnten – wenn du magst.</p>
+        <div class="care-grid">
+          <span class="care-item">🌿 <strong>Handy weglegen</strong><small>Die Session bleibt offen. Du musst nichts speichern.</small></span>
+          <span class="care-item">💧 <strong>Wasser</strong><small>Ein Glas, ganz nebenbei.</small></span>
+          <span class="care-item">🦵 <strong>Kniebeugen</strong><small>Zehn, in deinem Tempo.</small></span>
+          <span class="care-item">🧘 <strong>Stillsitzen</strong><small>Drei Minuten, ohne Ziel.</small></span>
+          <span class="care-item">🌬️ <strong>Atem</strong><small>Vier ein, vier halten, vier aus.</small></span>
+          <span class="care-item">📖 <strong>Lesen</strong><small>Zwei Seiten reichen.</small></span>
+          <span class="care-item">🛋️ <strong>Nichts tun</strong><small>Darf auch genug sein.</small></span>
+          <span class="care-item">🚶 <strong>Spaziergang</strong><small>Ein paar Schritte, in deinem Tempo.</small></span>
+        </div>
+        <div class="care-exercise">
+          <p class="muted small">Wenn du etwas zählen willst:</p>
+          <div class="row" style="margin-top:6px">
+            <select id="careExercise">
+              <option value="Kniebeugen">Kniebeugen</option>
+              <option value="Liegestütze">Liegestütze</option>
+              <option value="Plank (Sek.)">Plank (Sek.)</option>
+              <option value="Dehnen">Dehnen</option>
+              <option value="Hampelmann">Hampelmann</option>
+            </select>
+            <input id="careCount" type="number" value="10" min="1" max="500" style="width:80px" />
+            <button class="btn primary small" id="careSave">Notieren</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="careLater">Später</button>
+          <button class="btn primary" id="careAway">Handy weglegen</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
+    const close = ()=> overlay.remove();
+    document.getElementById('careLater').addEventListener('click', close);
+    document.getElementById('careAway').addEventListener('click', close);
+    document.getElementById('careSave').addEventListener('click', ()=>{
+      const exercise=document.getElementById('careExercise').value;
+      const count=Math.max(1, +document.getElementById('careCount').value||10);
+      Store.update(s=>{
+        if(!s.trainingLog) s.trainingLog=[];
+        s.trainingLog.push({id:Date.now(), type:'bewegung', min:5, date:todayKey(), note:exercise+' × '+count});
+      });
+      AudioFX.success(); toast('💪'); close();
+    });
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
+  }
+  window.showCarePrompt = showCarePrompt;
+
   // Anti-Funnel: selten, still, ohne Timer und ohne Belohnung. Die App darf sagen: geh raus.
   function showLeaveApp(){
     const overlay = document.createElement('div');
@@ -4536,7 +4605,7 @@
         if(!s.trainingLog) s.trainingLog=[];
         s.trainingLog.push({id:Date.now(), type:document.getElementById('trType').value, min:Math.max(1,+document.getElementById('trMin').value||20), date:document.getElementById('trDate').value||todayKey(), note:(document.getElementById('trNote').value||'').trim()});
       });
-      AudioFX.success(); toast('💪 Eingetragen'); training();
+      AudioFX.success(); toast('💪 Eingetragen'); noteAction(); training();
     });
     document.querySelectorAll('[data-tr-del]').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ if(s.trainingLog) s.trainingLog=s.trainingLog.filter(e=>String(e.id)!==b.dataset.trDel); });
@@ -4587,7 +4656,7 @@
         s.planSteps.push({title:step, done:false});
         s.startChoice={key:'goalpath', icon:'🧭', label:'Ziele anders definieren', at:new Date().toISOString()};
       });
-      AudioFX.success();
+      AudioFX.success(); noteAction();
       const context = (catLinks[cat]||[]).map(([v,l])=>`<button class="mirror-rec" data-gp-go="${v}">→ ${esc(l)}</button>`).join('');
       const r=document.getElementById('gpResult');
       r.style.display='block';
@@ -4662,7 +4731,7 @@
           goalId:document.getElementById('mealGoal').value,
           text, portion, note:(document.getElementById('mealNote').value||'').trim()});
       });
-      AudioFX.success(); toast('Mahlzeit notiert'); food();
+      AudioFX.success(); toast('Mahlzeit notiert'); noteAction(); food();
     });
     document.querySelectorAll('[data-meal-del]').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ if(s.meals) s.meals=s.meals.filter(m=>String(m.id)!==b.dataset.mealDel); });
