@@ -29,16 +29,20 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - Tiefe statt Breite. Keine 20. App, keine neuen Themenfelder.
 - Spiegel statt Führung – wir sagen nicht, was zu tun ist.
 - Kein Funnel, kein Popup, kein Gating. Alles ist frei erreichbar.
-- Dankbarkeit ist der Standard-Start. Journey: Dankbarkeit → Fokus → Aufgabe →
-  Tagebuch → Gesundheit → Sehen. Schritte sind anklickbar, nicht freigeschaltet.
+- **Drei Startwege, höchstens drei:** „Ich weiß schon, was ich will" (`goalpath`),
+  „Hinschauen" (Spiegel), „Aufrichten" (Dankbarkeit/Atem/Gateway). Dankbarkeit ist einer
+  davon, nicht mehr der zwingende erste Schritt. Kein Marmeladen-Paradoxon.
+- Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen.
+  Schritte sind anklickbar, nicht freigeschaltet.
 - Gesundheit ist eine Journey-Stufe, **nicht** hinter Bedingungen.
 - Kein Schuld-Tracking, kein "Streak stirbt", kein Leaderboard.
 - One-screen rule: wenn der Mensch etwas nicht beantwortet, liegt es oft daran, dass
   er nur einen Screen sieht. Gern erinnern, außer es ist völlig trivial.
 - Optionaler Zugang oben rechts. Kein Pflicht-Login. Passwort nicht wiederherstellbar.
 - **Jede Antwort endet mit „Noch übrig:"** – einer kurzen Liste offener Punkte. Nie weglassen.
-- **Start immer Mindset/Selbstreflektion** – nie mit Zielen oder Innenwelt gleichwertig einsteigen.
-  „Ziele anders definieren" liegt darunter (`goalpath`), nicht daneben.
+- **Start ist eine Wahl, kein Tor:** drei Wege nebeneinander, danach erst die Navigation.
+  Kein Zwang zum Spiegel, aber auch keine vierte Option. Regel steht in
+  `docs/team/hy4free/INSTRUCTIONS.md`.
 - **Resume:** `lastView` lokal speichern; beim Laden dort weitermachen, nicht zum Start zurückschicken.
 - **Magic Moment:** `js/mirror.js` – abhängige Fragen in Mindset → drei echte Empfehlungen.
   Das ist der erste „die kennt mich"-Moment; höchste Sorgfalt.

@@ -1,0 +1,89 @@
+# Instructions für Hy4free – nach Vier-Perspektiven-Check
+
+Stand: 17.12.2026, nach Mitternacht. Diese Datei ist jetzt die **einzige Wahrheit** für
+Hy4free. Die PDF in `Downloads/hy4free-instructions-nach-check.pdf` ist damit überholt.
+Nemotron ist raus, Hy4free ist der Builder. Ein Schritt nach dem anderen, Bericht, Stopp.
+
+## Tor-Regel (gilt immer)
+
+1. **Muse prüft Step 1** (P0-1: keine stummen Pflichtfeld-Fehler, alle drei Stellen) **live als Erstnutzerin**. Erst nach ihrem Go startet Step 2.
+2. **OpenCode:** NVIDIA- und OpenRouter-Key trägt Marcel selbst ein. Nie Key-Werte ausgeben, auch nicht teilweise. Danach Retest und Bericht: Ursache, Fix, Test.
+3. **Jeder Schritt:** Bericht mit geänderten Dateien, sichtbarer Änderung, Testanleitung für Marcel, `sw.js`-Cache +1. **Dann stoppen.**
+
+## Nicht verhandelbar
+
+- Spiegel statt Führung. Kein Funnel, kein Gating, kein Schuld-Tracking, kein Leaderboard.
+- Tiefe statt Breite. Keine 20. App, keine neuen Themenfelder.
+- Kein Pflicht-Login. Supabase bleibt optional.
+- **Höchstens drei Startwege** – kein Marmeladen-Paradoxon. Keine zweite Ebene von Optionen, bevor der Mensch den ersten Klick gemacht hat.
+- Die Journey bleibt anklickbar, nicht freigeschaltet.
+
+## Start-Layout (neu, von Marcel entschieden)
+
+Der Mensch bekommt **drei** Wege – nicht mehr. Keiner ist versteckt, keiner ist Pflicht.
+Die Worte müssen kurz sein und sofort sagen, was passiert. Keine Vokabeln wie „Erfahrung",
+„Einsicht" oder „Moodlifting" in der UI – das sind Gedanken, keine Knöpfe.
+
+1. **Oben, zentriert, breit:**  
+   **„Ich weiß schon, was ich will"** · darunter klein: *„Direkt zu deinem Ziel."*  
+   → `goalpath`. Für Menschen, die den Spiegel nicht brauchen.
+2. **Links daneben:**  
+   **„Hinschauen"** · darunter klein: *„Fragen, die dich kennenlernen lassen."*  
+   → Spiegel / Mindset. Der Weg über abhängige Fragen und echte Empfehlungen.
+3. **Rechts daneben:**  
+   **„Aufrichten"** · darunter klein: *„Danken. Atmen. Nach innen hören."*  
+   → Dankbarkeit, Atem-Ritual, Gateway. Kein Test, kein Score.
+
+Drei Wege, drei verschiedene Bedeutungen – nicht drei Varianten von „Mach was". Genau das verhindert das
+Marmeladen-Paradoxon: erst die Wahl, dann erst die zweite Ebene.
+
+**Darunter** erst kommt das bisherige Main-Navigation-Fenster – in passender Reihenfolge, leicht überladen, aber **kein neues Menü**. Nur ein neues Layout.
+
+Damit ist „Dankbarkeit als Standard-Start" **aufgehoben**: Dankbarkeit ist jetzt *einer* der drei Wege (Nr. 3), nicht mehr der zwingende erste Schritt. Wer tiefer will, nimmt Nr. 2. Wer schon weiß, wohin, nimmt Nr. 1. Das ist eine bewusste Entscheidung von Marcel und ersetzt die ältere Regel „Start immer Mindset".
+
+## Reihenfolge
+
+1. **Step 2 / P0-2:** Fortschritt zählt, was der User getan hat. Kein 0-von-6 nach getaner Arbeit. Begonnene und abgeschlossene Schritte zählen sichtbar.
+2. **Step 3:** Home – ein dominanter nächster Schritt. **Hier wird obiges Drei-Wege-Layout umgesetzt.** Ein Aufmerksamkeitspunkt pro Ebene.
+3. **Step 4:** Onboarding als ein Flow. Spiegel statt Ziel-Quest zuerst – jetzt als *einer* der drei Startwege, nicht als Zwang. Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen, Schritte anklickbar, nicht freigeschaltet.
+
+## Kleine Brücken (nach P0, einzeln)
+
+- Venice-Prompt → „Dann 5 Min. starten"
+- Dankbarkeit → Schlaf-Chip
+- Beziehungen → Dankbarkeit
+- Insights → eine Handlung statt Dashboard
+
+## Bewusst hinten
+
+- Spiegel-Profil steuert den Start
+- Journey „Weiter von hier"
+- Monatsspiegel
+- „Ein Satz am Abend"
+
+## Anti-Funnel (erst wenn die Basis sitzt)
+
+- Streak ganz aus
+- „Lösch mich"
+- Erinnerung sagt „Du musst heute nicht kommen"
+- Ein Atemzug statt Session
+
+## Nicht bauen
+
+- Lernen/Finanzen als neue Breite, Kreativität → Vision als neue Breite. Tiefe statt Breite.
+- Kein Funnel, kein Popup außer dem einen bewussten 7-Tage-Popup, kein Gating, kein Schuld-Tracking, kein Leaderboard.
+- Spiegel statt Führung. Kein Pflicht-Login, Supabase optional.
+
+## Vier Perspektiven als Testfragen pro Schritt
+
+- **Muse:** Ist der nächste Schritt ohne Erklärung findbar?
+- **Marcel:** Fühlt es sich nach Spiegel an, nicht nach Führung oder Funnel?
+- **Dümmstmöglicher Nutzer:** Was passiert bei leerem Feld, falschem Klick, Reload mitten im Flow, Browser-Zurück?
+- **Adversary:** Wo lügt die App, wo zählt sie nicht, wo beschämt sie, wo sammelt sie Daten, die sie nicht braucht?
+
+## Technik-Leitplanken
+
+- Vanilla JS PWA, kein Build, DE/EN/ES, offline-first, localStorage.
+- Jede Änderung: `sw.js`-Cache +1.
+- `js/views.js` ist groß – kleine, gezielte Changes, kein Refactor ohne eigenen Auftrag.
+- Keine Secrets, keine Tokens, keine Session-Credentials im Code oder Bericht.

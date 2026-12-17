@@ -16,7 +16,8 @@
 - GitHub Pages (statisch), localStorage als einzige Wahrheit.
 - Optionaler Supabase-Zugang: nie erforderlich, Passwort nicht wiederherstellbar.
 - UI-Sprachen fest: **DE / EN / ES**. Keine Laufzeit-Maschineübersetzung.
-- Dankbarkeit ist der Standard-Start – überall.
+- Drei Startwege, nicht mehr: direkt zum Ziel, Hinschauen (Spiegel) oder Aufrichten
+  (Dankbarkeit/Atem/Gateway). Dankbarkeit ist einer davon, nicht mehr der Standard-Start.
 - Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen.
   Alle Schritte anklickbar, keiner vorgeschaltet.
 
