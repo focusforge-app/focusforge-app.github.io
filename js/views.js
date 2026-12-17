@@ -217,6 +217,7 @@
           return `<div class="card start-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🌱 Dein Start</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
             <p class="muted small">Alles beginnt mit Selbstreflektion. Der Rest kommt danach – in deinem Tempo.</p>
+            ${st.journeyLast ? `<p class="muted small">${esc(t('journey.continue'))} <button class="link-btn" id="journeyResume">${esc(st.journeyLast.label)} →</button></p>` : ''}
             <div class="start-entries">
               <button class="start-entry primary" data-start="mindset">
                 <span class="se-icon">🌱</span>
@@ -304,6 +305,7 @@
             <a href="https://venice.ai" target="_blank" rel="noopener" class="btn ghost small">Venice öffnen ↗</a>
           </div>
           <p class="muted small" id="helpPreview" style="margin-top:8px;font-style:italic"></p>
+          <button class="btn ghost small" id="helpStart5" style="margin-top:8px">${esc(t('help.start5'))}</button>
         </div>
 
 
@@ -521,6 +523,11 @@
       markStart('inner','🌑','An dir arbeiten');
       App.navigate(b.dataset.inner);
     }));
+    document.getElementById('journeyResume')?.addEventListener('click', ()=>{
+      AudioFX.click();
+      const v=Store.get('journeyLast')?.view;
+      if(v && window.Views[v]) App.navigate(v);
+    });
     document.getElementById('goalSnapshotMenu')?.addEventListener('click', ()=>{
       const box = document.getElementById('goalSnapTools');
       box.style.display = box.style.display==='none'?'block':'none';
@@ -583,6 +590,11 @@
       const prompt = buildHelpPrompt();
       if(navigator.clipboard) navigator.clipboard.writeText(prompt).then(()=> toast('📋 Prompt kopiert – bei Venice einfügen')).catch(()=> toast(prompt));
       else toast(prompt);
+    });
+    document.getElementById('helpStart5')?.addEventListener('click', ()=>{
+      AudioFX.click();
+      Store.set('_pendingFocus', {method:'fivemin', taskId:null, duration:5});
+      App.navigate('focus');
     });
     document.getElementById('planAddBtn')?.addEventListener('click', ()=>{
       const box=document.getElementById('planAddBox');
@@ -1140,6 +1152,11 @@
           <h1 data-i18n="insights.title">Insights</h1>
           <p class="muted" data-i18n="insights.sub">Deine Daten. Dein Fortschritt. Keine Scham, nur Klarheit.</p>
         </div>
+        <div class="card" style="border-color:var(--accent)">
+          <h3>${esc(t('insight.next'))}</h3>
+          <p class="muted small">Zahlen sind ein Spiegel. Der nächste Schritt ist eine Handlung.</p>
+          <button class="btn primary small" id="insightNext" style="margin-top:8px">${esc(t('insight.next'))}</button>
+        </div>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-val">${st.streak.current}</div><div class="stat-label" data-i18n="insights.streak">Aktueller Streak</div></div>
           <div class="stat-card"><div class="stat-val">${st.streak.longest}</div><div class="stat-label" data-i18n="insights.longest">Längster Streak</div></div>
@@ -1236,6 +1253,7 @@
         </div>
       </section>
     `);
+    document.getElementById('insightNext')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('home'); });
     document.getElementById('exportBtn').onclick = ()=>{
       const data = Store.export();
       document.getElementById('dataArea').value = data;
@@ -1491,6 +1509,7 @@
             ${(todayEntry.releases||(todayEntry.release?[todayEntry.release]:[])).map(r=>`<p class="muted small" style="margin-top:6px">💬 Losgeworden: „${esc(r)}"</p>`).join('')}
             <p class="muted small">Gespeichert. Morgen ein neuer Eintrag.</p>
             <button class="add-thought-btn" id="addThoughtBtn">＋ Noch einen Gedanken ergänzen</button>
+            <button class="link-btn" id="gratitudeToSleep" style="margin-top:8px">${esc(t('gratitude.to.sleep'))}</button>
             <div id="addThoughtBox" style="display:none;margin-top:8px">
               <div class="row">
                 <input id="addThoughtInput" type="text" placeholder="Was geht dir noch durch den Kopf?" style="flex:1" />
@@ -1605,6 +1624,10 @@
         setTimeout(()=>{ if(typeof window.showCarePrompt==='function') window.showCarePrompt(); }, 500);
       }
     };
+    document.getElementById('gratitudeToSleep')?.addEventListener('click', ()=>{
+      AudioFX.click(); App.navigate('health');
+      scrollToNext('#sleepQuality');
+    });
     document.getElementById('addThoughtBtn')?.addEventListener('click', ()=>{
       const box = document.getElementById('addThoughtBox');
       box.style.display = box.style.display==='none'?'block':'none';
@@ -3090,6 +3113,7 @@
           <p class="muted small">Für wen bist du heute dankbar? Was war eine schöne Interaktion?</p>
           <textarea id="relText" rows="3" placeholder="Heute war ich dankbar für...">${esc(todayRel?.text||'')}</textarea>
           <button class="btn primary small" id="saveRel" style="margin-top:8px">Speichern</button>
+          <button class="btn ghost small" id="relToGratitude" style="margin-top:8px">${esc(t('rel.to.gratitude'))}</button>
         </div>
         <div class="card">
           <h3>Kommunikations-Übungen</h3>
@@ -3126,6 +3150,10 @@
       AudioFX.success();
       toast('🤝 Gespeichert');
       relationships();
+    });
+    document.getElementById('relToGratitude')?.addEventListener('click', ()=>{
+      AudioFX.click(); App.navigate('mindset');
+      scrollToNext('#gratitudeAnchor');
     });
     // comm checkboxes
     document.querySelectorAll('.comm-check').forEach(cb=>{
@@ -4133,6 +4161,10 @@
         </div>
       </section>
     `);
+    document.querySelectorAll('.map-step').forEach(b=> b.addEventListener('click', ()=>{
+      const step = journey.find(j=>j.v===b.dataset.view);
+      Store.set('journeyLast', {view:b.dataset.view, label:step?step.n:b.dataset.view, at:new Date().toISOString()});
+    }));
     document.querySelectorAll('.map [data-view]').forEach(b=>{
       if(b.disabled) return;
       b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.view); });
@@ -4542,12 +4574,27 @@
         <p class="muted small">${esc(t('qf.hint'))}</p>
       </div>`;
     document.body.appendChild(overlay);
+    const dist=(a,b)=>{
+      if(Math.abs(a.length-b.length)>2) return 3;
+      let prev=Array.from({length:b.length+1},(_,i)=>i), cur;
+      for(let i=1;i<=a.length;i++){
+        cur=[i];
+        for(let j=1;j<=b.length;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+        prev=cur;
+      }
+      return prev[b.length];
+    };
     const render = ()=>{
       const q=(document.getElementById('qfInput').value||'').trim().toLowerCase();
       const box=document.getElementById('qfResults');
-      const hits=q ? QF_INDEX.filter(x=> x.t.toLowerCase().includes(q) || x.k.some(k=>k.includes(q))) : QF_INDEX.slice(0,6);
+      let hits=q ? QF_INDEX.filter(x=> x.t.toLowerCase().includes(q) || x.k.some(k=>k.includes(q))) : QF_INDEX.slice(0,6);
+      let fuzzy=false;
+      if(q && !hits.length){
+        hits=QF_INDEX.filter(x=> x.k.some(k=> dist(k,q)<=2 || (q.length>=3 && k.startsWith(q.slice(0,3)))) || dist(x.t.toLowerCase().split(' · ')[0],q)<=2);
+        fuzzy=hits.length>0;
+      }
       box.innerHTML = hits.length
-        ? hits.slice(0,8).map(x=>`<button class="qf-result" data-qf="${x.v}">${esc(t(x.t))}</button>`).join('')
+        ? (fuzzy?`<p class="muted small">${esc(t('qf.fuzzy'))}</p>`:'') + hits.slice(0,8).map(x=>`<button class="qf-result" data-qf="${x.v}">${esc(t(x.t))}</button>`).join('')
         : `<p class="muted small">${esc(t('qf.none'))}</p>`;
       box.querySelectorAll('[data-qf]').forEach(b=> b.addEventListener('click', ()=>{ close(); App.navigate(b.dataset.qf); }));
     };

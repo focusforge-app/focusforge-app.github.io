@@ -47,19 +47,21 @@ Damit ist „Dankbarkeit als Standard-Start" **aufgehoben**: Dankbarkeit ist jet
 2. **Step 3:** Home – ein dominanter nächster Schritt. **Hier wird obiges Drei-Wege-Layout umgesetzt.** Ein Aufmerksamkeitspunkt pro Ebene.
 3. **Step 4:** Onboarding als ein Flow. Spiegel statt Ziel-Quest zuerst – jetzt als *einer* der drei Startwege, nicht als Zwang. Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen, Schritte anklickbar, nicht freigeschaltet.
 
-## Kleine Brücken (nach P0, einzeln)
+## Kleine Brücken (umgesetzt)
 
-- Venice-Prompt → „Dann 5 Min. starten"
-- Dankbarkeit → Schlaf-Chip
-- Beziehungen → Dankbarkeit
-- Insights → eine Handlung statt Dashboard
+- Venice-Prompt → „Dann 5 Min. starten" ✅
+- Dankbarkeit → Schlaf-Chip ✅
+- Beziehungen → Dankbarkeit ✅
+- Insights → eine Handlung statt Dashboard ✅
 
 ## Bewusst hinten
 
-- Spiegel-Profil steuert den Start
-- Journey „Weiter von hier"
-- Monatsspiegel
-- „Ein Satz am Abend"
+- **Journey „Weiter von hier" ✅** – `journeyLast` merkt den zuletzt gewählten Reise-Schritt; Home zeigt ihn als Rücksprung.
+- Spiegel-Profil steuert den Start – **bewusst nicht gebaut**: das würde die Drei-Wege-Wahl wieder auflösen (Marmeladen-Paradoxon).
+- Monatsspiegel – bewusst hinten, wäre ein neues Dashboard.
+- „Ein Satz am Abend" – bewusst hinten, wäre ein zweites Journal.
+
+Der Schnellfinder `?` ist lokal und hat Tippfehler-Toleranz (~2 Zeichen). Kein Netz, keine Tokens.
 
 ## Anti-Funnel
 
