@@ -4131,8 +4131,9 @@
           await sync.pushState(Store.get());
           toast('☁️ Lokale Daten hochgeladen');
         }
-        const resumeView = pulled && pulled.lastView && window.Views[pulled.lastView] ? pulled.lastView : 'home';
-        close(); App.navigate(resumeView);
+        if(typeof window.checkAppVersion==='function') window.checkAppVersion(true);
+        // Nach dem Login immer die aktuelle Startkarte, nie eine alte Cloud-Seite.
+        close(); App.navigate('home');
       } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
