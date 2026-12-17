@@ -246,7 +246,7 @@
       qfBtn.style.display = st.onboarded ? 'flex' : 'none';
       qfBtn.addEventListener('click', ()=>{ if(typeof window.showQuickFind==='function') window.showQuickFind(); });
     }
-    const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'mindset' : 'onboarding');
+    const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'home' : 'onboarding');
     navigate(resume);
     // daily companion message (once per day, after 00:00)
     if(typeof window.showDailyMessage === 'function') window.showDailyMessage();

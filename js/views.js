@@ -160,6 +160,22 @@
       else if(finishedTasks>0) suggestion = {title:t('next.taskdone'), sub:t('next.taskdone.sub'), view:'focus'};
       else suggestion = {title:t('next.start'), sub:t('next.start.sub'), view:'mindset'};
     }
+    // Step 3: genau EIN dominanter nächster Schritt, abhängig vom echten Fortschritt.
+    const hasGratitude = (st.gratitude||[]).length>0;
+    const hasSession = st.sessions.length>0;
+    const hasDoneTask = (st.tasks||[]).some(x=>x.done);
+    let main;
+    if(!st.mirrorProfile && !hasGratitude){
+      main = {title:t('step3.procrast'), sub:'', cta:t('step3.begin'), go:()=>App.navigate('mindset')};
+    } else if(!hasSession){
+      main = {title:t('step3.focusQ'), sub:'', cta:t('step3.start5'), go:()=>{ Store.set('_pendingFocus',{method:'fivemin',taskId:null,duration:5}); App.navigate('focus'); }};
+    } else if(!hasDoneTask){
+      main = {title:t('step3.task'), sub:'', cta:t('step3.addTask'), go:()=>App.navigate('tasks')};
+    } else if(one){
+      main = {title:one.title, sub:one.nextAction?'→ '+one.nextAction:'', cta:t('step3.start5'), go:()=>{ Store.set('_pendingFocus',{method:'nextaction',taskId:one.id,duration:window.methodById('nextaction').dur}); App.navigate('focus'); }};
+    } else {
+      main = {title:t('step3.gratitudeNext'), sub:'', cta:t('next.go'), go:()=>App.navigate('mindset')};
+    }
     const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===todayKey());
     const todayMin = todaySessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay());
@@ -202,6 +218,15 @@
           <p class="muted">${esc(t('home.subtitle'))}</p>
         </div>
 
+<div class="card one-thing main-action">
+          <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
+          <div class="one-thing-title">${esc(main.title)}</div>
+          ${main.sub?`<div class="one-thing-next">${esc(main.sub)}</div>`:''}
+          <div class="one-thing-actions">
+            <button class="btn primary big" id="homeMainBtn">${esc(main.cta)}</button>
+          </div>
+        </div>
+
         ${showGuidance ? (() => {
           const G = {
             1:{tag:'TAG 1 · ORIENTIERUNG', title:'Hier bist du. Mehr musst du heute nicht wissen.', body:'Dein nächster Schritt steht gleich darunter. Alles andere kann warten.', next:'Verstanden', view:null},
@@ -213,7 +238,7 @@
             <h3>${esc(G.title)}</h3>
             <p class="muted small">${G.body}</p>
             <div class="row" style="margin-top:10px">
-              <button class="btn primary small" id="guidanceOk">${esc(G.next)}</button>
+              <button class="btn ghost small" id="guidanceOk">${esc(G.next)}</button>
               <button class="btn ghost small" id="guidanceMap">Sieh dich um →</button>
             </div>
           </div>`;
@@ -241,11 +266,11 @@
             es: `Hoy empezaste con ${last.icon} ${t(last.label)}.`
           }[lang] || `Du bist heute bei ${last.icon} ${last.label} gestartet.`) : '';
           return `<div class="card start-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🌱 Dein Start</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
-            <p class="muted small">Alles beginnt mit Selbstreflektion. Der Rest kommt danach – in deinem Tempo.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(t('Andere Wege'))}</h3><span class="muted small">${doneCount} von ${steps.length} unterwegs</span></div>
+            <p class="muted small">${esc(t('Was du sonst noch tun kannst. Alles bleibt erreichbar.'))}</p>
             ${st.journeyLast ? `<p class="muted small">${esc(t('journey.continue'))} <button class="link-btn" id="journeyResume">${esc(st.journeyLast.label)} →</button></p>` : ''}
             <div class="start-entries">
-              <button class="start-entry primary" data-start="mindset">
+              <button class="start-entry" data-start="mindset">
                 <span class="se-icon">🌱</span>
                 <span class="se-body"><strong>Bei dir anfangen</strong><small>Dankbarkeit &amp; ehrliches Hinschauen</small></span>
                 <span class="se-arrow">→</span>
@@ -268,7 +293,7 @@
               </div>
             </div>
             ${last ? `<p class="muted small start-echo">${esc(echo)}</p>` : ''}
-            <div class="journey-divider"></div>
+            <p class="muted small" style="margin-top:10px">${esc(t('Deine Reise im Überblick'))}</p><div class="journey-divider"></div>
             <div class="journey-steps">
               ${steps.map(s=>`
                 <button class="journey-step ${s.done?'done':(s.progress>0?'started':'')}" data-journey="${s.v}">
@@ -285,28 +310,9 @@
           </div>`;
         })()}
 
-        <div class="card one-thing">
-          <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
-          ${one ? `
-            <div class="one-thing-title">${esc(one.title)}</div>
-            ${one.nextAction?`<div class="one-thing-next">→ ${esc(one.nextAction)}</div>`:''}
-            <div class="one-thing-actions">
-              <button class="btn primary" id="homeStart5" data-i18n="home.oneThing.cta">Jetzt 5 Min. starten</button>
-              <button class="btn ghost" id="homeStartFocus">🎯 Fokus-Session</button>
-              <button class="btn ghost" id="homeMarkDone">✅ ${t('tasks.done')}</button>
-            </div>
-          ` : suggestion ? `
-            <div class="one-thing-title">${esc(suggestion.title)}</div>
-            <div class="one-thing-next">→ ${esc(suggestion.sub)}</div>
-            <div class="one-thing-actions">
-              <button class="btn primary" id="homeSuggestGo">${esc(t('next.go'))}</button>
-              <button class="btn ghost" id="homeAddTask">+ ${t('tasks.add')}</button>
-            </div>
-          ` : `
-            <div class="muted" data-i18n="home.oneThing.empty">Noch keine Aufgabe. Leg los – füge eine hinzu.</div>
-            <button class="btn primary" id="homeAddTask">+ ${t('tasks.add')}</button>
-          `}
-        </div>
+        
+
+        
 
         <div class="card plan-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🗺️ Mein Plan</h3><span class="muted small">${(st.planSteps||[]).filter(s=>s.done).length}/${(st.planSteps||[]).length} Schritte</span></div>
@@ -315,7 +321,7 @@
             <div class="plan-step ${s.done?'done':''}">
               <div class="ps-num">${i+1}</div>
               <div class="ps-title">${esc(s.title)}</div>
-              <button class="btn primary small" data-plan-start="${i}">▶ 5 Min.</button>
+              <button class="btn ghost small" data-plan-start="${i}">▶ 5 Min.</button>
               <button class="icon-btn" data-plan-del="${i}" title="Entfernen">🗑️</button>
             </div>
           `).join('')}
@@ -334,13 +340,12 @@
           <div class="row" style="margin-top:8px">
             <input id="helpGoal" type="text" value="${esc((st.planSteps||[])[0]?.title||'')}" placeholder="Dein Ziel" style="flex:1" />
             <input id="helpN" type="number" value="3" min="1" max="8" style="width:60px" />
-            <button class="btn primary small" id="helpCopy">Prompt kopieren</button>
+            <button class="btn ghost small" id="helpCopy">Prompt kopieren</button>
             <a href="https://venice.ai" target="_blank" rel="noopener" class="btn ghost small">Venice öffnen ↗</a>
           </div>
           <p class="muted small" id="helpPreview" style="margin-top:8px;font-style:italic"></p>
           <button class="btn ghost small" id="helpStart5" style="margin-top:8px">${esc(t('help.start5'))}</button>
         </div>
-
 
 
         <div class="card mood-card" id="moodCard">
@@ -428,7 +433,7 @@
             return `<div class="card cue-card">
               <strong>⏰ Zeit für deine tägliche Session</strong>
               <p class="muted small">Du hast heute noch nicht fokussiert. Ein winziger Schritt zählt.</p>
-              <button class="btn primary small" id="cueStartBtn">Jetzt 5 Min.</button>
+              <button class="btn ghost small" id="cueStartBtn">Jetzt 5 Min.</button>
             </div>`;
           }
           if(st.streak.lastShieldDate===today){
@@ -463,12 +468,12 @@
             <p class="home-vision-line"><span class="muted small">${visionLabels[activeVisionKey]}:</span> „${esc(st.visions[activeVisionKey])}"</p>
             <p class="muted small" style="margin-top:6px">Noch auf Kurs? Schau hin, was du festgelegt hast.</p>
             <div class="row" style="margin-top:8px">
-              <button class="btn primary small" id="visionOnTrack">✓ Ja, auf Kurs</button>
+              <button class="btn ghost small" id="visionOnTrack">✓ Ja, auf Kurs</button>
               <button class="btn ghost small" onclick="App.navigate('goals')">↻ Prüfen</button>
             </div>
           ` : `
             <p class="muted small">Du hast noch keine Langzeit-Vision. 1 Jahr, 3 Jahre, 10 Jahre, Lifetime – schreib sie auf.</p>
-            <button class="btn primary small" onclick="App.navigate('goals')" style="margin-top:8px">Visionen schreiben →</button>
+            <button class="btn ghost small" onclick="App.navigate('goals')" style="margin-top:8px">Visionen schreiben →</button>
           `}
           ${changedGoals.length ? `<div class="vision-change-trace">↻ ${changedGoals.length} ${changedGoals.length===1?'Ziel hat':'Ziele haben'} sich geändert oder stockt. <button class="link-btn" onclick="App.navigate('goals')">Nachsehen →</button></div>` : ''}
         </div>
@@ -501,7 +506,7 @@
         <div class="card challenge-card">
           <h3>🎯 ${t('home.quick')} – Tages-Challenge</h3>
           <p id="dailyChallenge" class="muted"></p>
-          <button class="btn primary small" id="challengeBtn">Annehmen</button>
+          <button class="btn ghost small" id="challengeBtn">Annehmen</button>
         </div>
 
         <div class="card honest-card">
@@ -599,14 +604,7 @@
       Store.set('_pendingFocus', { method: methodId, taskId: task?task.id:null, duration: window.methodById(methodId).dur });
       App.navigate('focus');
     };
-    document.getElementById('homeStart5')?.addEventListener('click', ()=>{ AudioFX.click(); startFocus('fivemin', one); });
-    document.getElementById('homeStartFocus')?.addEventListener('click', ()=>{ AudioFX.click(); startFocus(one?'nextaction':'fivemin', one); });
-    document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
-    document.getElementById('homeSuggestGo')?.addEventListener('click', ()=>{
-      AudioFX.click();
-      if(suggestion && window.Views[suggestion.view]) App.navigate(suggestion.view);
-      else App.navigate('mindset');
-    });
+    document.getElementById('homeMainBtn')?.addEventListener('click', ()=>{ AudioFX.click(); main.go(); });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
     const buildHelpPrompt = ()=>{
@@ -1396,7 +1394,6 @@
             <label>WhatsApp-Community Link</label>
             <input id="setWaLink" type="text" value="${esc(s.waGroupLink||'')}" placeholder="https://chat.whatsapp.com/..." style="min-width:240px" />
           </div>
-
 
           <div class="setting-row">
             <label>Tägliche Erinnerung (Uhrzeit)</label>

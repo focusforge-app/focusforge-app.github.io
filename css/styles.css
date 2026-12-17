@@ -247,6 +247,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ps-title{flex:1;font-size:13px}
 .help-card{border-style:dashed;border-color:var(--accent2)}
 /* Ruhigere Home: alles Weitere wartet hinter einer kleinen Tür */
+.main-action{border-color:var(--accent);background:linear-gradient(135deg,var(--card2),var(--card))}
 .home-more{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
 .home-more>summary{cursor:pointer;list-style:none;padding:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .home-more>summary::-webkit-details-marker{display:none}
