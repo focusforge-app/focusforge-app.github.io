@@ -226,6 +226,11 @@
     document.getElementById('cookieDecline')?.addEventListener('click', ()=>{ localStorage.setItem('ff_cookie_consent','declined'); banner.style.display='none'; toast('Hinweis: Daten werden nicht gespeichert.'); });
     // initial
     const st = Store.get();
+    const qfBtn = document.getElementById('quickFindBtn');
+    if(qfBtn){
+      qfBtn.style.display = st.onboarded ? 'flex' : 'none';
+      qfBtn.addEventListener('click', ()=>{ if(typeof window.showQuickFind==='function') window.showQuickFind(); });
+    }
     const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'mindset' : 'onboarding');
     navigate(resume);
     // daily companion message (once per day, after 00:00)

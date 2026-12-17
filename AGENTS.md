@@ -60,6 +60,7 @@ machine translation, no forced account; Supabase access is optional and opt-in.
   (`carePromptDate`); Alternative Auslösung am 7. Dankbarkeitseintrag. Kein Timer, kein Score,
   kein „Komm zurück". Sprache sachlich, nicht albern. Details in `docs/team/hy4free/INSTRUCTIONS.md`.
 - **Home:** nur **eine** `moodCard` – doppelte ID entfernt.
+- **Button-Gefühl:** jede Bestätigung führt sichtbar weiter (Navigation oder Scroll zum Ergebnis). Kein Toast-only-Button, kein toter Klick. Schnellfinder `?` ist lokal, ohne API und ohne Tokens.
 - **Dropdown:** Gruppen heißen jetzt Themen („Sich organisieren & Produktivität", „Körper & Ernährung", „Mindset & Schattenarbeit", „Beziehungen, Ziele & Kreativität"); Fokus/Aufgaben/Dankbarkeit sind direkt erreichbar. Abstrakte Begriffe wie „Innenwelt" sind raus.
 
 ## Critical patterns

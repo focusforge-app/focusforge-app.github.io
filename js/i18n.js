@@ -2,7 +2,7 @@
 window.I18N = {
   de: {
     'nav.home':'Home','nav.methods':'Methoden','nav.tasks':'Aufgaben','nav.focus':'Fokus','nav.insights':'Insights','nav.settings':'Einstellungen',
-    'common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen','common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen','common.yes':'Ja','common.no':'Nein','common.back':'Zurück','common.next':'Weiter','common.start':'Start','common.stop':'Stopp','common.pause':'Pause','common.resume':'Fortsetzen','common.done':'Fertig','common.skip':'Überspringen','common.running':'Timer läuft',
+    'qf.title':'Was suchst du?','qf.ph':'z. B. Schlaf, Dankbarkeit, Ziele …','qf.hint':'Enter öffnet den ersten Treffer. Esc schließt.','qf.none':'Kein Treffer. Such kürzer oder anders.','common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen','common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen','common.yes':'Ja','common.no':'Nein','common.back':'Zurück','common.next':'Weiter','common.start':'Start','common.stop':'Stopp','common.pause':'Pause','common.resume':'Fortsetzen','common.done':'Fertig','common.skip':'Überspringen','common.running':'Timer läuft',
     'home.greeting.morning':'Guten Morgen','home.greeting.afternoon':'Guten Tag','home.greeting.evening':'Guten Abend','home.greeting.night':'Gute Nacht',
     'home.subtitle':'Was ist heute dein EIN Ding?',
     'home.oneThing':'Dein nächster Schritt',
@@ -52,7 +52,7 @@ window.I18N = {
   },
   en: {
     'nav.home':'Home','nav.methods':'Methods','nav.tasks':'Tasks','nav.focus':'Focus','nav.insights':'Insights','nav.settings':'Settings',
-    'common.save':'Save','common.cancel':'Cancel','common.delete':'Delete','common.edit':'Edit','common.add':'Add','common.close':'Close','common.yes':'Yes','common.no':'No','common.back':'Back','common.next':'Next','common.start':'Start','common.stop':'Stop','common.pause':'Pause','common.resume':'Resume','common.done':'Done','common.skip':'Skip','common.running':'Timer running',
+    'qf.title':'What are you looking for?','qf.ph':'e.g. sleep, gratitude, goals …','qf.hint':'Enter opens the first result. Esc closes.','qf.none':'No match. Try a shorter word.','common.save':'Save','common.cancel':'Cancel','common.delete':'Delete','common.edit':'Edit','common.add':'Add','common.close':'Close','common.yes':'Yes','common.no':'No','common.back':'Back','common.next':'Next','common.start':'Start','common.stop':'Stop','common.pause':'Pause','common.resume':'Resume','common.done':'Done','common.skip':'Skip','common.running':'Timer running',
     'home.greeting.morning':'Good morning','home.greeting.afternoon':'Good afternoon','home.greeting.evening':'Good evening','home.greeting.night':'Good night',
     'home.subtitle':'What is your ONE thing today?',
     'home.oneThing':'Your next step','home.oneThing.empty':'No task yet. Start small – add one.',
@@ -98,7 +98,7 @@ window.I18N = {
   },
   es: {
     'nav.home':'Inicio','nav.methods':'Métodos','nav.tasks':'Tareas','nav.focus':'Foco','nav.insights':'Análisis','nav.settings':'Ajustes',
-    'common.save':'Guardar','common.cancel':'Cancelar','common.delete':'Eliminar','common.edit':'Editar','common.add':'Añadir','common.close':'Cerrar','common.yes':'Sí','common.no':'No','common.back':'Volver','common.next':'Siguiente','common.start':'Empezar','common.stop':'Detener','common.pause':'Pausa','common.resume':'Continuar','common.done':'Hecho','common.skip':'Omitir','common.running':'Temporizador en marcha',
+    'qf.title':'¿Qué buscas?','qf.ph':'p. ej. sueño, gratitud, metas …','qf.hint':'Enter abre el primer resultado. Esc cierra.','qf.none':'Sin resultados. Busca con una palabra más corta.','common.save':'Guardar','common.cancel':'Cancelar','common.delete':'Eliminar','common.edit':'Editar','common.add':'Añadir','common.close':'Cerrar','common.yes':'Sí','common.no':'No','common.back':'Volver','common.next':'Siguiente','common.start':'Empezar','common.stop':'Detener','common.pause':'Pausa','common.resume':'Continuar','common.done':'Hecho','common.skip':'Omitir','common.running':'Temporizador en marcha',
     'home.greeting.morning':'Buenos días','home.greeting.afternoon':'Buenas tardes','home.greeting.evening':'Buenas noches','home.greeting.night':'Buenas noches',
     'home.subtitle':'¿Cuál es tu ÚNICA cosa hoy?',
     'home.oneThing':'Tu siguiente paso','home.oneThing.empty':'Aún no hay tareas. Empieza pequeño – añade una.',

@@ -60,6 +60,9 @@
     input.addEventListener('change', clear, {once:true});
   }
   let visitActions = 0, careShownThisVisit = false;
+  function scrollToNext(sel, delay){
+    setTimeout(()=>{ const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }, delay||120);
+  }
   function noteAction(){
     visitActions++;
     if(visitActions>=5 && !careShownThisVisit && Store.get('carePromptDate')!==todayKey()){
@@ -644,7 +647,7 @@
     ];
     const ch = challenges[new Date().getDate() % challenges.length];
     const chEl = document.getElementById('dailyChallenge'); if(chEl) chEl.textContent = ch;
-    document.getElementById('challengeBtn')?.addEventListener('click', ()=>{ Store.update(s=>{ s.wins.push({id:Date.now(), text:'Challenge: '+ch, date:new Date().toISOString()}); }); AudioFX.success(); Confetti.burst(); toast('🎯'); });
+    document.getElementById('challengeBtn')?.addEventListener('click', ()=>{ Store.update(s=>{ s.wins.push({id:Date.now(), text:'Challenge: '+ch, date:new Date().toISOString()}); }); AudioFX.success(); Confetti.burst(); toast('🎯'); App.navigate('insights'); });
     document.querySelectorAll('.quick-btn').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); startFocus(b.dataset.method, one); }));
     // mood/energy (store last)
     let moodVal=null, energyVal=null;
@@ -760,7 +763,7 @@
         <div class="filter-row">
           ${['all','open','done'].map(f=>`<button class="filter-btn ${filter===f?'active':''}" data-filter="${f}" data-i18n="tasks.filter.${f}">${f}</button>`).join('')}
         </div>
-        <div class="task-list">
+        <div class="task-list" id="taskList">
           ${list.length===0 ? `<div class="empty muted" data-i18n="tasks.empty">Noch keine Aufgaben.</div>` : list.map(tk=>`
             <div class="task-item ${tk.done?'done':''}">
               <button class="check-btn" data-toggle="${tk.id}">${tk.done?'✅':'⬜'}</button>
@@ -794,6 +797,7 @@
       toast(t('msg.taskAdded'));
       noteAction();
       tasks(filter);
+      scrollToNext('#taskList .task-item');
     };
     document.querySelectorAll('[data-toggle]').forEach(b=> b.onclick=()=>{
       const id=+b.dataset.toggle;
@@ -1395,6 +1399,7 @@
       applyI18n();
       toast(t('msg.saved'));
       updateTopbar();
+      App.navigate('home');
     };
     document.getElementById('setLang').onchange = (e)=>{ Store.set('lang', e.target.value); applyI18n(); updateTopbar(); };
     document.getElementById('setTheme').onchange = (e)=>{ Store.set('theme', e.target.value); document.documentElement.setAttribute('data-theme', e.target.value); };
@@ -1692,6 +1697,7 @@
       AudioFX.success();
       toast('🌱 Themen gespeichert');
       mindset(); // re-render -> bridges expand immediately
+      scrollToNext('.bridge-card');
     });
     document.querySelectorAll('.bridge-tool').forEach(b=>{
       b.addEventListener('click', ()=>{
@@ -1765,7 +1771,7 @@
             ${moods.map((mo,i)=>`<button class="mood-tile ${selectedMood===mo.e?'selected':''}" data-mood="${esc(mo.e)}" title="${esc(mo.l)}">${mo.e}<span class="mood-label">${esc(mo.l)}</span></button>`).join('')}
           </div>
         </div>
-        <div class="card">
+        <div class="card" id="diaryQuestions">
           <h3>Heutige Fragen (3 von 50)</h3>
           <p class="muted small" style="margin-bottom:8px">Drei zufällige Fragen für heute. Antworten werden gespeichert.</p>
           ${(() => {
@@ -1925,6 +1931,8 @@
       });
       AudioFX.success();
       toast('✅ Antworten gespeichert');
+      diary();
+      scrollToNext('#diaryQuestions');
     });
   }
 
@@ -2146,7 +2154,7 @@
         if(!s.trainingLog) s.trainingLog=[];
         s.trainingLog.push({id:Date.now(), type:'bewegung', min:10, date:todayKey(), note:moves.join(', ')});
       });
-      AudioFX.success(); toast('💪');
+      AudioFX.success(); toast('💪'); App.navigate('training');
     });
     document.getElementById('bodySave')?.addEventListener('click', ()=>{
       const answers = {};
@@ -2159,6 +2167,7 @@
       toast('🫱 Reflexion gespeichert');
       noteAction();
       health();
+      scrollToNext('.body-check-card');
     });
     document.getElementById('bodyToBreath')?.addEventListener('click', ()=>{
       Store.set('_pendingFocus', {method:'ritual', taskId:null, duration:3});
@@ -2952,7 +2961,7 @@
       Store.update(s=>{ s.nutritionCheck={startedAt:new Date().toISOString(),notes:{},reflection:null}; });
       AudioFX.click(); selftests();
     });
-    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); noteAction(); selftests(); });
+    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); noteAction(); selftests(); scrollToNext('.nc-day input:not([value=""])'); });
     document.getElementById('ncReflectBtn')?.addEventListener('click', ()=>{
       saveNcNotes();
       const box=document.getElementById('ncReflectBox');
@@ -3018,6 +3027,7 @@
           const band = test.bands.find(b=> total<=b.max) || test.bands[test.bands.length-1];
           const resultEl = document.getElementById('testResult');
           resultEl.style.display='block';
+          resultEl.scrollIntoView({behavior:'smooth', block:'start'});
           resultEl.innerHTML = `
             <div class="card">
               <h3>Ergebnis: ${esc(test.name)}</h3>
@@ -3153,7 +3163,7 @@
             </div>
           </div>
           <div class="row" style="margin-top:12px">
-            <button class="btn primary small" id="addRitualHabit">${hasRitual?'✓ In deinen Gewohnheiten':'Als Habit hinzufügen'}</button>
+            <button class="btn primary small" id="addRitualHabit" ${hasRitual?'disabled':''}>${hasRitual?'✓ In deinen Gewohnheiten':'Als Habit hinzufügen'}</button>
             <button class="icon-btn" id="ritualAddTask" title="Aufgabe erstellen">+</button>
           </div>
           <div id="ritualTaskBox" style="display:none;margin-top:10px">
@@ -3289,7 +3299,7 @@
       });
       AudioFX.success();
       toast('✅ Aufgabe erstellt – sie ist jetzt dein One Thing');
-      habits();
+      App.navigate('home');
     });
   }
 
@@ -3791,6 +3801,7 @@
       Store.update(s=>{ s.visions = v; });
       AudioFX.success();
       toast('✍️ Visionen gespeichert');
+      App.navigate('home');
     });
     document.getElementById('visionRemove')?.addEventListener('click', ()=>{
       Store.update(s=>{ s.visionImage = null; });
@@ -4459,7 +4470,7 @@
       });
       AudioFX.success();
       toast('📓');
-      close();
+      close(); App.navigate('diary');
     });
     document.getElementById('diffSave').addEventListener('click', ()=>{
       const note = (diffNoteEl.value||'').trim();
@@ -4494,6 +4505,63 @@
     overlay.addEventListener('click', (e)=>{ if(e.target===overlay) close(); });
   }
   window.showFoodBridge = showFoodBridge;
+
+  // Schnellfinder: lokal, kein Netz, keine Tokens. Tippen → Ort in der App.
+  const QF_INDEX = [
+    {v:'mindset', t:'Dankbarkeit · Spiegel · Hinschauen', k:['dankbarkeit','spiegel','hinschauen','mindset','reflektion','gratitude','mirror','gratitud','agradecimiento','mirror','ver']},
+    {v:'goalpath', t:'Ziele setzen · Ich weiß schon, was ich will', k:['ziel','ziele','goal','plan','wunsch','meta','metas','objetivo']},
+    {v:'food', t:'Food · Ernährung · Mahlzeiten', k:['essen','ernährung','food','mahlzeit','lebensmittel','comida','alimentacion','comer']},
+    {v:'training', t:'Trainings-Tagebuch · Bewegung', k:['training','bewegung','kniebeugen','sport','fitness','übung','entrenamiento','movimiento','ejercicio']},
+    {v:'health', t:'Gesundheit · Schlaf · Wasser · Körper', k:['gesundheit','schlaf','wasser','körper','hydration','health','salud','sueño','agua','cuerpo']},
+    {v:'focus', t:'Fokus-Session · Timer', k:['fokus','session','timer','konzentration','focus','enfoque','concentracion']},
+    {v:'tasks', t:'Aufgaben', k:['aufgabe','aufgaben','task','todo','tarea','tareas']},
+    {v:'diary', t:'Tagebuch', k:['tagebuch','journal','notizen','diario','notas']},
+    {v:'selftests', t:'Selbsttests · 7-Tage-Check', k:['test','selbsttest','7 tage','check','prueba','autotest']},
+    {v:'shadow', t:'Schattenarbeit', k:['schatten','schattenarbeit','shadow','sombra']},
+    {v:'alchemy', t:'Wahre Alchemie', k:['alchemie','gold','wandlung']},
+    {v:'gateway', t:'Gateway · Gedankenreise', k:['gateway','monroe','gedankenreise','reise','viaje']},
+    {v:'relationships', t:'Beziehungen', k:['beziehung','beziehungen','freund','partner','relacion','relaciones']},
+    {v:'goals', t:'Ziele & Vision', k:['vision','ziel','ziele','lifetime','visión','metas']},
+    {v:'habits', t:'Habits · Gewohnheiten', k:['habit','gewohnheit','routine','hábito','rutina']},
+    {v:'insights', t:'Insights · Muster', k:['insights','muster','statistik','fortschritt','analisis','patrones','progreso']},
+    {v:'finances', t:'Finanzen', k:['geld','finanzen','abo','budget','dinero','finanzas']},
+    {v:'learning', t:'Lernen', k:['lernen','studium','buch','aprender','libro']},
+    {v:'creativity', t:'Kreativität · Ideen', k:['kreativität','idee','ideen','creatividad','ideas']},
+    {v:'methods', t:'Methoden-Bibliothek', k:['methode','methoden','pomodoro','metodo','metodos']},
+    {v:'map', t:'Gesamt · Karte', k:['gesamt','karte','map','übersicht','general','mapa']},
+    {v:'settings', t:'Einstellungen · Zugang', k:['einstellung','sprache','theme','zugang','ajustes','acceso','idioma']}
+  ];
+  function showQuickFind(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal qf-modal">
+        <h3>${esc(t('qf.title'))}</h3>
+        <input id="qfInput" type="search" placeholder="${esc(t('qf.ph'))}" autocomplete="off" />
+        <div id="qfResults" class="qf-results"></div>
+        <p class="muted small">${esc(t('qf.hint'))}</p>
+      </div>`;
+    document.body.appendChild(overlay);
+    const render = ()=>{
+      const q=(document.getElementById('qfInput').value||'').trim().toLowerCase();
+      const box=document.getElementById('qfResults');
+      const hits=q ? QF_INDEX.filter(x=> x.t.toLowerCase().includes(q) || x.k.some(k=>k.includes(q))) : QF_INDEX.slice(0,6);
+      box.innerHTML = hits.length
+        ? hits.slice(0,8).map(x=>`<button class="qf-result" data-qf="${x.v}">${esc(t(x.t))}</button>`).join('')
+        : `<p class="muted small">${esc(t('qf.none'))}</p>`;
+      box.querySelectorAll('[data-qf]').forEach(b=> b.addEventListener('click', ()=>{ close(); App.navigate(b.dataset.qf); }));
+    };
+    const close=()=> overlay.remove();
+    document.getElementById('qfInput').addEventListener('input', render);
+    document.getElementById('qfInput').addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){ const first=document.querySelector('#qfResults [data-qf]'); if(first) first.click(); }
+      if(e.key==='Escape') close();
+    });
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    render();
+    document.getElementById('qfInput').focus();
+  }
+  window.showQuickFind = showQuickFind;
 
   // Anti-Funnel als ruhige Karte: nach vielen Taten pro Tag genau einmal. Kein Score, kein Zählen.
   function showCarePrompt(){
@@ -4591,7 +4659,7 @@
           <textarea id="trNote" rows="2" placeholder="Was war daran? (optional – nur für dich)" style="margin-top:8px"></textarea>
           <button class="btn primary small" id="trSave" style="margin-top:8px">Eintragen</button>
         </div>
-        <div class="card">
+        <div class="card" id="trainingLog">
           <h3>Letzte Einheiten</h3>
           ${logs.length ? logs.map(e=>`
             <div class="meal-item">
@@ -4605,7 +4673,7 @@
         if(!s.trainingLog) s.trainingLog=[];
         s.trainingLog.push({id:Date.now(), type:document.getElementById('trType').value, min:Math.max(1,+document.getElementById('trMin').value||20), date:document.getElementById('trDate').value||todayKey(), note:(document.getElementById('trNote').value||'').trim()});
       });
-      AudioFX.success(); toast('💪 Eingetragen'); noteAction(); training();
+      AudioFX.success(); toast('💪 Eingetragen'); noteAction(); training(); scrollToNext('#trainingLog');
     });
     document.querySelectorAll('[data-tr-del]').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ if(s.trainingLog) s.trainingLog=s.trainingLog.filter(e=>String(e.id)!==b.dataset.trDel); });
@@ -4701,7 +4769,7 @@
             <textarea id="mealNote" rows="2" placeholder="Was war daran? (nur für dich)"></textarea>
           </div>
         </div>
-        <div class="card">
+        <div class="card" id="foodToday">
           <h3>Heute</h3>
           ${meals.length ? meals.map(m=>{
             const ty = typeOf(m.type);
@@ -4731,7 +4799,7 @@
           goalId:document.getElementById('mealGoal').value,
           text, portion, note:(document.getElementById('mealNote').value||'').trim()});
       });
-      AudioFX.success(); toast('Mahlzeit notiert'); noteAction(); food();
+      AudioFX.success(); toast('Mahlzeit notiert'); noteAction(); food(); scrollToNext('#foodToday');
     });
     document.querySelectorAll('[data-meal-del]').forEach(b=> b.addEventListener('click', ()=>{
       Store.update(s=>{ if(s.meals) s.meals=s.meals.filter(m=>String(m.id)!==b.dataset.mealDel); });
