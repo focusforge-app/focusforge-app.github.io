@@ -1,6 +1,7 @@
 // app.js
 (function(){
   let currentView = 'home';
+  const viewStack = [];
   function daysSinceFirstUse(){
     const st = Store.get();
     if(!st.firstUseDate) return 0;
@@ -63,8 +64,16 @@
     }
   }
   window.updateJourneyBar = updateJourneyBar;
-  function navigate(view){
+  function navigate(view, fromPop){
+    const prev = currentView;
+    if(!fromPop && view!==prev){
+      viewStack.push(prev);
+      if(viewStack.length>30) viewStack.shift();
+      try{ history.pushState({ff:1},'',location.href); }catch(e){}
+    }
     currentView = view;
+    const toastEl = document.getElementById('toast');
+    if(toastEl){ toastEl.textContent=''; toastEl.classList.remove('show'); }
     const st = Store.get();
     const locked = !st.onboarded;
     if(typeof updateInstallUI === 'function') updateInstallUI();
@@ -75,6 +84,7 @@
     if(locked && view!=='onboarding'){ view='onboarding'; currentView=view; }
     const fn = window.Views[view];
     if(fn){ try { fn(); } catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML = '<div class="card"><h2>⚠️ Fehler</h2><p class="muted">'+String(e.message||e)+'</p><button class="btn primary" onclick="location.reload()">Neu laden</button></div>'; } }
+    try{ window.scrollTo({top:0, behavior:'instant'}); }catch(e){ window.scrollTo(0,0); }
     // (focus timer cleanup handled in views.js)
     if(st.onboarded && view!=='onboarding'){ Store.set('lastView', view); autoPush(); }
   }
@@ -88,6 +98,8 @@
   }
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') autoPush(true); });
   window.App = { navigate };
+  window.addEventListener('popstate', ()=>{ const prev = viewStack.pop() || 'home'; navigate(prev, true); });
+  document.querySelector('.brand')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('home'); });
   window.updateTopbar = () => updateTopbar();
 
   // ---- Install as app (PWA) ----
@@ -251,6 +263,7 @@
     }
     const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'home' : 'onboarding');
     navigate(resume);
+    if(sessionStorage.getItem('ffResetDone')){ sessionStorage.removeItem('ffResetDone'); toast(t('msg.reset')); }
     // Kein automatisches Dialog-Willkommen mehr – Step 4: nach getaner Arbeit niemand begrüßen.
     // Start-Quest gehört zum alten Onboarding: nach Abschluss nie mehr automatisch zeigen.
     // daily reminder check

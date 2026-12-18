@@ -8,7 +8,7 @@ window.FF_RESOURCES = [
     url: 'https://www.youtube.com/@EricHelms',
     area: 'Ernährung & Evidenz',
     when: 'Wenn du Ernährung sachlich und ohne Hype verstehen willst – ruhig, klar, fachlich.',
-    note: 'PhD in Sportnahrung, Mitautor der „Muscle & Strength Pyramid: Nutrition". Freie Videos, kein Produkt-Tracking. Fachliche Gegenprüfung durch Melina steht noch aus.'
+    note: 'PhD in Sportnahrung, Mitautor der „Muscle & Strength Pyramid: Nutrition". Freie Videos, kein Produkt-Tracking.'
   },
   {
     id: 'strong-und-flex',

@@ -1,4 +1,4 @@
-// methods.js - 18 science-backed anti-procrastination methods
+// methods.js - 20 science-backed anti-procrastination methods
 window.METHODS = [
   { id:'nextaction', icon:'🎯', color:'#5eead4', dur:10, bestFor:['overwhelmed','distracted'], name:{de:'Nächster kleinster Schritt',en:'Smallest next step'}, desc:{de:'Zerlege die Aufgabe in den allerersten mikroskopischen Schritt. "Dokument öffnen" zählt. Der Start ist der Engpass – sobald du beginnst, folgt der Rest oft von selbst.',en:'Break the task into the very first microscopic step. "Open the document" counts. Starting is the bottleneck – once you begin, the rest often follows.'} },
   { id:'fivemin', icon:'⏱️', color:'#f59e0b', dur:5, bestFor:['perfectionist','fearful','overwhelmed'], name:{de:'5-Minuten-Regel',en:'5-minute rule'}, desc:{de:'Verpflichte dich zu nur 5 Minuten. Danach darfst du aufhören. Meistens machst du weiter – aber selbst wenn nicht, hast du gewonnen.',en:'Commit to just 5 minutes. You may stop after. Usually you continue – but even if not, you won.'} },

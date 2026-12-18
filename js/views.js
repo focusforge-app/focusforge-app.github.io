@@ -33,7 +33,10 @@
     access:'E-Mail und Passwort fehlen.',
     goalpath:'Schreib zuerst das Ziel hin.',
     food:'Schreib hin, was du gegessen hast.',
-    move:'Hake zuerst eine Bewegung ab.'
+    move:'Hake zuerst eine Bewegung ab.',
+    diary:'Schreib eine Antwort – oder lass es ganz.',
+    relation:'Schreib kurz, wofür du dankbar bist – oder wähle deine Batterie.',
+    vision:'Schreib zuerst eine Vision – oder lass es.'
   };
   function markFieldError(id, message){
     const input = document.getElementById(id);
@@ -201,6 +204,9 @@
           </div>
         </div>
 
+<details class="home-more">
+          <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
+          <div class="home-more-body">
 ${(() => {
           const goals = st.goals||[];
           const main = goals.find(g=>g.main) || goals[0];
@@ -399,9 +405,7 @@ ${(() => {
           <button class="btn ghost small" id="profileHintBtn" style="margin-top:8px">${esc(t('profile.card.title'))}</button>
         </div>` : ''}
 
-        <details class="home-more">
-          <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
-          <div class="home-more-body">
+        
 
         ${st.sessions.length>=1 ? `
         <div class="card identity-card">
@@ -662,7 +666,7 @@ ${(() => {
     document.getElementById('guidanceOk')?.addEventListener('click', ()=>{ markGuidanceSeen(); home(); });
     document.getElementById('guidanceMap')?.addEventListener('click', ()=>{ markGuidanceSeen(); App.navigate('map'); });
     document.getElementById('guidanceSkip')?.addEventListener('click', ()=>{ markGuidanceSeen(); home(); });
-    document.getElementById('profileHintBtn')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('settings'); });
+    document.getElementById('profileHintBtn')?.addEventListener('click', ()=>{ AudioFX.click(); showProfileSetup(); });
     document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{ showOnTrackReflection(); });
     // daily quote rotation
     const quotes = (Store.get('lang')==='en') ? [
@@ -758,7 +762,7 @@ ${(() => {
       <section class="view methods">
         <div class="hero">
           <h1 data-i18n="methods.title">Methoden-Bibliothek</h1>
-          <p class="muted" data-i18n="methods.sub">18 wissenschaftlich fundierte Wege aus der Prokrastination. Wähle passend zu dir.</p>
+          <p class="muted" data-i18n="methods.sub">20 wissenschaftlich fundierte Wege aus der Prokrastination. Wähle passend zu dir.</p>
         </div>
         <div class="method-grid">
           ${window.METHODS.map(m=>{
@@ -884,7 +888,9 @@ ${(() => {
   // ---------- Focus ----------
   let focusTimer = null, focusRemaining = 0, focusTotal = 0, focusRunning = false, focusMethod = null, focusTaskId = null, focusStartedAt = null, focusPausedAt=null, focusAccumulated=0;
   function focus(){
-    const pending = Store.get()._pendingFocus || { method:'fivemin', taskId:null, duration:5 };
+    const pendingRaw = Store.get()._pendingFocus;
+    const autoStart = !!pendingRaw;
+    const pending = pendingRaw || { method:'fivemin', taskId:null, duration:5 };
     Store.set('_pendingFocus', null);
     focusMethod = pending.method || 'fivemin';
     focusTaskId = pending.taskId || null;
@@ -1070,6 +1076,7 @@ ${(() => {
       AudioFX.click();
     };
     updateTimerUI();
+    if(autoStart) startFocusSession();
   }
 
   function fmtTime(sec){
@@ -1311,8 +1318,24 @@ ${(() => {
       else toast('❌');
     };
     document.getElementById('resetBtn').onclick = ()=>{
-      if(!confirm('Wirklich alles löschen?')) return;
-      Store.reset(); toast(t('msg.reset')); location.reload();
+      const ov=document.createElement('div');
+      ov.className='modal-overlay';
+      ov.innerHTML=`<div class="modal"><h3>${esc(t('reset.confirm.title'))}</h3>
+        <p class="muted small">${esc(t('reset.confirm.body'))}</p>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="resetNo">${esc(t('reset.confirm.no'))}</button>
+          <button class="btn danger" id="resetYes">${esc(t('reset.confirm.yes'))}</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      document.getElementById('resetNo').addEventListener('click', ()=>ov.remove());
+      document.getElementById('resetYes').addEventListener('click', ()=>{
+        ov.remove();
+        Store.reset();
+        localStorage.removeItem('ff_access_session');
+        localStorage.removeItem('ff_cookie_consent');
+        sessionStorage.setItem('ffResetDone','1');
+        location.reload();
+      });
     };
   }
 
@@ -1638,7 +1661,7 @@ ${(() => {
           <button class="btn primary small" onclick="App.navigate('selftests')" style="margin-top:8px">Zu den Selbsttests →</button>
         </div>
 
-        <p class="muted small" style="text-align:center;margin-top:16px">Bei Fragen oder Unterstützung: <a href="mailto:brotjohn@proton.me" style="color:var(--accent)">brotjohn@proton.me</a> · WhatsApp: 01738561859</p>
+        <p class="muted small" style="text-align:center;margin-top:16px">Bei Fragen oder Unterstützung: <a href="mailto:brotjohn@proton.me" style="color:var(--accent)">brotjohn@proton.me</a></p>
       </section>
     `);
     const saveGratitudeWithRelease = (release)=>{
@@ -1647,7 +1670,8 @@ ${(() => {
       const typedRelease = ((document.getElementById('gRelease')?.value)||'').trim();
       const rel = release===undefined ? typedRelease : release;
       if(items.length===0 && !typedRelease && release!==''){ markFieldError('g1', ERR.gratitude); return; }
-      const storedRelease = (release==='' && items.length===0) ? 'Nichts – und das ist okay' : (rel||null);
+      if(release==='' && items.length===0){ toast(t('nothing.ok')); return; }
+      const storedRelease = rel||null;
       Store.update(s=>{
         if(!s.gratitude) s.gratitude=[];
         s.gratitude = s.gratitude.filter(g=>g.date!==today);
@@ -1906,7 +1930,7 @@ ${(() => {
             return selected.map((q,qi)=>`
               <div class="diary-question">
                 <p class="dq-text">${esc(q)}</p>
-                <textarea class="dq-answer" data-q="${qi}" rows="2" placeholder="Deine Antwort…">${esc(todayAnswers[qi]||'')}</textarea>
+                <textarea id="dq${qi}" class="dq-answer" data-q="${qi}" rows="2" placeholder="Deine Antwort…">${esc(todayAnswers[qi]||'')}</textarea>
               </div>
             `).join('');
           })()}
@@ -1990,6 +2014,8 @@ ${(() => {
       document.querySelectorAll('.dq-answer').forEach(ta=>{
         answers[ta.dataset.q] = ta.value.trim();
       });
+      const filled = Object.values(answers).filter(Boolean);
+      if(!filled.length){ markFieldError('dq0', ERR.diary); return; }
       Store.update(s=>{
         if(!s.diaryAnswers) s.diaryAnswers={};
         s.diaryAnswers[today] = answers;
@@ -2025,7 +2051,7 @@ ${(() => {
       {k:'bewegung', label:'Bewegt sich dein Körper genug?'},
       {k:'essen', label:'Fühlt sich dein Essen stimmig an?'},
       {k:'stress', label:'Nimmt dir Stress gerade Energie?'},
-      {k:'atmen', label:'Atmest du gerade eher flach oder tief?'}
+      {k:'atmen', label:'Fällt dir flaches Atmen gerade öfter auf?'}
     ];
     html(`
       <section class="view health">
@@ -2436,6 +2462,7 @@ ${(() => {
           s.user.gatewayProgress[cb.dataset.wave] = cb.checked;
         });
         toast(cb.checked ? '✅ Wave als gehört markiert' : '↩️ Markierung entfernt');
+        gateway();
       });
     });
     document.querySelectorAll('.track-toggle').forEach(b=>{
@@ -3184,6 +3211,7 @@ ${(() => {
       const text = document.getElementById('relText').value.trim();
       const batBtn = document.querySelector('#socialBattery .scale-btn.selected');
       const battery = batBtn ? +batBtn.dataset.bat : 0;
+      if(!text && !battery){ markFieldError('relText', ERR.relation); return; }
       Store.update(s=>{
         if(!s.relationships) s.relationships=[];
         s.relationships = s.relationships.filter(r=>r.date!==today);
@@ -3777,7 +3805,7 @@ ${(() => {
           ${[['1j','In 1 Jahr'],['3j','In 3 Jahren'],['10j','In 10 Jahren'],['life','Lifetime']].map(([k,label])=>`
             <div class="field">
               <label>${label}</label>
-              <textarea class="vision-text" data-vision="${k}" rows="2" placeholder="${esc(label)} …">${esc((st.visions||{})[k]||'')}</textarea>
+              <textarea id="vision${k}" class="vision-text" data-vision="${k}" rows="2" placeholder="${esc(label)} …">${esc((st.visions||{})[k]||'')}</textarea>
             </div>
           `).join('')}
           <button class="btn primary small" id="saveVisions">Visionen speichern</button>
@@ -3869,6 +3897,8 @@ ${(() => {
     document.getElementById('saveVisions')?.addEventListener('click', ()=>{
       const v = {};
       document.querySelectorAll('.vision-text').forEach(ta=>{ v[ta.dataset.vision] = ta.value.trim(); });
+      const filledV = Object.values(v).filter(Boolean);
+      if(!filledV.length){ markFieldError('vision1j', ERR.vision); return; }
       Store.update(s=>{ s.visions = v; });
       AudioFX.success();
       toast('✍️ Visionen gespeichert');
@@ -4667,6 +4697,43 @@ ${(() => {
   window.showQuickFind = showQuickFind;
 
   // Anti-Funnel als ruhige Karte: nach vielen Taten pro Tag genau einmal. Kein Score, kein Zählen.
+  function showProfileSetup(){
+    const st = Store.get();
+    const emojis = ['🦊','🐯','🦉','🐬','🐙','🦄','🐝','🐼','🦁','🐸'];
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>${esc(t('profile.card.title'))}</h3>
+        <div class="field"><label>${esc(t('onboard.name'))}</label><input id="psName" type="text" value="${esc(st.user.name)}" placeholder="Name" /></div>
+        <div class="field"><label>${esc(t('onboard.emoji'))}</label>
+          <div class="emoji-grid">${emojis.map(e=>`<button class="emoji-btn ${st.user.emoji===e?'selected':''}" data-emoji="${e}">${e}</button>`).join('')}</div>
+        </div>
+        <div class="field"><label>${esc(t('profile.setup.reminder'))}</label><input id="psCue" type="time" value="${esc(st.user.cueTime||'')}" /></div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="psLater">${esc(t('common.skip'))}</button>
+          <button class="btn primary" id="psSave">${esc(t('common.save'))}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    if(typeof applyI18n==='function') applyI18n();
+    const close=()=>overlay.remove();
+    let emoji = st.user.emoji;
+    overlay.querySelectorAll('[data-emoji]').forEach(b=> b.addEventListener('click', ()=>{
+      overlay.querySelectorAll('[data-emoji]').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected'); emoji=b.dataset.emoji;
+    }));
+    document.getElementById('psLater').addEventListener('click', close);
+    document.getElementById('psSave').addEventListener('click', ()=>{
+      const name=(document.getElementById('psName').value||'').trim();
+      const cue=(document.getElementById('psCue').value||'').trim();
+      Store.update(s=>{ s.user.name=name; s.user.emoji=emoji; s.user.cueTime=cue; if(cue) s.settings.reminderTime=cue; });
+      if(cue) requestNotifPermission();
+      AudioFX.success(); toast(t('msg.saved')); close(); home();
+    });
+  }
+  window.showProfileSetup = showProfileSetup;
+
   function showCareLimit(){
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
