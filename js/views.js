@@ -80,56 +80,30 @@
 
   // ---------- Onboarding ----------
   function onboarding(){
-    const st = Store.get();
-    const emojis = ['🦊','🐯','🦉','🐬','🐙','🦄','🐝','🐼','🦁','🐸'];
     html(`
       <section class="view onboarding">
         <div class="card hero-card">
-          <h1 data-i18n="onboard.title">Willkommen bei FocusForge</h1>
-          <p class="muted" data-i18n="onboard.sub">Besiege Prokrastination – bewusst und unterbewusst. Lass uns in 60 Sekunden starten.</p>
-          <p class="muted small" style="margin-top:8px">🔒 Deine Daten bleiben in deinem Browser. Kein Account nötig.</p>
-          <div class="field">
-            <label data-i18n="onboard.name">Wie heißt du?</label>
-            <input id="obName" type="text" value="${esc(st.user.name)}" placeholder="Name" />
+          <div class="dm-eyebrow">WILLKOMMEN</div>
+          <h1>${esc(t('onboard.welcome.title'))}</h1>
+          <p class="muted">${esc(t('onboard.welcome.sub'))}</p>
+          <div class="row" style="margin-top:18px;flex-wrap:wrap">
+            <button id="obStart" class="btn primary big">${esc(t('onboard.noName'))}</button>
+            <button id="obProfileLater" class="btn ghost small">${esc(t('onboard.profileLater'))}</button>
           </div>
-          <div class="field">
-            <label data-i18n="onboard.emoji">Wähle deinen Avatar</label>
-            <div class="emoji-grid" id="obEmojis">
-              ${emojis.map(e=>`<button class="emoji-btn ${st.user.emoji===e?'selected':''}" data-emoji="${e}">${e}</button>`).join('')}
-            </div>
-          </div>
-          <div class="field">
-            <label>⏰ Tägliche Erinnerung (optional)</label>
-            <input id="obCueTime" type="time" value="${esc(st.user.cueTime||'')}" />
-            <p class="muted small">Um diese Zeit erinnert dich die App (Browser-Benachrichtigung).</p>
-          </div>
-          <p class="muted small">Profil, Ziele und WhatsApp-Opt-in kannst du später in den Einstellungen ergänzen.</p>
-          <button id="obFinish" class="btn primary big" data-i18n="onboard.finish">Los geht’s</button>
-          <button id="obSkip" class="btn ghost small" style="margin-top:8px">Überspringen</button>
         </div>
       </section>
     `);
-    document.querySelectorAll('#obEmojis .emoji-btn').forEach(b=>{
-      b.onclick=()=>{ document.querySelectorAll('#obEmojis .emoji-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); Store.update(s=>{s.user.emoji=b.dataset.emoji;}); };
-    });
-    document.querySelectorAll('.profile-btn').forEach(b=>{
-      b.onclick=()=>{ document.querySelectorAll('.profile-btn').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); Store.update(s=>{s.user.profile=b.dataset.profile;}); };
-    });
-    document.getElementById('obFinish').onclick=()=>{
-      const name = document.getElementById('obName').value.trim();
-      if(!name){ markFieldError('obName', ERR.name); return; }
-      const cueTime = document.getElementById('obCueTime').value.trim();
-      Store.update(s=>{ s.user.name=name; s.user.cueTime=cueTime; s.onboarded=true; if(cueTime) s.settings.reminderTime=cueTime; if(!s.firstUseDate) s.firstUseDate=new Date().toISOString(); });
-      if(cueTime) requestNotifPermission();
-      AudioFX.success();
-      Confetti.burst();
-      toast(t('msg.saved'));
+    const begin = (profileLater)=>{
+      Store.update(s=>{
+        s.onboarded=true;
+        s.profileAfterSuccess=!!profileLater;
+        if(!s.firstUseDate) s.firstUseDate=new Date().toISOString();
+      });
+      AudioFX.click();
       App.navigate('mindset');
     };
-    document.getElementById('obSkip')?.addEventListener('click', ()=>{
-      Store.update(s=>{ s.onboarded=true; if(!s.firstUseDate) s.firstUseDate=new Date().toISOString(); });
-      App.navigate('mindset');
-    });
+    document.getElementById('obStart').onclick=()=>begin(false);
+    document.getElementById('obProfileLater').onclick=()=>begin(true);
   }
 
   // ---------- Home ----------
@@ -206,9 +180,9 @@
     if(showReturn) Store.set('returnSeenDate', todayKey());
     // 3-day guidance: Begleitung, kein Tor
     const start = st.firstUseDate ? new Date(st.firstUseDate) : new Date();
-    const guidanceDay = Math.min(3, Math.floor((Date.now()-start.getTime())/86400000)+1);
+    const guidanceDay = 1; // nur beim ersten Home-Besuch, nicht als 3-Tage-Serie
     const seenDays = st.guidanceSeenDays||[];
-    const showGuidance = st.onboarded && guidanceDay<=3 && !seenDays.includes(guidanceDay);
+    const showGuidance = st.onboarded && !seenDays.includes('home');
     const profile = st.user.profile;
     const recommended = window.METHODS.filter(m=>m.bestFor.includes(profile)).slice(0,3);
     html(`
@@ -285,6 +259,7 @@ ${(() => {
             <div class="row" style="margin-top:10px">
               <button class="btn ghost small" id="guidanceOk">${esc(G.next)}</button>
               <button class="btn ghost small" id="guidanceMap">Sieh dich um →</button>
+              <button class="btn ghost small" id="guidanceSkip">Überspringen</button>
             </div>
           </div>`;
         })() : ''}
@@ -417,6 +392,12 @@ ${(() => {
         </div>
 
         
+
+        ${st.firstSuccess && !st.user.name ? `<div class="card profile-hint-card" style="border-color:var(--accent2)">
+          <h3>${esc(t('profile.card.title'))}</h3>
+          <p class="muted small">${esc(t('profile.card.sub'))}</p>
+          <button class="btn ghost small" id="profileHintBtn" style="margin-top:8px">${esc(t('profile.card.title'))}</button>
+        </div>` : ''}
 
         <details class="home-more">
           <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
@@ -677,12 +658,11 @@ ${(() => {
       Store.update(s=>{ s.planSteps.splice(+b.dataset.planDel,1); });
       home();
     }));
-    document.getElementById('guidanceOk')?.addEventListener('click', ()=>{
-      const view = {1:null, 2:'diary', 3:'habits'}[guidanceDay];
-      Store.update(s=>{ if(!s.guidanceSeenDays) s.guidanceSeenDays=[]; if(!s.guidanceSeenDays.includes(guidanceDay)) s.guidanceSeenDays.push(guidanceDay); });
-      if(view) App.navigate(view); else home();
-    });
-    document.getElementById('guidanceMap')?.addEventListener('click', ()=>{ App.navigate('map'); });
+    const markGuidanceSeen = ()=> Store.update(s=>{ if(!s.guidanceSeenDays) s.guidanceSeenDays=[]; if(!s.guidanceSeenDays.includes('home')) s.guidanceSeenDays.push('home'); });
+    document.getElementById('guidanceOk')?.addEventListener('click', ()=>{ markGuidanceSeen(); home(); });
+    document.getElementById('guidanceMap')?.addEventListener('click', ()=>{ markGuidanceSeen(); App.navigate('map'); });
+    document.getElementById('guidanceSkip')?.addEventListener('click', ()=>{ markGuidanceSeen(); home(); });
+    document.getElementById('profileHintBtn')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('settings'); });
     document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{ showOnTrackReflection(); });
     // daily quote rotation
     const quotes = (Store.get('lang')==='en') ? [
@@ -1090,7 +1070,6 @@ ${(() => {
       AudioFX.click();
     };
     updateTimerUI();
-    if(typeof showSessionGuide === 'function') showSessionGuide();
   }
 
   function fmtTime(sec){
@@ -1148,8 +1127,10 @@ ${(() => {
   function completeFocusSession(){
     const durMin = Math.round((focusTotal - focusRemaining)/60) || Math.round(focusTotal/60);
     const moodAfter = null;
+    let firstSuccess = false;
     Store.update(s=>{
       if(!s.firstUseDate) s.firstUseDate=new Date().toISOString();
+      if(!s.firstSuccess){ s.firstSuccess=true; firstSuccess=true; }
       s.sessions.push({id:Date.now(), method:focusMethod, duration:durMin, completed:true, startedAt:new Date().toISOString(), taskId:focusTaskId, moodBefore: s._lastMood||null, moodAfter });
       s.xp += 5 + Math.floor(durMin/5); recalcLevel(s);
       if(focusTaskId){ const tk=s.tasks.find(t=>t.id==focusTaskId); if(tk){ /* not auto-done */ } }
@@ -1159,8 +1140,8 @@ ${(() => {
     AudioFX.success(); Confetti.burst();
     toast(t('focus.completed'));
     noteAction();
-    App.navigate('insights');
-    setTimeout(()=> showMoodModal(), 400);
+    if(firstSuccess){ App.navigate('home'); }
+    else { App.navigate('insights'); setTimeout(()=> showMoodModal(), 400); }
   }
   function updateStreak(s){
     const today = todayKey();
@@ -1538,6 +1519,7 @@ ${(() => {
             </div>
             ${mp.step4?`<p class="muted small" style="margin-top:8px">„${esc(mp.step4)}"</p>`:''}
             ${mp.step5?`<p class="muted small" style="margin-top:6px">„${esc(mp.step5)}"</p>`:''}
+            ${st.sessions.length===0 ? `<button class="btn primary" id="mirrorStart5" style="margin-top:10px">${esc(t('mirror.start5'))}</button>` : ''}
             <button class="link-btn" id="mirrorChange" style="margin-top:10px">${esc(M.change)}</button>
           </div>` : `
             <div class="mirror-step" id="mirrorStep1">
@@ -1747,6 +1729,10 @@ ${(() => {
       AudioFX.success(); noteAction();
       mindset();
       setTimeout(()=> document.getElementById('mirrorCard')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+    });
+    document.getElementById('mirrorStart5')?.addEventListener('click', ()=>{
+      Store.set('_pendingFocus', {method:'fivemin', taskId:null, duration:5});
+      AudioFX.click(); App.navigate('focus');
     });
     document.getElementById('mirrorChange')?.addEventListener('click', ()=>{ Store.update(s=>{ s.mirrorProfile=null; }); mindset(); });
     document.querySelectorAll('[data-mirror-go]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.mirrorGo); }));
@@ -4469,7 +4455,7 @@ ${(() => {
     const st = Store.get();
     const today = todayKey();
     if(!force && st.lastDailyMessage===today) return;
-    if(!st.onboarded) return;
+    if(!st.onboarded || !st.firstSuccess) return;
     const msg = buildDailyMessage();
     Store.update(s=>{ s.lastDailyMessage = today; });
     const overlay = document.createElement('div');
@@ -4499,8 +4485,8 @@ ${(() => {
     });
     document.getElementById('dmExplore')?.addEventListener('click', ()=>{ close(); App.navigate('home'); });
     document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
-    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); if(Store.get('mirrorProfile') && !Store.get('onboardingQuestDone') && typeof window.showStartQuest==='function') window.showStartQuest(); });
-    overlay.addEventListener('click', e=>{ if(e.target===overlay){ close(); if(Store.get('mirrorProfile') && !Store.get('onboardingQuestDone') && typeof window.showStartQuest==='function') window.showStartQuest(); } });
+    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click();  });
+    overlay.addEventListener('click', e=>{ if(e.target===overlay){ close();  } });
   }
   window.showDailyMessage = showDailyMessage;
 

@@ -251,10 +251,8 @@
     }
     const resume = st.onboarded && st.lastView && window.Views[st.lastView] ? st.lastView : (st.onboarded ? 'home' : 'onboarding');
     navigate(resume);
-    // daily companion message (once per day, after 00:00)
-    if(typeof window.showDailyMessage === 'function') window.showDailyMessage();
-    // first-run quest (only if no daily overlay is currently up)
-    if(st.mirrorProfile && !st.onboardingQuestDone && !document.querySelector('.daily-overlay') && typeof window.showStartQuest === 'function') window.showStartQuest();
+    // Kein automatisches Dialog-Willkommen mehr – Step 4: nach getaner Arbeit niemand begrüßen.
+    // Start-Quest gehört zum alten Onboarding: nach Abschluss nie mehr automatisch zeigen.
     // daily reminder check
     if(st.settings.notifications) scheduleReminder();
   }
