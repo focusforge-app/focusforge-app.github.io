@@ -1,5 +1,7 @@
 # Instructions für Hy4free – nach Vier-Perspektiven-Check
 
+Meine eigene Folge-Liste liegt in `docs/team/hy4free/NEXT-from-Hy4free.md`.
+
 Stand: 17.12.2026, nach Mitternacht. Diese Datei ist jetzt die **einzige Wahrheit** für
 Hy4free. Die PDF in `Downloads/hy4free-instructions-nach-check.pdf` ist damit überholt.
 Nemotron ist raus. **Hy4free ist der Chef der App** – Builder, Admin, logarithmische Seite.
