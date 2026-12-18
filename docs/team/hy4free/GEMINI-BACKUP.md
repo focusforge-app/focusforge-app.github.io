@@ -14,6 +14,14 @@ Gemini ist kein zweiter Master und darf nicht eigenmächtig bauen.
 - Per CLI (im Repo):
   `opencode run --continue --session ses_d7c8b2983ffedi6oOduauv3rLN -m google/gemini-3.5-flash-lite "…"`
 
+## 48h-Wartung
+
+- Automation: `aut_286a11caf001Ry6LuT7ViaIdet`, `0 0 */2 * *`, Europe/Berlin.
+- Skript: `scripts/gemini-wartung.sh` – ruft genau diese Session mit `google/gemini-3.5-flash-lite` auf.
+- Prüft: `config.version` vs `sw.js`, tote `data-view`, fehlende DE/EN/ES-Keys, Sync-/Login-Pfade,
+  Cache-Ketten, stumme Buttons, TODO/FIXME. Bericht nur – **kein Fix ohne Go**.
+- Ziel: „Scheiße fließt nach unten" verhindern. Keine Key-Werte, auch nicht teilweise.
+
 ## Regeln für Gemini
 
 1. Erst lesen: `AGENTS.md`, `README.md`, `docs/team/hy4free/INSTRUCTIONS.md`, `docs/MATRIX.md`.

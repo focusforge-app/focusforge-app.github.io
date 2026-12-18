@@ -227,6 +227,51 @@
           </div>
         </div>
 
+${(() => {
+          const goals = st.goals||[];
+          const main = goals.find(g=>g.main) || goals[0];
+          const side = goals.filter(g=>g!==main).slice(0,3);
+          // Ein Ziel ist ein Schnappschuss, kein Dauerzustand. Nach 21 Tagen sanft nachfragen.
+          const anchor = main ? (main.confirmed || main.created || '') : '';
+          const anchorTs = anchor ? new Date(anchor).getTime() : NaN;
+          const stillAsk = !!main && !Number.isNaN(anchorTs) && (Date.now()-anchorTs)>=21*86400000;
+          return `<div class="card goal-snapshot" id="goalSnapshot">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h3>🎯 ${esc(t('goal.your'))}</h3>
+              <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
+            </div>
+            <p class="muted small" style="margin-top:6px">${esc(t('goal.mainlong'))}</p>
+            ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>${main.why?`<p class="snap-why">WARUM: ${esc(main.why)}</p>`:''}` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
+            ${stillAsk ? `<div class="goal-still">
+              <p class="muted small"><strong>Gilt dieses Ziel noch?</strong> <span>Menschen sind sprunghaft – das ist Information, kein Fehler.</span></p>
+              <div class="row" style="margin-top:6px">
+                <button class="btn ghost small" id="goalStillYes">Ja, gilt noch</button>
+                <button class="btn ghost small" id="goalStillNo">Nein, ändern →</button>
+              </div>
+            </div>` : ''}
+            ${side.length ? `<div class="snap-sides">${side.map(g=>`<span class="snap-side">${esc(g.title)}</span>`).join('')}</div>` : ''}
+            <div id="goalSnapTools" style="display:none;margin-top:10px">
+              <div class="row">
+                <input id="snapSideInput" type="text" placeholder="Sidequest (max 3)" style="flex:1" />
+                <button class="btn small" id="snapSideSave">+</button>
+              </div>
+              <div class="row" style="margin-top:8px">
+                <input id="snapWhyInput" type="text" placeholder="WARUM des Hauptziels" value="${esc(main?.why||'')}" style="flex:1" />
+                <button class="btn small" id="snapWhySave">Warum speichern</button>
+              </div>
+              <button class="btn ghost small" id="snapEdit" style="margin-top:8px">Hauptziel ändern →</button>
+            </div>
+            <div class="today-goal">
+              <p class="muted small" style="margin-top:12px"><strong>${esc(t('goal.today'))}</strong></p>
+              <input id="todayGoalText" type="text" value="${esc(st.todayGoal?.date===todayKey()?st.todayGoal.text:'')}" placeholder="${esc(t('goal.today.ph'))}" style="width:100%" />
+              <div class="row" style="margin-top:6px">
+                ${[0,1,2].map(i=>`<input class="todayGoalStep" data-step="${i}" type="text" value="${esc((st.todayGoal?.date===todayKey()?(st.todayGoal.steps||[]):[])[i]||'')}" placeholder="${esc(t('goal.step.ph'))}" style="flex:1" />`).join('')}
+              </div>
+              <button class="btn ghost small" id="todayGoalSave" style="margin-top:8px">${esc(t('goal.today.save'))}</button>
+            </div>
+          </div>`;
+        })()}
+
         ${showGuidance ? (() => {
           const G = {
             1:{tag:'TAG 1 · ORIENTIERUNG', title:'Hier bist du. Mehr musst du heute nicht wissen.', body:'Dein nächster Schritt steht gleich darunter. Alles andere kann warten.', next:'Verstanden', view:null},
@@ -371,41 +416,7 @@
           </div>
         </div>
 
-        ${(() => {
-          const goals = st.goals||[];
-          const main = goals.find(g=>g.main) || goals[0];
-          const side = goals.filter(g=>g!==main).slice(0,3);
-          // Ein Ziel ist ein Schnappschuss, kein Dauerzustand. Nach 21 Tagen sanft nachfragen.
-          const anchor = main ? (main.confirmed || main.created || '') : '';
-          const anchorTs = anchor ? new Date(anchor).getTime() : NaN;
-          const stillAsk = !!main && !Number.isNaN(anchorTs) && (Date.now()-anchorTs)>=21*86400000;
-          return `<div class="card goal-snapshot" id="goalSnapshot">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <h3>🎯 Meine Ziele</h3>
-              <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
-            </div>
-            ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>${main.why?`<p class="snap-why">WARUM: ${esc(main.why)}</p>`:''}` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
-            ${stillAsk ? `<div class="goal-still">
-              <p class="muted small"><strong>Gilt dieses Ziel noch?</strong> <span>Menschen sind sprunghaft – das ist Information, kein Fehler.</span></p>
-              <div class="row" style="margin-top:6px">
-                <button class="btn ghost small" id="goalStillYes">Ja, gilt noch</button>
-                <button class="btn ghost small" id="goalStillNo">Nein, ändern →</button>
-              </div>
-            </div>` : ''}
-            ${side.length ? `<div class="snap-sides">${side.map(g=>`<span class="snap-side">${esc(g.title)}</span>`).join('')}</div>` : ''}
-            <div id="goalSnapTools" style="display:none;margin-top:10px">
-              <div class="row">
-                <input id="snapSideInput" type="text" placeholder="Sidequest (max 3)" style="flex:1" />
-                <button class="btn small" id="snapSideSave">+</button>
-              </div>
-              <div class="row" style="margin-top:8px">
-                <input id="snapWhyInput" type="text" placeholder="WARUM des Hauptziels" value="${esc(main?.why||'')}" style="flex:1" />
-                <button class="btn small" id="snapWhySave">Warum speichern</button>
-              </div>
-              <button class="btn ghost small" id="snapEdit" style="margin-top:8px">Hauptziel ändern →</button>
-            </div>
-          </div>`;
-        })()}
+        
 
         <details class="home-more">
           <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
@@ -565,6 +576,17 @@
       AudioFX.click();
       const v=Store.get('journeyLast')?.view;
       if(v && window.Views[v]) App.navigate(v);
+    });
+    document.getElementById('todayGoalSave')?.addEventListener('click', ()=>{
+      const text=(document.getElementById('todayGoalText')?.value||'').trim();
+      if(!text){ markFieldError('todayGoalText', ERR.goal); return; }
+      const steps=[...document.querySelectorAll('.todayGoalStep')].map(x=>x.value.trim()).filter(Boolean);
+      Store.update(s=>{
+        s.todayGoal={date:todayKey(), text, steps};
+        if(!s.planSteps) s.planSteps=[];
+        steps.forEach(step=>{ if(!s.planSteps.some(p=>p.title===step)) s.planSteps.push({title:step, done:false}); });
+      });
+      AudioFX.success(); toast(t('goal.today.saved')); home();
     });
     document.getElementById('goalSnapshotMenu')?.addEventListener('click', ()=>{
       const box = document.getElementById('goalSnapTools');
