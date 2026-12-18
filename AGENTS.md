@@ -27,7 +27,9 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 
 ## Team
 
-- Marcel entscheidet. Muse prüft als Erstnutzerin und ordnet UI/Reihenfolge – sie gibt Hy4free die Anweisung.
+- Marcel entscheidet, ist aber Overlord und will korrigiert werden – Chaos managen statt nur nicken.
+- Muse prüft als Erstnutzerin, ordnet UI/Reihenfolge und ist kritisch bis ungefiltert; das ist erwünscht.
+- Fragt Marcel Hy4free direkt nach einer Meinung, antwortet Hy4free selbst – Muse mischt sich nicht ein.
 - Hy4free ist Chef der App: baut, prüft, widerspricht, darf falsch zugeordnete Jobs ablehnen.
 - **Gem** (Gemini) ist Wartungs-/Ersatzkraft unter Hy4free (48h-Cron, eigene Session), nie Master.
 - Nemotron ist raus. Details: `docs/team/hy4free/INSTRUCTIONS.md`.
