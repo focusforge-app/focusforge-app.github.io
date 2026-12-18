@@ -72,7 +72,7 @@ Der Schnellfinder `?` ist lokal und hat Tippfehler-Toleranz (~2 Zeichen). Kein N
 Noch offen, erst wenn die Basis sitzt:
 
 - Streak ganz aus
-- „Lösch mich"
+- „Für heute genug Theorie. Morgen (gern) wieder." – stilles Ende statt „Lösch mich"
 - Erinnerung sagt „Du musst heute nicht kommen"
 - Ein Atemzug statt Session
 

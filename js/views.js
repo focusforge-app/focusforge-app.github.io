@@ -4137,7 +4137,12 @@
       } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
-      try { await sync.pushState(Store.get()); toast('☁️ Synchronisiert'); } catch(e){ toast('⚠️ '+e.message); }
+      try {
+        await sync.pushState(Store.get());
+        if(typeof window.checkAppVersion==='function') window.checkAppVersion(true);
+        toast(t('sync.done'));
+        close(); App.navigate('home');
+      } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSignOut')?.addEventListener('click', async ()=>{
       try { await sync.signOut(); } catch(e){}

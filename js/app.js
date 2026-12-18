@@ -168,7 +168,7 @@
     if(accessBtn && typeof window.FF_SYNC_READY==='function') accessBtn.style.display = window.FF_SYNC_READY() ? 'flex' : 'none';
     document.getElementById('accessTop')?.addEventListener('click', ()=>{ if(typeof window.showAccessModal==='function') window.showAccessModal(); });
     // journey pill -> Gesamt/Reise
-    document.getElementById('journeyBtn')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('map'); });
+    document.getElementById('journeyBtn')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('home'); });
     // dropdown menu
     const toggle = document.getElementById('menuToggle');
     const menu = document.getElementById('dropdownMenu');
