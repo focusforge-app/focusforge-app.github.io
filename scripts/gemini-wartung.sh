@@ -3,7 +3,7 @@
 cd /c/Users/info/focus-forge || exit 1
 CLI="/c/Users/info/AppData/Local/Programs/ai.opencode.desktop/resources/opencode-cli.exe"
 PROMPT=$(cat <<'EOF'
-FocusForge 48h-Wartung. Lies zuerst AGENTS.md, README.md, docs/team/hy4free/INSTRUCTIONS.md, docs/MATRIX.md und docs/team/hy4free/GEMINI-BACKUP.md.
+FocusForge 48h-Wartung für Gem. Lies zuerst AGENTS.md, README.md, docs/team/hy4free/INSTRUCTIONS.md, docs/MATRIX.md und docs/team/hy4free/GEMINI-BACKUP.md – dort steht die komprimierte Übergabe.
 Prüfe:
 1. config.version gegen sw.js CACHE – bei Drift nur melden, nicht eigenmächtig bumpchen.
 2. Letzte Commits und offene Änderungen auf halbfertige Pfade.
