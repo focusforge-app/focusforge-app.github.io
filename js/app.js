@@ -35,6 +35,13 @@
     {view:'health', label:'Gesundheit', icon:'💚'},
     {view:'insights', label:'Insights', icon:'📊'}
   ];
+  const VIEW_LABELS = {
+    home:'Start', map:'Gesamt', methods:'Methoden', habits:'Habits', finances:'Finanzen',
+    learning:'Lernen', creativity:'Kreativität', food:'Food', training:'Trainings-Tagebuch',
+    selftests:'Selbsttests', shadow:'Schattenarbeit', alchemy:'Wahre Alchemie', gateway:'Gateway',
+    relationships:'Beziehungen', goals:'Ziele & Vision', goalpath:'Ziele anders definieren',
+    settings:'Einstellungen', onboarding:'Willkommen'
+  };
   function journeyIndex(view){
     const i = JOURNEY.findIndex(s=>s.view===view);
     if(i>=0) return i;
@@ -55,17 +62,19 @@
     if(fill) fill.style.width = (idx>=0 ? ((idx+1)/JOURNEY.length*100) : 0)+'%';
     const ctx = document.getElementById('ddContext');
     if(ctx){
-      if(!step) ctx.textContent = 'Du bist am Start. Deine Reise beginnt bei Mindset.';
+      const here = VIEW_LABELS[view] || (step ? step.label : 'Start');
+      if(!step) ctx.textContent = `Du bist bei: ${t(here)}`;
       else {
         const next = JOURNEY[idx+1];
         const before = idx>0 ? JOURNEY[idx-1].label : 'Start';
-        ctx.textContent = `Du bist bei: ${step.label}${next?' · Weiter: '+next.label:''} · Vorher: ${before}`;
+        ctx.textContent = `Du bist bei: ${t(here)}${next?' · Weiter: '+t(next.label):''} · Vorher: ${t(before)}`;
       }
     }
   }
   window.updateJourneyBar = updateJourneyBar;
   function navigate(view, fromPop){
     const prev = currentView;
+    if(prev==='focus' && view!=='focus' && typeof window.stopFocusTimer==='function') window.stopFocusTimer();
     if(!fromPop && view!==prev){
       viewStack.push(prev);
       if(viewStack.length>30) viewStack.shift();

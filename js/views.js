@@ -99,6 +99,7 @@
     const begin = (profileLater)=>{
       Store.update(s=>{
         s.onboarded=true;
+        s.xp=0; s.level=1;
         s.profileAfterSuccess=!!profileLater;
         if(!s.firstUseDate) s.firstUseDate=new Date().toISOString();
       });
@@ -205,7 +206,7 @@
         </div>
 
 <details class="home-more">
-          <summary>✨ Der Rest wartet hier – nur aufklappen, wenn du magst.</summary>
+          <summary>✨ Für die Entdecker: der Rest wartet – nur aufklappen, wenn du magst.</summary>
           <div class="home-more-body">
 ${(() => {
           const goals = st.goals||[];
@@ -911,7 +912,45 @@ ${(() => {
           <h1 data-i18n="focus.title">Fokus-Session</h1>
         </div>
         <div class="focus-layout">
-          <div class="card focus-setup">
+          <div class="card focus-timer-card">
+            ${(() => {
+              const s = Store.get();
+              if(s.visionImage) return `<div class="session-vision" id="sessionVision"><img src="${esc(s.visionImage)}" alt="Deine Vision" /><span>Du machst das für dieses Bild.</span></div>`;
+              const keys = ['1j','3j','10j','life'];
+              const labels = {'1j':'In 1 Jahr','3j':'In 3 Jahren','10j':'In 10 Jahren','life':'Lifetime'};
+              const filled = keys.filter(k=> (s.visions||{})[k]);
+              if(!filled.length) return '';
+              const k = filled[new Date().getDate() % filled.length];
+              return `<div class="session-vision-text" id="sessionVision"><span class="sv-label">${labels[k]}</span><span>„${esc(s.visions[k])}"</span></div>`;
+            })()}
+            <div class="companion" id="companion">${esc(Store.get().user.emoji||'🦊')}</div>
+            <div class="method-banner" id="methodBanner">${window.methodById(focusMethod).icon} ${esc(methodName(window.methodById(focusMethod)))}</div>
+            <div class="breathe" id="breathe">${t('focus.breathe')}</div>
+            <div class="timer-ring">
+              <svg viewBox="0 0 200 200" class="ring-svg">
+                <circle cx="100" cy="100" r="90" class="ring-bg"/>
+                <circle cx="100" cy="100" r="90" class="ring-fg" id="ringFg" stroke-dasharray="565.5" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-text" id="timerText">${fmtTime(focusRemaining)}</div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn primary big" id="startBtn">${t('common.start')}</button>
+              <button class="btn ghost" id="pauseBtn">${t('common.pause')}</button>
+              <button class="btn ghost" id="stopBtn">${t('common.stop')}</button>
+            </div>
+            <div class="ambient-row">
+              <label>🎵</label>
+              <select id="ambientSelect">
+                <option value="none">${t('ambient.none')}</option>
+                <option value="rain">${t('ambient.rain')}</option>
+                <option value="brown">${t('ambient.brown')}</option>
+                <option value="ocean">${t('ambient.ocean')}</option>
+              </select>
+            </div>
+          </div>
+
+         <details class="focus-more"><summary>${esc(t('focus.more'))}</summary>
+<div class="card focus-setup">
             <div class="field">
               <label data-i18n="focus.method">Methode</label>
               <select id="focusMethod">
@@ -957,43 +996,6 @@ ${(() => {
             </div>
           </div>
 
-          <div class="card focus-timer-card">
-            ${(() => {
-              const s = Store.get();
-              if(s.visionImage) return `<div class="session-vision" id="sessionVision"><img src="${esc(s.visionImage)}" alt="Deine Vision" /><span>Du machst das für dieses Bild.</span></div>`;
-              const keys = ['1j','3j','10j','life'];
-              const labels = {'1j':'In 1 Jahr','3j':'In 3 Jahren','10j':'In 10 Jahren','life':'Lifetime'};
-              const filled = keys.filter(k=> (s.visions||{})[k]);
-              if(!filled.length) return '';
-              const k = filled[new Date().getDate() % filled.length];
-              return `<div class="session-vision-text" id="sessionVision"><span class="sv-label">${labels[k]}</span><span>„${esc(s.visions[k])}"</span></div>`;
-            })()}
-            <div class="companion" id="companion">${esc(Store.get().user.emoji||'🦊')}</div>
-            <div class="method-banner" id="methodBanner">${window.methodById(focusMethod).icon} ${esc(methodName(window.methodById(focusMethod)))}</div>
-            <div class="breathe" id="breathe">${t('focus.breathe')}</div>
-            <div class="timer-ring">
-              <svg viewBox="0 0 200 200" class="ring-svg">
-                <circle cx="100" cy="100" r="90" class="ring-bg"/>
-                <circle cx="100" cy="100" r="90" class="ring-fg" id="ringFg" stroke-dasharray="565.5" stroke-dashoffset="0"/>
-              </svg>
-              <div class="timer-text" id="timerText">${fmtTime(focusRemaining)}</div>
-            </div>
-            <div class="timer-controls">
-              <button class="btn primary big" id="startBtn">${t('common.start')}</button>
-              <button class="btn ghost" id="pauseBtn">${t('common.pause')}</button>
-              <button class="btn ghost" id="stopBtn">${t('common.stop')}</button>
-            </div>
-            <div class="ambient-row">
-              <label>🎵</label>
-              <select id="ambientSelect">
-                <option value="none">${t('ambient.none')}</option>
-                <option value="rain">${t('ambient.rain')}</option>
-                <option value="brown">${t('ambient.brown')}</option>
-                <option value="ocean">${t('ambient.ocean')}</option>
-              </select>
-            </div>
-          </div>
-
           <div class="card parking-card">
             <h3 data-i18n="focus.parking">Ablenkungs-Parkplatz</h3>
             <p class="field-hint" style="margin-bottom:10px">${t('hint.parking')}</p>
@@ -1004,78 +1006,9 @@ ${(() => {
             <ul id="parkList" class="park-list"></ul>
           </div>
         </div>
+      </details>
       </section>
     `);
-    // ambient init
-    document.getElementById('ambientSelect').value = Store.get().settings.ambient || 'none';
-    document.getElementById('ambientSelect').onchange = (e)=>{ Store.update(s=>{s.settings.ambient=e.target.value;}); AudioFX.startAmbient(e.target.value); };
-    // if ambient already set, start
-    if(Store.get().settings.ambient && Store.get().settings.ambient!=='none') AudioFX.startAmbient(Store.get().settings.ambient);
-
-    document.getElementById('focusMethod').onchange = (e)=>{
-      focusMethod = e.target.value;
-      const m = window.methodById(focusMethod);
-      document.getElementById('focusDur').value = m.dur;
-      document.getElementById('methodBanner').innerHTML = m.icon+' '+esc(methodName(m));
-      const hint = document.getElementById('methodHint');
-      if(hint) hint.textContent = methodDesc(m);
-      focusTotal = m.dur*60; focusRemaining = focusTotal; updateTimerUI();
-      document.querySelectorAll('.dur-preset').forEach(x=> x.classList.toggle('selected', +x.dataset.dur===m.dur));
-    };
-    // inline: new task straight from the focus session
-    document.getElementById('focusTask').onchange = (e)=>{
-      const box = document.getElementById('newTaskBox');
-      if(box) box.style.display = e.target.value==='__new' ? 'block' : 'none';
-    };
-    document.getElementById('newTaskSave')?.addEventListener('click', ()=>{
-      const title = document.getElementById('newTaskTitle').value.trim();
-      if(!title){ markFieldError('newTaskTitle', ERR.newTask); return; }
-      const id = Date.now();
-      Store.update(s=>{
-        if(!s.tasks) s.tasks=[];
-        s.tasks.unshift({id, title, nextAction:'3 Atemzüge, dann los', priority:'med', tag:'Session', done:false, createdAt:id, breakdown:[]});
-      });
-      const sel = document.getElementById('focusTask');
-      const opt = document.createElement('option');
-      opt.value = String(id); opt.textContent = title; opt.selected = true;
-      sel.insertBefore(opt, sel.querySelector('option[value="__new"]'));
-      sel.value = String(id);
-      focusTaskId = id;
-      document.getElementById('newTaskBox').style.display='none';
-      AudioFX.success();
-      toast('✅ Neues Ziel für diese Session');
-    });
-    document.getElementById('focusDur').onchange = (e)=>{
-      const v = Math.max(1, Math.min(120, +e.target.value||5));
-      e.target.value = v; focusTotal = v*60; if(!focusRunning){ focusRemaining = focusTotal; updateTimerUI(); }
-      document.querySelectorAll('.dur-preset').forEach(b=> b.classList.toggle('selected', +b.dataset.dur===v));
-    };
-    document.querySelectorAll('.dur-preset').forEach(b=>{
-      b.addEventListener('click', ()=>{
-        const v = +b.dataset.dur;
-        document.getElementById('focusDur').value = v;
-        focusTotal = v*60;
-        if(!focusRunning){ focusRemaining = focusTotal; updateTimerUI(); }
-        document.querySelectorAll('.dur-preset').forEach(x=> x.classList.toggle('selected', x===b));
-        AudioFX.click();
-      });
-    });
-
-    document.getElementById('startBtn').onclick = ()=> startFocusSession();
-    document.getElementById('pauseBtn').onclick = ()=> pauseFocusSession();
-    document.getElementById('stopBtn').onclick = ()=> stopFocusSession(true);
-
-    // parking
-    renderParkList();
-    document.getElementById('parkBtn').onclick = ()=>{
-      const v = document.getElementById('parkInput').value.trim();
-      if(!v) return;
-      Store.update(s=>{ s.distractions.unshift({id:Date.now(), text:v, date:new Date().toISOString()}); });
-      document.getElementById('parkInput').value='';
-      renderParkList();
-      AudioFX.click();
-    };
-    updateTimerUI();
     if(autoStart) startFocusSession();
   }
 
@@ -1083,8 +1016,15 @@ ${(() => {
     const m = Math.floor(sec/60); const s = sec%60;
     return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   }
+  function stopFocusTimer(){
+    if(focusTimer){ clearInterval(focusTimer); focusTimer=null; }
+    focusRunning=false;
+  }
+  window.stopFocusTimer = stopFocusTimer;
   function updateTimerUI(){
-    document.getElementById('timerText').textContent = fmtTime(focusRemaining);
+    const txt=document.getElementById('timerText');
+    if(!txt) return;
+    txt.textContent = fmtTime(focusRemaining);
     const pct = focusTotal>0 ? (focusRemaining/focusTotal) : 1;
     const circ = 2*Math.PI*90;
     document.getElementById('ringFg').setAttribute('stroke-dashoffset', String(circ*(1-pct)));
@@ -1412,8 +1352,8 @@ ${(() => {
           <div class="setting-row">
             <label>Theme</label>
             <select id="setTheme">
-              <option value="dark" ${st.theme==='dark'?'selected':''}>Dark</option>
-              <option value="light" ${st.theme==='light'?'selected':''}>Light</option>
+              <option value="dark" ${st.theme==='dark'?'selected':''}>${esc(t('theme.dark'))}</option>
+              <option value="light" ${st.theme==='light'?'selected':''}>${esc(t('theme.light'))}</option>
             </select>
           </div>
           <div class="setting-row">
@@ -1428,7 +1368,7 @@ ${(() => {
           <div class="setting-row">
             <label>Prokrastinations-Typ</label>
             <select id="setProfile">
-              ${['perfectionist','overwhelmed','distracted','bored','fearful','energy'].map(p=>`<option value="${p}" ${st.user.profile===p?'selected':''}>${p}</option>`).join('')}
+              ${[['perfectionist','Perfektionist'],['overwhelmed','Überfordert'],['distracted','Ablenkbar'],['bored','Gelangweilt'],['fearful','Ängstlich'],['energy','Energie-low']].map(([p,label])=>`<option value="${p}" ${st.user.profile===p?'selected':''}>${esc(t(label))}</option>`).join('')}
             </select>
           </div>
           <div class="setting-row">
@@ -1999,6 +1939,7 @@ ${(() => {
 
     document.getElementById('saveJournal')?.addEventListener('click', ()=>{
       const text = document.getElementById('journalText').value.trim();
+      if(!text && !chosenMood){ markFieldError('journalText', ERR.diary); return; }
       Store.update(s=>{
         if(!s.journal) s.journal=[];
         s.journal = s.journal.filter(j=>j.date!==today);

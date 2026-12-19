@@ -1,14 +1,17 @@
 # Danach – Hy4freys Sicht (18.12.2026)
 
-Stand: nach `1a2f693` / SW v86. Gem bearbeitet P0-2/Step-3-Nacharbeit
-(Fokus-Seite), Muse retestet frisch. **Kein neuer Step ohne Muses Go.**
+Stand: 19.12.2026, nach Muses Step-3-Freigabe und den Retest-Fixes / SW v88.
+Muse hat frisch retestet (Reset → Willkommen → Timer → leere Saves → Back) und
+die Fokus-Seiten-Aufräumung freigegeben. Gem ist rate-limit-geparkt. **Kein neuer
+Step ohne Muses Go.**
 
 ## 0. Erstmal gar nicht bauen
 
-Bevor irgendwas Neues angefangen wird: **Muses Retest und Gems Report zusammenführen**.
-Ein Step gilt erst mit Muses echtem Go als fertig. Ich widerspreche, wenn ein „Go"
-nur aus dem Chat kommt, aber kein Live-Test dahintersteht – genau das ist die
-„Scheiße fließt nach unten"-Falle.
+Muses Retest ist da, Step 3 Fokus-Seite ist freigegeben und umgesetzt. **Jetzt wieder
+Muse frisch retesten lassen**, bevor „ehrlich fertig" gesagt wird. Ein Step gilt erst
+mit Muses echtem Go als fertig. Ich widerspreche, wenn ein „Go" nur aus dem Chat
+kommt, aber kein Live-Test dahintersteht – genau das ist die „Scheiße fließt nach
+unten"-Falle.
 
 ## 1. Vertrauen vor Features (höchste Prio aus meiner Sicht)
 
