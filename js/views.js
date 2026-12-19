@@ -63,6 +63,21 @@
     input.addEventListener('change', clear, {once:true});
   }
   let visitActions = 0, careShownThisVisit = false, limitShownThisVisit = false;
+  const ACTION_TIPS = ['action.tip.1','action.tip.2','action.tip.3','action.tip.4'];
+  function showActionTip(inputId){
+    const input=document.getElementById(inputId);
+    if(!input) return;
+    let tip=document.getElementById(inputId+'ActionTip');
+    if(!tip){
+      tip=document.createElement('div');
+      tip.id=inputId+'ActionTip';
+      tip.className='action-tip';
+      input.insertAdjacentElement('afterend', tip);
+    }
+    tip.textContent=t(ACTION_TIPS[new Date().getDate()%ACTION_TIPS.length]);
+    input.addEventListener('input', ()=>{ tip.textContent=''; }, {once:true});
+  }
+  window.showActionTip = showActionTip;
   function scrollToNext(sel, delay){
     setTimeout(()=>{ const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); }, delay||120);
   }
@@ -413,7 +428,7 @@ ${(() => {
           <div class="identity-emoji">${esc(st.user.emoji||'🦊')}</div>
           <div>
             <div class="identity-title">Du bist jemand, der anfängt.</div>
-            <div class="muted small">${st.sessions.length} Sessions · ${st.streak.current} Tage Streak · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
+            <div class="muted small">${st.sessions.length} Sessions · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
           </div>
         </div>` : ''}
         ${(() => {
@@ -435,8 +450,8 @@ ${(() => {
           }
           if(st.streak.lastShieldDate===today){
             return `<div class="card cue-card" style="border-color:var(--accent)">
-              <strong>🛡️ Dein Schutz-Tag hat heute gegriffen</strong>
-              <p class="muted small">Dein Streak bleibt bei ${st.streak.current}. Kein Drama – morgen ist ein neuer Tag.</p>
+              <strong>🛡️ Dein Schutz-Tag ist heute für dich da</strong>
+              <p class="muted small">Du musst heute nichts nachholen. Morgen ist ein neuer Tag.</p>
             </div>`;
           }
           if(shieldAvailable && st.sessions.length>0){
@@ -477,7 +492,6 @@ ${(() => {
 
         <div class="stats-grid">
           <div class="stat-card hero-stat"><div class="stat-val">${habitStrength}%</div><div class="stat-label">Gewohnheits-Stärke (14T)</div></div>
-          <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label">${t('home.streak')} ${shieldAvailable?'🛡️':''}</div></div>
           <div class="stat-card"><div class="stat-val">${todayMin}</div><div class="stat-label" data-i18n="home.focusTime">Fokuszeit heute</div></div>
           <div class="stat-card"><div class="stat-val">${weekWins}</div><div class="stat-label" data-i18n="home.wins">Wins diese Woche</div></div>
           <div class="stat-card"><div class="stat-val">${openTasks.length}</div><div class="stat-label">Offene Aufgaben</div></div>
@@ -710,6 +724,7 @@ ${(() => {
     document.getElementById('moodWhy')?.addEventListener('change', ()=>{
       const v=(document.getElementById('moodWhy').value||'').trim();
       Store.update(s=>{ s._lastMoodWhy=v; });
+      if(v) showActionTip('moodWhy');
     });
     if(st._lastMood) document.querySelector(`#moodScale .scale-btn[data-mood="${st._lastMood}"]`)?.classList.add('selected');
     if(st._lastMoodWhy){
@@ -1144,8 +1159,6 @@ ${(() => {
           <button class="btn primary small" id="insightNext" style="margin-top:8px">${esc(t('insight.next'))}</button>
         </div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-val">${st.streak.current}</div><div class="stat-label" data-i18n="insights.streak">Aktueller Streak</div></div>
-          <div class="stat-card"><div class="stat-val">${st.streak.longest}</div><div class="stat-label" data-i18n="insights.longest">Längster Streak</div></div>
           <div class="stat-card"><div class="stat-val">${st.sessions.length}</div><div class="stat-label" data-i18n="insights.sessions">Sessions</div></div>
           <div class="stat-card"><div class="stat-val">${totalMin}</div><div class="stat-label" data-i18n="insights.minutes">Fokusminuten</div></div>
           <div class="stat-card"><div class="stat-val">${doneTasks}</div><div class="stat-label" data-i18n="insights.tasks">Erledigte Aufgaben</div></div>
@@ -1282,8 +1295,6 @@ ${(() => {
   function badgeDefs(){
     return [
       {id:'firstSession', icon:'🌱', key:'badge.firstSession'},
-      {id:'streak3', icon:'🔥', key:'badge.streak3'},
-      {id:'streak7', icon:'🔥🔥', key:'badge.streak7'},
       {id:'tenTasks', icon:'✅', key:'badge.tenTasks'},
       {id:'hundredMin', icon:'⏱️', key:'badge.hundredMin'},
       {id:'nightOwl', icon:'🦉', key:'badge.nightOwl'},
@@ -1296,8 +1307,6 @@ ${(() => {
     // simpler mapping
     const add = (id)=>{ if(!s.badges.includes(id)){ s.badges.push(id); toast('🏅 '+t('badge.'+id)); Confetti.burst(); } };
     if(s.sessions.length>=1) add('firstSession');
-    if(s.streak.current>=3) add('streak3');
-    if(s.streak.current>=7) add('streak7');
     const doneTasks = s.tasks.filter(t=>t.done).length;
     if(doneTasks>=10) add('tenTasks');
     const totalMin = s.sessions.reduce((a,x)=>a+(x.duration||0),0);
@@ -1622,6 +1631,7 @@ ${(() => {
       toast('💙 Gespeichert');
       if(items.length) noteAction();
       mindset();
+      if(items.length) showActionTip('g1');
       if(Store.get('gratitude').length===7 && !Store.get('carePromptDate')){
         Store.set('carePromptDate', todayKey());
         setTimeout(()=>{ if(typeof window.showCarePrompt==='function') window.showCarePrompt(); }, 500);
@@ -1949,6 +1959,7 @@ ${(() => {
       AudioFX.success();
       toast('📓 Gespeichert');
       diary();
+      showActionTip('journalText');
     });
     document.getElementById('saveDiaryAnswers')?.addEventListener('click', ()=>{
       const answers = {};
@@ -1965,6 +1976,7 @@ ${(() => {
       AudioFX.success();
       toast('✅ Antworten gespeichert');
       diary();
+      showActionTip('dq0');
       scrollToNext('#diaryQuestions');
     });
   }
@@ -2519,6 +2531,7 @@ ${(() => {
       AudioFX.success(); Confetti.burst();
       toast('🌑 Gespeichert');
       shadow();
+      showActionTip('shadowText');
     });
 
     // Shadow chat
@@ -2953,7 +2966,7 @@ ${(() => {
               ${ncDays.map((d,i)=>`
                 <div class="nc-day">
                   <span class="muted small">${i+1}/7 · ${esc(d.label)}</span>
-                  <input data-ncday="${esc(d.key)}" value="${esc(d.text)}" placeholder="Was ist dir aufgefallen?" />
+                  <input id="ncDay${i}" data-ncday="${esc(d.key)}" value="${esc(d.text)}" placeholder="Was ist dir aufgefallen?" />
                 </div>
               `).join('')}
             </div>
@@ -2995,7 +3008,12 @@ ${(() => {
       Store.update(s=>{ s.nutritionCheck={startedAt:new Date().toISOString(),notes:{},reflection:null}; });
       AudioFX.click(); selftests();
     });
-    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{ saveNcNotes(); AudioFX.click(); noteAction(); selftests(); scrollToNext('.nc-day input:not([value=""])'); });
+    document.getElementById('ncSaveBtn')?.addEventListener('click', ()=>{
+      saveNcNotes(); AudioFX.click(); noteAction(); selftests();
+      const first=document.querySelector('.nc-day input');
+      if(first && first.value.trim()) showActionTip(first.id||'ncDay0');
+      scrollToNext('.nc-day input:not([value=""])');
+    });
     document.getElementById('ncReflectBtn')?.addEventListener('click', ()=>{
       saveNcNotes();
       const box=document.getElementById('ncReflectBox');
@@ -3236,7 +3254,7 @@ ${(() => {
                 <button class="habit-check ${todayDone?'checked':''}" data-habit="${hi}">${todayDone?'✓':''}</button>
                 <div class="habit-info">
                   <div class="habit-name">${esc(h.name)}</div>
-                  <div class="muted small">${h.freq==='daily'?'Täglich':h.freq==='weekdays'?'Werktags':'Wöchentlich'} · Streak: ${streak} Tage · ${ (h.log||[]).length } Gesamt</div>
+                  <div class="muted small">${h.freq==='daily'?'Täglich':h.freq==='weekdays'?'Werktags':'Wöchentlich'} · ${ (h.log||[]).length } Einträge</div>
                 </div>
                 <button class="icon-btn" data-delhabit="${hi}" title="Löschen">🗑️</button>
               </li>`;
@@ -4395,9 +4413,6 @@ ${(() => {
     } else if(streak===0){
       title = 'Schön, dass du wieder da bist.';
       body = 'Gestern war Pause. Kein Drama. Ein winziger Schritt zählt – ich fang mit dir an.';
-    } else if(streak>=3){
-      title = `${streak} Tage. Du kommst wieder.`;
-      body = 'Nicht perfekt – aber erschienen. Genau das ist der ganze Trick.';
     } else {
       title = 'Du bist wieder da.';
       body = 'Gestern hast du angefangen. Heute reichen 5 Minuten. Wirklich.';

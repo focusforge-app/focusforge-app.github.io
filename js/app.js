@@ -155,7 +155,6 @@
   }
 
   function updateTopbar(){
-    document.getElementById('streakNum').textContent = Store.get().streak.current;
     document.documentElement.setAttribute('data-theme', Store.get('theme')||'dark');
   }
 

@@ -44,7 +44,8 @@ machine translation, no forced account; Supabase access is optional and opt-in.
 - Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen.
   Schritte sind anklickbar, nicht freigeschaltet.
 - Gesundheit ist eine Journey-Stufe, **nicht** hinter Bedingungen.
-- Kein Schuld-Tracking, kein "Streak stirbt", kein Leaderboard.
+- Kein Schuld-Tracking, kein "Streak stirbt", kein Leaderboard. Streak-Zähler sind aus UI entfernt (State bleibt intern).
+- Nach dem Speichern einer Notiz erscheint ein allgemeingültiges Handlungsangebot – keine Textanalyse, kein KI-Call.
 - One-screen rule: wenn der Mensch etwas nicht beantwortet, liegt es oft daran, dass
   er nur einen Screen sieht. Gern erinnern, außer es ist völlig trivial.
 - Optionaler Zugang oben rechts. Kein Pflicht-Login. Passwort nicht wiederherstellbar.
