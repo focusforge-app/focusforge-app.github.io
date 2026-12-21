@@ -54,12 +54,17 @@
     return -1;
   }
   function updateJourneyBar(view){
-    const label = document.getElementById('journeyLabel');
-    const fill = document.getElementById('journeyNavFill');
+    const dots = document.getElementById('journeyDots');
     const idx = journeyIndex(view);
     const step = idx>=0 ? JOURNEY[idx] : null;
-    if(label) label.textContent = step ? `${step.icon} ${idx+1}/${JOURNEY.length} · ${step.label}` : '🏠 Start · Deine Reise';
-    if(fill) fill.style.width = (idx>=0 ? ((idx+1)/JOURNEY.length*100) : 0)+'%';
+    if(dots){
+      if(!dots.children.length){
+        dots.innerHTML = JOURNEY.map(s=>`<button class="journey-dot" data-journey-dot="${s.view}" title="${s.label}" aria-label="${s.label}">${s.icon}</button>`).join('');
+      }
+      dots.querySelectorAll('.journey-dot').forEach(b=>{
+        b.classList.toggle('active', b.dataset.journeyDot===view || (!!step && b.dataset.journeyDot===step.view));
+      });
+    }
     const ctx = document.getElementById('ddContext');
     if(ctx){
       const here = VIEW_LABELS[view] || (step ? step.label : 'Start');
@@ -188,7 +193,10 @@
     if(accessBtn && typeof window.FF_SYNC_READY==='function') accessBtn.style.display = window.FF_SYNC_READY() ? 'flex' : 'none';
     document.getElementById('accessTop')?.addEventListener('click', ()=>{ if(typeof window.showAccessModal==='function') window.showAccessModal(); });
     // journey pill -> Gesamt/Reise
-    document.getElementById('journeyBtn')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('home'); });
+    document.getElementById('journeyDots')?.addEventListener('click', (e)=>{
+      const b=e.target.closest('.journey-dot');
+      if(b){ AudioFX.click(); navigate(b.dataset.journeyDot); }
+    });
     // dropdown menu
     const toggle = document.getElementById('menuToggle');
     const menu = document.getElementById('dropdownMenu');

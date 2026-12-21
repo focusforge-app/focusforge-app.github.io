@@ -4129,8 +4129,8 @@ ${(() => {
           toast('☁️ Lokale Daten hochgeladen');
         }
         if(typeof window.checkAppVersion==='function') window.checkAppVersion(true);
-        // Nach dem Login immer die aktuelle Startkarte, nie eine alte Cloud-Seite.
-        close(); App.navigate('home');
+        // Nach dem Login wieder bei der Mindset-Karte anfangen – nicht mit „Was schiebst du gerade auf".
+        close(); App.navigate('mindset');
       } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
