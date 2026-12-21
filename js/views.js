@@ -423,14 +423,7 @@ ${(() => {
 
         
 
-        ${st.sessions.length>=1 ? `
-        <div class="card identity-card">
-          <div class="identity-emoji">${esc(st.user.emoji||'🦊')}</div>
-          <div>
-            <div class="identity-title">Du bist jemand, der anfängt.</div>
-            <div class="muted small">${st.sessions.length} Sessions · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
-          </div>
-        </div>` : ''}
+
         ${(() => {
           const today = todayKey();
           const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===today);
@@ -4955,7 +4948,109 @@ ${(() => {
   }
 
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
+  // ---------- Identität: Ergebnisse, nicht Startseite ----------
+  const ID_FACETS = [
+    {id:'self', icon:'🪞', label:'id.facet.self', qs:['id.q.self1','id.q.self2'], opts:['id.a.zeug','id.a.huet','id.a.gest','id.a.weiss']},
+    {id:'character', icon:'🧭', label:'id.facet.character', qs:['id.q.char1','id.q.char2'], opts:['id.a.huet','id.a.gest','id.a.verbu','id.a.forsch']},
+    {id:'ego', icon:'🌑', label:'id.facet.ego', qs:['id.q.ego1','id.q.ego2'], opts:['id.a.zeug','id.a.huet','id.a.weiss','id.a.forsch']},
+    {id:'higher', icon:'✨', label:'id.facet.higher', qs:['id.q.high1','id.q.high2'], opts:['id.a.weiss','id.a.verbu','id.a.gest','id.a.zeug']},
+    {id:'shadow', icon:'🌿', label:'id.facet.shadow', qs:['id.q.shad1','id.q.shad2'], opts:['id.a.huet','id.a.forsch','id.a.verbu','id.a.weiss']},
+    {id:'growth', icon:'🌱', label:'id.facet.growth', qs:['id.q.grow1','id.q.grow2'], opts:['id.a.gest','id.a.forsch','id.a.verbu','id.a.weiss']}
+  ];
+  const ID_ARCH = [['zeug','👁️'],['huet','🛡️'],['gest','🛠️'],['forsch','🔍'],['verbu','🤝'],['weiss','🌕']];
+  function identity(){
+    const st = Store.get();
+    const entries = st.identityEntries||[];
+    const n = entries.length;
+    const stage = n>=100 ? 100 : n>=25 ? 25 : n>=10 ? 10 : n>=3 ? 3 : 0;
+    const stageKey = {0:'identity.stage0',3:'identity.stage3',10:'identity.stage10',25:'identity.stage25',100:'identity.stage100'}[stage];
+    const counts = {};
+    ID_ARCH.forEach(([k])=>{ counts[k]=0; });
+    entries.forEach(e=> (e.answers||[]).forEach(a=>{
+      const k=String(a).replace(/^id\.a\./,'');
+      if(counts[k]!==undefined) counts[k]++;
+    }));
+    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    const ranked = ID_ARCH.map(([k,icon])=>({k,icon,pct: total ? Math.round(counts[k]/total*100) : 0})).sort((a,b)=>b.pct-a.pct);
+    const facetCount = (id)=> entries.filter(e=>e.facet===id).length;
+    html(`
+      <section class="view identity">
+        <div class="hero">
+          <h1>${esc(t('identity.title'))}</h1>
+          <p class="muted">${esc(t('identity.sub'))}</p>
+        </div>
+        ${!st.identityCadence ? `
+          <div class="card">
+            <h3>${esc(t('identity.cadence'))}</h3>
+            <div class="guide-choices" style="margin-top:10px">
+              <button class="btn primary" id="idDaily">${esc(t('identity.daily'))}</button>
+              <button class="btn ghost" id="idWeekly">${esc(t('identity.weekly'))}</button>
+            </div>
+          </div>` : `
+          <div class="card">
+            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${n} ${esc(t('identity.entries'))}</span>
+          </div>
+          <div class="card" style="border-color:var(--accent)">
+            <h3>${esc(t(stageKey))}</h3>
+            ${stage===0 ? `<p class="muted small" style="margin-top:8px">${esc(t('identity.facets'))}</p>` : `
+              <div class="id-bars">
+                ${ranked.map(r=>`<div class="id-bar-row"><span>${r.icon} ${esc(t('id.a.'+r.k))}</span><div class="id-bar"><i style="width:${r.pct}%"></i></div><strong>${r.pct}%</strong></div>`).join('')}
+              </div>
+              <p class="muted small" style="margin-top:10px">${esc(t('identity.line'))}</p>
+              ${n>=10 ? `<p class="muted small" style="margin-top:6px">${esc(t('identity.narrativeA'))} ${esc(t('id.a.'+ranked[0].k))}. ${esc(t('identity.narrativeB'))} ${esc(t('id.a.'+ranked[1].k))}.</p>` : ''}
+            `}
+          </div>
+          <div class="card">
+            <h3>${esc(t('identity.facets'))}</h3>
+            <div class="id-facets">
+              ${ID_FACETS.map(f=>`<button class="id-facet" data-idf="${f.id}"><span>${f.icon}</span><strong>${esc(t(f.label))}</strong><span class="muted small">${facetCount(f.id)}</span></button>`).join('')}
+            </div>
+          </div>
+          <div id="idForm"></div>
+        `}
+      </section>
+    `);
+    const setCadence = (value)=>{
+      Store.set('identityCadence', value);
+      AudioFX.click(); identity();
+    };
+    document.getElementById('idDaily')?.addEventListener('click', ()=>setCadence('daily'));
+    document.getElementById('idWeekly')?.addEventListener('click', ()=>setCadence('weekly'));
+    document.querySelectorAll('[data-idf]').forEach(b=> b.addEventListener('click', ()=>{
+      const f = ID_FACETS.find(x=>x.id===b.dataset.idf);
+      if(!f) return;
+      const box = document.getElementById('idForm');
+      if(!box) return;
+      box.innerHTML = `
+        <div class="card">
+          <h3>${f.icon} ${esc(t(f.label))}</h3>
+          ${f.qs.map((q,qi)=>`
+            <div class="field" style="margin-top:10px">
+              <label>${esc(t(q))}</label>
+              <div class="id-opts">${f.opts.map(k=>`<label class="id-opt"><input type="radio" name="id_${f.id}_${qi}" value="${k}" /> ${esc(t(k))}</label>`).join('')}</div>
+            </div>
+          `).join('')}
+          <textarea id="idNote" rows="2" placeholder="${esc(t('identity.note'))}" style="margin-top:10px"></textarea>
+          <button class="btn ghost small" id="idSave" style="margin-top:8px">${esc(t('identity.save'))}</button>
+        </div>`;
+      document.getElementById('idSave')?.addEventListener('click', ()=>{
+        const answers = f.qs.map((_,qi)=>{
+          const el = document.querySelector(`input[name="id_${f.id}_${qi}"]:checked`);
+          return el ? el.value : null;
+        });
+        if(answers.some(a=>!a)) return; // kein Eintrag, keine Warnung
+        const note = (document.getElementById('idNote')?.value||'').trim();
+        Store.update(s=>{
+          if(!s.identityEntries) s.identityEntries=[];
+          s.identityEntries.push({date:todayKey(), facet:f.id, answers, note});
+        });
+        AudioFX.success(); toast(t('identity.saved')); identity();
+      });
+      box.scrollIntoView({behavior:'smooth', block:'center'});
+    }));
+  }
+
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, identity, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

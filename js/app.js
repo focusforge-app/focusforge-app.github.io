@@ -40,7 +40,7 @@
     learning:'Lernen', creativity:'Kreativität', food:'Food', training:'Trainings-Tagebuch',
     selftests:'Selbsttests', shadow:'Schattenarbeit', alchemy:'Wahre Alchemie', gateway:'Gateway',
     relationships:'Beziehungen', goals:'Ziele & Vision', goalpath:'Ziele anders definieren',
-    settings:'Einstellungen', onboarding:'Willkommen'
+    settings:'Einstellungen', onboarding:'Willkommen', identity:'Identität'
   };
   function journeyIndex(view){
     const i = JOURNEY.findIndex(s=>s.view===view);

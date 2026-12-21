@@ -246,6 +246,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ps-title{flex:1;font-size:13px}
 .help-card{border-style:dashed;border-color:var(--accent2)}
 /* Ruhigere Home: alles Weitere wartet hinter einer kleinen Tür */
+.id-facets{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.id-facet{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--fg);font-family:var(--font);cursor:pointer}
+.id-facet:hover{border-color:var(--accent)}
+.id-facet strong{flex:1;font-size:13px}
+.id-bars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.id-bar-row{display:grid;grid-template-columns:120px 1fr 36px;align-items:center;gap:8px;font-size:11px}
+.id-bar{height:6px;background:var(--bg2);border-radius:999px;overflow:hidden}
+.id-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.id-opts{display:flex;flex-wrap:wrap;gap:6px}
+.id-opt{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer}
+.id-opt:has(input:checked){border-color:var(--accent);color:var(--accent)}
 .action-tip{margin-top:8px;padding:8px 10px;border-left:2px solid var(--accent);background:var(--bg2);border-radius:0 8px 8px 0;font-size:11px;color:var(--muted)}
 .focus-more{margin-top:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent}
 .focus-more>summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:11px;color:var(--muted)}
