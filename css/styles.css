@@ -47,10 +47,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.
 .dropdown-item.active{background:var(--card2);color:var(--accent);font-weight:700}
 .dd-context{font-size:10px;color:var(--accent);line-height:1.5;padding:10px 14px;background:var(--card2);border-radius:8px;margin:6px 8px 8px}
 .dd-total{color:var(--accent);font-weight:700}
-.dd-group{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card2);border:none;border-top:1px solid var(--border);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.1px;padding:10px 14px;font-weight:700;font-family:var(--font);cursor:pointer}
+.dd-group{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card2);border:none;border-top:1px solid var(--border);color:var(--fg);font-size:12px;text-transform:uppercase;letter-spacing:.8px;padding:10px 14px;font-weight:700;font-family:var(--font);cursor:pointer}
 .dd-group:hover{color:var(--accent)}
 .dd-group.open{color:var(--accent)}
-.dd-group .dd-chevron{font-size:10px}
+.dd-group .dd-chevron{font-size:12px}
+.dropdown-item.dd-feature{color:var(--accent);font-weight:700}
 .dd-items{display:none}
 .dd-items.open{display:block}
 .dd-context{padding:8px 12px;margin:6px 8px 4px;font-size:10px}
@@ -255,6 +256,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .id-bar{height:6px;background:var(--bg2);border-radius:999px;overflow:hidden}
 .id-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .id-missing{border:1px solid #f59e0b;border-radius:8px;padding:8px;background:rgba(245,158,11,.06)}
+.test-q.id-missing{border:none;padding:10px;outline:2px solid #f59e0b;outline-offset:2px;background:rgba(245,158,11,.06)}
 .id-opts{display:flex;flex-wrap:wrap;gap:6px}
 .id-opt{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer}
 .id-opt:has(input:checked){border-color:var(--accent);color:var(--accent)}

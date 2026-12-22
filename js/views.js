@@ -2947,6 +2947,13 @@ ${(() => {
           <h1>📋 Selbsttests (Selbsterkenntnis)</h1>
           <p class="muted">Coaching-orientierte Selbsttests – <strong>keine medizinische Beratung</strong>. Sie helfen dir, dich selbst besser zu verstehen. Bei anhaltenden Beschwerden: professionelle Hilfe suchen.</p>
         </div>
+        <div class="card" style="border-color:var(--accent)">
+          <div class="dm-eyebrow">1. DER GROSSE ARCHETYPTEST</div>
+          <h3 style="margin-top:6px">🪞 Wer zeigt sich, wenn du öfter hinschaust?</h3>
+          <p class="muted small" style="margin-top:6px">Sechs Facetten – Selbst, Charakter, Ego, höheres Selbst, Schatten, Wachstum. Aus deinen Antworten wächst langsam eine Richtung. Kein Test mit Note, kein Urteil.</p>
+          ${(st.identityEntries||[]).length ? `<p class="muted small" style="margin-top:8px">${new Set((st.identityEntries||[]).map(e=>e.facet)).size} von 6 Facetten · ${st.identityEntries.length} Reflexionen</p>` : ''}
+          <button class="btn primary small" id="archetypeStart" style="margin-top:10px">Zum Archetyp-Test →</button>
+        </div>
         <div class="card" style="background:linear-gradient(135deg,#3a1a1a,var(--card));border-color:#ef4444">
           <p class="muted small">⚠️ <strong>Wichtiger Hinweis:</strong> Diese Tests sind Selbsteinschätzungen, keine Diagnosen. Sie ersetzen keine medizinische oder psychologische Beratung. Bei gesundheitlichen Beschwerden wende dich an einen Arzt oder Therapeuten.</p>
         </div>
@@ -2976,7 +2983,7 @@ ${(() => {
           `}
         </div>
         <div id="testList" class="card">
-          <h3>Verfügbare Tests</h3>
+          <h3>Weitere Selbsttests</h3>
           <div class="test-grid">
             ${tests.map(t=>`<button class="test-btn" data-test="${t.id}">${esc(t.name)}<span class="muted small" style="display:block;margin-top:4px">${esc(t.desc)}</span></button>`).join('')}
           </div>
@@ -3027,6 +3034,7 @@ ${(() => {
       else selftests();
     });
     document.getElementById('ncFoodFooter')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('food'); });
+    document.getElementById('archetypeStart')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('identity'); });
     document.querySelectorAll('.test-btn').forEach(b=>{
       b.addEventListener('click', ()=>{
         const test = tests.find(t=>t.id===b.dataset.test);
@@ -3041,7 +3049,7 @@ ${(() => {
             <h3>${esc(test.name)}</h3>
             <p class="muted small">${esc(test.desc)}</p>
             ${test.questions.map((q,qi)=>`
-              <div class="test-q">
+              <div class="test-q" id="tq_${qi}">
                 <p class="tq-text">${qi+1}. ${esc(q)}</p>
                 <div class="tq-options">
                   ${[0,1,2,3].map(v=>`<label class="tq-opt"><input type="radio" name="q${qi}" value="${v}" /> ${['Nie','Selten','Oft','Immer'][v]}</label>`).join('')}
@@ -3052,6 +3060,7 @@ ${(() => {
             <button class="btn ghost small" id="backToTests" style="margin-top:12px;margin-left:8px">Zurück</button>
           </div>
         `;
+        area.querySelectorAll('.test-q input[type=radio]').forEach(r=> r.addEventListener('change', ()=> r.closest('.test-q')?.classList.remove('id-missing')));
         document.getElementById('backToTests')?.addEventListener('click', ()=>{
           document.getElementById('testArea').style.display='none';
           document.getElementById('testResult').style.display='none';
@@ -3061,13 +3070,18 @@ ${(() => {
         document.getElementById('submitTest')?.addEventListener('click', ()=>{
           // collect answers
           let total = 0;
-          let allAnswered = true;
+          const missing = [];
           test.questions.forEach((q,qi)=>{
             const sel = document.querySelector(`input[name="q${qi}"]:checked`);
-            if(!sel){ allAnswered=false; return; }
+            if(!sel){ missing.push(qi); return; }
             total += +sel.value;
           });
-          if(!allAnswered){ toast('⚠️ Bitte alle Fragen beantworten'); return; }
+          if(missing.length){
+            toast('⚠️ Bitte alle Fragen beantworten');
+            missing.forEach(qi=> document.getElementById(`tq_${qi}`)?.classList.add('id-missing'));
+            document.getElementById(`tq_${missing[0]}`)?.scrollIntoView({behavior:'smooth', block:'center'});
+            return;
+          }
           // find band
           const band = test.bands.find(b=> total<=b.max) || test.bands[test.bands.length-1];
           const resultEl = document.getElementById('testResult');
@@ -4131,20 +4145,20 @@ ${(() => {
         await sync.pushState(Store.get());
         if(typeof window.checkAppVersion==='function') window.checkAppVersion(true);
         toast(t('sync.done'));
-        close(); App.navigate('home');
+        close(); App.navigate('mindset');
       } catch(e){ toast('⚠️ '+e.message); }
     });
     document.getElementById('accSignOut')?.addEventListener('click', async ()=>{
       try { await sync.signOut(); } catch(e){}
-      close(); toast('Abgemeldet'); home();
+      close(); toast('Abgemeldet'); App.navigate('mindset');
     });
     document.getElementById('accCopy')?.addEventListener('click', ()=>{
       const text = document.getElementById('accCardText').textContent;
-      const finish = (msg)=>{ toast(msg); close(); home(); };
+      const finish = (msg)=>{ toast(msg); close(); App.navigate('mindset'); };
       if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=> finish('📋 Kopiert – du bist angemeldet')).catch(()=> finish('📋 Bitte manuell kopieren – du bist angemeldet'));
       else finish('📋 Kopiert – du bist angemeldet');
     });
-    document.getElementById('accDone')?.addEventListener('click', ()=>{ close(); home(); toast('🔑 Angemeldet'); });
+    document.getElementById('accDone')?.addEventListener('click', ()=>{ close(); App.navigate('mindset'); toast('🔑 Angemeldet'); });
   }
   window.showAccessModal = showAccessModal;
 
