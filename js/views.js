@@ -4962,10 +4962,12 @@ ${(() => {
     const st = Store.get();
     const entries = st.identityEntries||[];
     const n = entries.length;
-    const stage = n>=100 ? 100 : n>=25 ? 25 : n>=10 ? 10 : n>=3 ? 3 : 0;
-    const stageKey = {0:'identity.stage0',3:'identity.stage3',10:'identity.stage10',25:'identity.stage25',100:'identity.stage100'}[stage];
+    // Stufen: 1 = erster Spiegel mit Richtung, Updates bei 10 / 25 / 50 / 100.
+    const UPDATES = [10,25,50,100];
+    const stage = n>=100 ? 100 : n>=50 ? 50 : n>=25 ? 25 : n>=10 ? 10 : n>=1 ? 1 : 0;
+    const stageKey = {0:'identity.stage0',1:'identity.stage1',10:'identity.stage10',25:'identity.stage25',50:'identity.stage50',100:'identity.stage100'}[stage];
+    const nextUpdate = UPDATES.find(u=>n<u) || null;
     const visited = new Set(entries.map(e=>e.facet)).size;
-    const headingKey = (n>=1 && n<3) ? 'identity.stage1' : stageKey;
     const counts = {};
     ID_ARCH.forEach(([k])=>{ counts[k]=0; });
     entries.forEach(e=> (e.answers||[]).forEach(a=>{
@@ -4974,7 +4976,11 @@ ${(() => {
     }));
     const total = Object.values(counts).reduce((a,b)=>a+b,0);
     const ranked = ID_ARCH.map(([k,icon])=>({k,icon,pct: total ? Math.round(counts[k]/total*100) : 0})).sort((a,b)=>b.pct-a.pct);
-    const facetCount = (id)=> entries.filter(e=>e.facet===id).length;
+    // Richtung = Spitzenwert(e). Bei Gleichstand ehrlich mehrere zeigen statt willkürlich einen zu küren.
+    const topPct = ranked.length ? ranked[0].pct : 0;
+    const tied = topPct>0 ? ranked.filter(r=>r.pct===topPct) : [];
+    const dirLabel = tied.map(r=>`${r.icon} ${esc(t('id.a.'+r.k))}`).join(' · ');
+    const second = ranked.find(r=>!tied.includes(r) && r.pct>0);
     html(`
       <section class="view identity">
         <div class="hero">
@@ -4993,13 +4999,14 @@ ${(() => {
             <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))}</span>
           </div>
           <div class="card" style="border-color:var(--accent)">
-            <h3>${esc(t(headingKey))}</h3>
+            <h3>${esc(t(stageKey))}</h3>
             ${n===0 ? `<p class="muted small" style="margin-top:8px">${esc(t('identity.facets'))}</p>` : `
+              <p class="muted small" style="margin-top:8px"><strong>${esc(t('identity.direction'))}:</strong> ${dirLabel}</p>
               <div class="id-bars">
                 ${ranked.map(r=>`<div class="id-bar-row"><span>${r.icon} ${esc(t('id.a.'+r.k))}</span><div class="id-bar"><i style="width:${r.pct}%"></i></div><strong>${r.pct}%</strong></div>`).join('')}
               </div>
-              ${stage>=3 ? `<p class="muted small" style="margin-top:10px">${esc(t('identity.line'))}</p>` : ''}
-              ${n>=10 ? `<p class="muted small" style="margin-top:6px">${esc(t('identity.narrativeA'))} ${esc(t('id.a.'+ranked[0].k))}. ${esc(t('identity.narrativeB'))} ${esc(t('id.a.'+ranked[1].k))}.</p>` : ''}
+              ${nextUpdate ? `<p class="muted small" style="margin-top:10px">${esc(t('identity.more'))} ${esc(t('identity.nextUpdate'))} ${nextUpdate} ${esc(t('identity.entries'))}.</p>` : ''}
+              ${stage>=10 ? `<p class="muted small" style="margin-top:8px">${esc(t('identity.line'))} ${esc(t('identity.narrativeA'))} ${dirLabel}.${second ? ` ${esc(t('identity.narrativeB'))} ${second.icon} ${esc(t('id.a.'+second.k))}.` : ''}</p>` : ''}
             `}
           </div>
           <div class="card">
