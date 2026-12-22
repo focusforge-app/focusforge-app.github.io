@@ -26,7 +26,6 @@ Gem ist rate-limit-geparkt. **Kein Step gilt ohne Muses echtes Go als fertig.**
 ## Geparkt – nicht in der aktiven Liste
 
 - S23-Mobile-Check: Marcel, wenn er wieder am Handy ist.
-- Supabase Zwei-Geräte-Test: Marcel mit echten Konten.
 - NVIDIA-/OpenRouter-Keys: Marcel trägt sie selbst ein; Gem bleibt manuell.
 
 ## Was ich bewusst NICHT als Nächstes empfehle

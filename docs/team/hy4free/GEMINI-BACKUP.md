@@ -51,8 +51,7 @@ Stand: 18.12.2026, Commit `b247628`, SW **v84**.
 1. Step 4: Onboarding als Flow – wartet auf Muses Go.
 2. Streak raus / Belohnung statt Druck + getippte Probleme auf Handlungen umleiten.
 3. OpenCode NVIDIA/OpenRouter verlegt; Gem manuell.
-4. Supabase Zwei-Geräte-Test.
-5. Mobile-Check mit dem S23.
+4. Mobile-Check mit dem S23.
 
 **Wichtige Dateien**
 `js/views.js` (fast alle Views/Handler) · `js/app.js` (Router, Version, Journey) ·
