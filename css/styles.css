@@ -254,6 +254,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .id-bar-row{display:grid;grid-template-columns:120px 1fr 36px;align-items:center;gap:8px;font-size:11px}
 .id-bar{height:6px;background:var(--bg2);border-radius:999px;overflow:hidden}
 .id-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.id-missing{border:1px solid #f59e0b;border-radius:8px;padding:8px;background:rgba(245,158,11,.06)}
 .id-opts{display:flex;flex-wrap:wrap;gap:6px}
 .id-opt{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:11px;cursor:pointer}
 .id-opt:has(input:checked){border-color:var(--accent);color:var(--accent)}

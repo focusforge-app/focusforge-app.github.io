@@ -4964,6 +4964,8 @@ ${(() => {
     const n = entries.length;
     const stage = n>=100 ? 100 : n>=25 ? 25 : n>=10 ? 10 : n>=3 ? 3 : 0;
     const stageKey = {0:'identity.stage0',3:'identity.stage3',10:'identity.stage10',25:'identity.stage25',100:'identity.stage100'}[stage];
+    const visited = new Set(entries.map(e=>e.facet)).size;
+    const headingKey = (n>=1 && n<3) ? 'identity.stage1' : stageKey;
     const counts = {};
     ID_ARCH.forEach(([k])=>{ counts[k]=0; });
     entries.forEach(e=> (e.answers||[]).forEach(a=>{
@@ -4988,22 +4990,22 @@ ${(() => {
             </div>
           </div>` : `
           <div class="card">
-            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${n} ${esc(t('identity.entries'))}</span>
+            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))}</span>
           </div>
           <div class="card" style="border-color:var(--accent)">
-            <h3>${esc(t(stageKey))}</h3>
-            ${stage===0 ? `<p class="muted small" style="margin-top:8px">${esc(t('identity.facets'))}</p>` : `
+            <h3>${esc(t(headingKey))}</h3>
+            ${n===0 ? `<p class="muted small" style="margin-top:8px">${esc(t('identity.facets'))}</p>` : `
               <div class="id-bars">
                 ${ranked.map(r=>`<div class="id-bar-row"><span>${r.icon} ${esc(t('id.a.'+r.k))}</span><div class="id-bar"><i style="width:${r.pct}%"></i></div><strong>${r.pct}%</strong></div>`).join('')}
               </div>
-              <p class="muted small" style="margin-top:10px">${esc(t('identity.line'))}</p>
+              ${stage>=3 ? `<p class="muted small" style="margin-top:10px">${esc(t('identity.line'))}</p>` : ''}
               ${n>=10 ? `<p class="muted small" style="margin-top:6px">${esc(t('identity.narrativeA'))} ${esc(t('id.a.'+ranked[0].k))}. ${esc(t('identity.narrativeB'))} ${esc(t('id.a.'+ranked[1].k))}.</p>` : ''}
             `}
           </div>
           <div class="card">
             <h3>${esc(t('identity.facets'))}</h3>
             <div class="id-facets">
-              ${ID_FACETS.map(f=>`<button class="id-facet" data-idf="${f.id}"><span>${f.icon}</span><strong>${esc(t(f.label))}</strong><span class="muted small">${facetCount(f.id)}</span></button>`).join('')}
+              ${ID_FACETS.map(f=>`<button class="id-facet" data-idf="${f.id}"><span>${f.icon}</span><strong>${esc(t(f.label))}</strong></button>`).join('')}
             </div>
           </div>
           <div id="idForm"></div>
@@ -5016,8 +5018,8 @@ ${(() => {
     };
     document.getElementById('idDaily')?.addEventListener('click', ()=>setCadence('daily'));
     document.getElementById('idWeekly')?.addEventListener('click', ()=>setCadence('weekly'));
-    document.querySelectorAll('[data-idf]').forEach(b=> b.addEventListener('click', ()=>{
-      const f = ID_FACETS.find(x=>x.id===b.dataset.idf);
+    const openForm = (fid)=>{
+      const f = ID_FACETS.find(x=>x.id===fid);
       if(!f) return;
       const box = document.getElementById('idForm');
       if(!box) return;
@@ -5025,7 +5027,7 @@ ${(() => {
         <div class="card">
           <h3>${f.icon} ${esc(t(f.label))}</h3>
           ${f.qs.map((q,qi)=>`
-            <div class="field" style="margin-top:10px">
+            <div class="field id-question" id="idq_${f.id}_${qi}" style="margin-top:10px">
               <label>${esc(t(q))}</label>
               <div class="id-opts">${f.opts.map(k=>`<label class="id-opt"><input type="radio" name="id_${f.id}_${qi}" value="${k}" /> ${esc(t(k))}</label>`).join('')}</div>
             </div>
@@ -5033,21 +5035,39 @@ ${(() => {
           <textarea id="idNote" rows="2" placeholder="${esc(t('identity.note'))}" style="margin-top:10px"></textarea>
           <button class="btn ghost small" id="idSave" style="margin-top:8px">${esc(t('identity.save'))}</button>
         </div>`;
+      box.querySelectorAll('.id-question input[type=radio]').forEach(r=> r.addEventListener('change', ()=> r.closest('.id-question')?.classList.remove('id-missing')));
       document.getElementById('idSave')?.addEventListener('click', ()=>{
         const answers = f.qs.map((_,qi)=>{
           const el = document.querySelector(`input[name="id_${f.id}_${qi}"]:checked`);
           return el ? el.value : null;
         });
-        if(answers.some(a=>!a)) return; // kein Eintrag, keine Warnung
+        const missing = answers.map((a,qi)=>a?null:qi).filter(x=>x!==null);
+        if(missing.length){
+          toast(t('identity.both'));
+          missing.forEach(qi=> document.getElementById(`idq_${f.id}_${qi}`)?.classList.add('id-missing'));
+          return;
+        }
         const note = (document.getElementById('idNote')?.value||'').trim();
         Store.update(s=>{
           if(!s.identityEntries) s.identityEntries=[];
           s.identityEntries.push({date:todayKey(), facet:f.id, answers, note});
         });
-        AudioFX.success(); toast(t('identity.saved')); identity();
+        AudioFX.success();
+        identity();
+        const seen = new Set((Store.get().identityEntries||[]).map(e=>e.facet));
+        const next = ID_FACETS.find(x=>!seen.has(x.id));
+        const panel = document.getElementById('idForm');
+        if(panel){
+          panel.innerHTML = `<div class="card"><h3>${esc(t('identity.savedNext'))}</h3>
+            ${next ? `<button class="btn primary small" id="idNextBtn" style="margin-top:8px">${next.icon} ${esc(t(next.label))} →</button>`
+                   : `<p class="muted small" style="margin-top:8px">${esc(t('identity.allDone'))}</p>`}</div>`;
+          document.getElementById('idNextBtn')?.addEventListener('click', ()=>openForm(next.id));
+          panel.scrollIntoView({behavior:'smooth', block:'center'});
+        }
       });
       box.scrollIntoView({behavior:'smooth', block:'center'});
-    }));
+    };
+    document.querySelectorAll('[data-idf]').forEach(b=> b.addEventListener('click', ()=>openForm(b.dataset.idf)));
   }
 
   window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, identity, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
