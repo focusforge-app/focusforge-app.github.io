@@ -4105,8 +4105,8 @@ ${(() => {
             <input id="accPass" type="password" placeholder="Passwort (merken!)" />
           </div>
           <div class="guide-choices">
-            <button class="btn primary" id="accSignUp">Zugang anlegen</button>
-            <button class="btn ghost" id="accSignIn">Ich hab schon einen</button>
+            <button class="btn primary" id="accSignIn">Login</button>
+            <button class="btn ghost" id="accSignUp">Zugang anlegen</button>
           </div>
           <div id="accCard" style="display:none" class="access-reveal">
             <strong>✅ Zugang angelegt – einmalig sichtbar:</strong>
@@ -4150,7 +4150,7 @@ ${(() => {
         else toast('⚠️ Bestätigung erforderlich – Auto-Confirm in Supabase anschalten');
       } catch(e){ toast('⚠️ '+e.message); }
     });
-    document.getElementById('accSignIn')?.addEventListener('click', async ()=>{
+    const signIn = async ()=>{
       const [email, pass] = values();
       if(!email || !pass){ markFieldError(!email?'accEmail':'accPass', ERR.access); return; }
       try {
@@ -4171,7 +4171,11 @@ ${(() => {
         // Nach dem Login wieder bei der Mindset-Karte anfangen – nicht mit „Was schiebst du gerade auf".
         close(); App.navigate('mindset');
       } catch(e){ toast('⚠️ '+e.message); }
-    });
+    };
+    document.getElementById('accSignIn')?.addEventListener('click', signIn);
+    ['accEmail','accPass'].forEach(id=> document.getElementById(id)?.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ e.preventDefault(); signIn(); }
+    }));
     document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
       try {
         await sync.pushState(Store.get());
