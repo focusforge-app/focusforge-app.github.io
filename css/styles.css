@@ -250,7 +250,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .id-facets{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .id-facet{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--fg);font-family:var(--font);cursor:pointer}
 .id-facet:hover{border-color:var(--accent)}
-.id-facet strong{flex:1;font-size:13px}
+.id-facet-text{flex:1;display:flex;flex-direction:column;gap:3px}
+.id-facet strong{font-size:13px}
+.id-desc{font-size:11px;line-height:1.35}
+.id-done{font-size:10px;color:var(--accent);font-weight:700;white-space:nowrap}
+.id-facet.done{border-color:var(--accent);background:rgba(94,234,212,.07)}
 .id-bars{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .id-bar-row{display:grid;grid-template-columns:120px 1fr 36px;align-items:center;gap:8px;font-size:11px}
 .id-bar{height:6px;background:var(--bg2);border-radius:999px;overflow:hidden}

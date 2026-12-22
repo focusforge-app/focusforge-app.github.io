@@ -4998,6 +4998,8 @@ ${(() => {
     const st = Store.get();
     const entries = st.identityEntries||[];
     const n = entries.length;
+    const today = todayKey();
+    const doneToday = new Set(entries.filter(e=>e.date===today).map(e=>e.facet));
     // Stufen: 1 = erster Spiegel mit Richtung, Updates bei 10 / 25 / 50 / 100.
     const UPDATES = [10,25,50,100];
     const stage = n>=100 ? 100 : n>=50 ? 50 : n>=25 ? 25 : n>=10 ? 10 : n>=1 ? 1 : 0;
@@ -5020,7 +5022,7 @@ ${(() => {
             </div>
           </div>` : `
           <div class="card">
-            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))}</span>
+            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))} · ${esc(t('identity.today'))}: ${doneToday.size}/${ID_FACETS.length}</span>
           </div>
           <div class="card" style="border-color:var(--accent)">
             <h3>${esc(t(stageKey))}</h3>
@@ -5035,8 +5037,9 @@ ${(() => {
           </div>
           <div class="card">
             <h3>${esc(t('identity.facets'))}</h3>
+            <p class="muted small" style="margin-top:4px">${esc(t('identity.pickHint'))}</p>
             <div class="id-facets">
-              ${ID_FACETS.map(f=>`<button class="id-facet" data-idf="${f.id}"><span>${f.icon}</span><strong>${esc(t(f.label))}</strong></button>`).join('')}
+              ${ID_FACETS.map(f=>`<button class="id-facet ${doneToday.has(f.id)?'done':''}" data-idf="${f.id}"><span>${f.icon}</span><span class="id-facet-text"><strong>${esc(t(f.label))}</strong><span class="muted small id-desc">${esc(t('id.desc.'+f.id))}</span></span>${doneToday.has(f.id)?`<span class="id-done">✓ ${esc(t('identity.today'))}</span>`:''}</button>`).join('')}
             </div>
           </div>
           <div id="idForm"></div>
@@ -5057,9 +5060,10 @@ ${(() => {
       box.innerHTML = `
         <div class="card">
           <h3>${f.icon} ${esc(t(f.label))}</h3>
+          <p class="muted small" style="margin-top:4px">${esc(t('id.desc.'+f.id))}</p>
           ${f.qs.map((q,qi)=>`
             <div class="field id-question" id="idq_${f.id}_${qi}" style="margin-top:10px">
-              <label>${esc(t(q))}</label>
+              <label><span class="muted small">${qi+1}/2 · </span>${esc(t(q))}</label>
               <div class="id-opts">${f.opts.map(k=>`<label class="id-opt"><input type="radio" name="id_${f.id}_${qi}" value="${k}" /> ${esc(t(k))}</label>`).join('')}</div>
             </div>
           `).join('')}
@@ -5085,13 +5089,16 @@ ${(() => {
         });
         AudioFX.success();
         identity();
-        const seen = new Set((Store.get().identityEntries||[]).map(e=>e.facet));
-        const next = ID_FACETS.find(x=>!seen.has(x.id));
+        const all = Store.get().identityEntries||[];
+        const seen = new Set(all.map(e=>e.facet));
+        const done = new Set(all.filter(e=>e.date===todayKey()).map(e=>e.facet));
+        const next = ID_FACETS.find(x=>!seen.has(x.id) && !done.has(x.id))
+                  || ID_FACETS.find(x=>!done.has(x.id)) || null;
         const panel = document.getElementById('idForm');
         if(panel){
           panel.innerHTML = `<div class="card"><h3>${esc(t('identity.savedNext'))}</h3>
             ${next ? `<button class="btn primary small" id="idNextBtn" style="margin-top:8px">${next.icon} ${esc(t(next.label))} →</button>`
-                   : `<p class="muted small" style="margin-top:8px">${esc(t('identity.allDone'))}</p>`}</div>`;
+                   : `<p class="muted small" style="margin-top:8px">${esc(t(done.size>=ID_FACETS.length?'identity.allToday':'identity.allDone'))}</p>`}</div>`;
           document.getElementById('idNextBtn')?.addEventListener('click', ()=>openForm(next.id));
           panel.scrollIntoView({behavior:'smooth', block:'center'});
         }
