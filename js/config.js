@@ -4,6 +4,6 @@ window.FOCUSFORGE_CONFIG = {
   supabaseUrl: 'https://dzvlhuqnxdadxqmiwozi.supabase.co',
   supabaseAnonKey: 'sb_publishable_VO1vvShZS66xv7p-388a8w_RjpQjNBK', // Publishable Key (browser-sicher, RLS Required)
   welcomeMail: false, // später: echte Willkommenmail via Resend
-  version: 'focusforge-v97'
+  version: 'focusforge-v98'
 };
 window.FF_SYNC_READY = () => !!(window.FOCUSFORGE_CONFIG.supabaseUrl && window.FOCUSFORGE_CONFIG.supabaseAnonKey);

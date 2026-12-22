@@ -1313,6 +1313,7 @@ ${(() => {
   function settings(){
     const st = Store.get();
     const s = st.settings;
+    const waDigits = String(s.contactWhatsapp||'').replace(/\D/g,'').replace(/^0/,'49');
     html(`
       <section class="view settings">
         <div class="hero"><h1 data-i18n="settings.title">Einstellungen</h1></div>
@@ -1359,11 +1360,6 @@ ${(() => {
             </select>
           </div>
           <div class="setting-row">
-            <label>WhatsApp-Community Link</label>
-            <input id="setWaLink" type="text" value="${esc(s.waGroupLink||'')}" placeholder="https://chat.whatsapp.com/..." style="min-width:240px" />
-          </div>
-
-          <div class="setting-row">
             <label>Tägliche Erinnerung (Uhrzeit)</label>
             <input id="setReminderTime" type="time" value="${esc(s.reminderTime||st.user.cueTime||'')}" />
           </div>
@@ -1378,15 +1374,17 @@ ${(() => {
             <input id="setGoal" type="text" value="${esc(st.user.goal||'')}" placeholder="Was willst du diese Woche erreichen?" style="min-width:240px" />
           </div>
           <div class="setting-row">
-            <label>Telefon (WhatsApp-Opt-in)</label>
+            <label>Telefon (optional)</label>
             <input id="setPhone" type="tel" value="${esc(st.user.phone||'')}" placeholder="+49 ..." />
-          </div>
-          <div class="setting-row" style="display:flex;align-items:center;gap:8px">
-            <input id="setWaOptin" type="checkbox" ${st.user.waOptin?'checked':''} style="width:auto" />
-            <label for="setWaOptin" style="margin:0">WhatsApp-Community beitreten</label>
           </div>
           <button class="btn primary" id="saveSettings">${t('common.save')}</button>
         </div>
+        ${waDigits ? `
+        <div class="card">
+          <h3>Mensch zu Mensch</h3>
+          <p class="muted small" style="margin-top:6px">Den ersten Schritt musst du tun. Mensch zu Mensch. Melde dich, sag einfach kurz „Hi" und wir melden uns so bald wie möglich.</p>
+          <a class="btn ghost small" style="display:inline-block;margin-top:10px;text-decoration:none" href="https://wa.me/${esc(waDigits)}?text=${encodeURIComponent('Hi')}" target="_blank" rel="noopener">💬 Auf WhatsApp schreiben →</a>
+        </div>` : ''}
         <div class="card">
           <h3 data-i18n="settings.data">Daten</h3>
           <button class="btn ghost" onclick="App.navigate('insights')">${t('insights.export')}</button>
@@ -1407,13 +1405,11 @@ ${(() => {
         s.settings.pomodoroWork = +document.getElementById('setPomoW').value||25;
         s.settings.pomodoroBreak = +document.getElementById('setPomoB').value||5;
         s.settings.reducedMotion = document.getElementById('setReduced').checked;
-        s.settings.waGroupLink = document.getElementById('setWaLink').value.trim();
         s.settings.reminderTime = document.getElementById('setReminderTime').value.trim();
 
         s.user.profile = document.getElementById('setProfile').value;
         s.user.goal = document.getElementById('setGoal').value.trim();
         s.user.phone = document.getElementById('setPhone').value.trim();
-        s.user.waOptin = document.getElementById('setWaOptin').checked;
         s.user.cueTime = s.settings.reminderTime;
       });
       if(document.getElementById('setNotif').checked) requestNotifPermission();
