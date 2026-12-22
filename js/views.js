@@ -1540,14 +1540,14 @@ ${(() => {
           </div>
         </div>
         <div class="card">
-          <h3>Identität</h3>
-          <p>Du bist jemand, der <strong>anfängt</strong> und <strong>dankbar ist</strong>. ${st.sessions.length} Sessions, ${st.wins.length} Wins.</p>
-        </div>
-        <div class="card">
-          <h3>Letzte Einträge</h3>
-          <ul class="wins-list">
-            ${(st.gratitude||[]).slice(-7).reverse().map(g=>`<li><strong>${g.date}</strong>: ${g.items.join(', ')}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
-          </ul>
+          <h3>Unsere Analyse zu deinem Wahren Selbst</h3>
+          ${(() => {
+            const dir = identityDirection(st.identityEntries||[]);
+            return dir.dirLabel
+              ? `<p class="muted small" style="margin-top:6px">Richtung: ${dir.dirLabel} · ${dir.n} ${dir.n===1?'Reflexion':'Reflexionen'}</p>`
+              : `<p class="muted small" style="margin-top:6px">Noch keine Antworten da – dieses Bild entsteht erst aus deinen eigenen Reflexionen. Kein Stempel, kein Urteil.</p>`;
+          })()}
+          <button class="btn ghost small" onclick="App.navigate('identity')" style="margin-top:8px">Zur Analyse →</button>
         </div>
 
         <div class="card">
@@ -1601,6 +1601,13 @@ ${(() => {
           <h3>📋 Selbsttests (Selbsterkenntnis)</h3>
           <p class="muted small">Coaching-orientierte Selbsttests – keine medizinische Beratung. Sie helfen dir, dich selbst besser zu verstehen.</p>
           <button class="btn primary small" onclick="App.navigate('selftests')" style="margin-top:8px">Zu den Selbsttests →</button>
+        </div>
+
+        <div class="card">
+          <h3>Letzte Einträge</h3>
+          <ul class="wins-list">
+            ${(st.gratitude||[]).slice(-7).reverse().map(g=>`<li><strong>${g.date}</strong>: ${g.items.join(', ')}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+          </ul>
         </div>
 
         <p class="muted small" style="text-align:center;margin-top:16px">Bei Fragen oder Unterstützung: <a href="mailto:brotjohn@proton.me" style="color:var(--accent)">brotjohn@proton.me</a></p>
@@ -4972,6 +4979,21 @@ ${(() => {
     {id:'growth', icon:'🌱', label:'id.facet.growth', qs:['id.q.grow1','id.q.grow2'], opts:['id.a.gest','id.a.forsch','id.a.verbu','id.a.weiss']}
   ];
   const ID_ARCH = [['zeug','👁️'],['huet','🛡️'],['gest','🛠️'],['forsch','🔍'],['verbu','🤝'],['weiss','🌕']];
+  function identityDirection(entries){
+    const counts = {};
+    ID_ARCH.forEach(([k])=>{ counts[k]=0; });
+    (entries||[]).forEach(e=> (e.answers||[]).forEach(a=>{
+      const k=String(a).replace(/^id\.a\./,'');
+      if(counts[k]!==undefined) counts[k]++;
+    }));
+    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    const ranked = ID_ARCH.map(([k,icon])=>({k,icon,pct: total ? Math.round(counts[k]/total*100) : 0})).sort((a,b)=>b.pct-a.pct);
+    const topPct = ranked.length ? ranked[0].pct : 0;
+    const tied = topPct>0 ? ranked.filter(r=>r.pct===topPct) : [];
+    const dirLabel = tied.map(r=>`${r.icon} ${esc(t('id.a.'+r.k))}`).join(' · ');
+    const second = ranked.find(r=>!tied.includes(r) && r.pct>0);
+    return {counts,total,ranked,topPct,tied,dirLabel,second,n:(entries||[]).length,visited:new Set((entries||[]).map(e=>e.facet)).size};
+  }
   function identity(){
     const st = Store.get();
     const entries = st.identityEntries||[];
@@ -4981,20 +5003,8 @@ ${(() => {
     const stage = n>=100 ? 100 : n>=50 ? 50 : n>=25 ? 25 : n>=10 ? 10 : n>=1 ? 1 : 0;
     const stageKey = {0:'identity.stage0',1:'identity.stage1',10:'identity.stage10',25:'identity.stage25',50:'identity.stage50',100:'identity.stage100'}[stage];
     const nextUpdate = UPDATES.find(u=>n<u) || null;
-    const visited = new Set(entries.map(e=>e.facet)).size;
-    const counts = {};
-    ID_ARCH.forEach(([k])=>{ counts[k]=0; });
-    entries.forEach(e=> (e.answers||[]).forEach(a=>{
-      const k=String(a).replace(/^id\.a\./,'');
-      if(counts[k]!==undefined) counts[k]++;
-    }));
-    const total = Object.values(counts).reduce((a,b)=>a+b,0);
-    const ranked = ID_ARCH.map(([k,icon])=>({k,icon,pct: total ? Math.round(counts[k]/total*100) : 0})).sort((a,b)=>b.pct-a.pct);
     // Richtung = Spitzenwert(e). Bei Gleichstand ehrlich mehrere zeigen statt willkürlich einen zu küren.
-    const topPct = ranked.length ? ranked[0].pct : 0;
-    const tied = topPct>0 ? ranked.filter(r=>r.pct===topPct) : [];
-    const dirLabel = tied.map(r=>`${r.icon} ${esc(t('id.a.'+r.k))}`).join(' · ');
-    const second = ranked.find(r=>!tied.includes(r) && r.pct>0);
+    const {ranked,dirLabel,second,visited} = identityDirection(entries);
     html(`
       <section class="view identity">
         <div class="hero">
