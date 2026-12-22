@@ -2745,7 +2745,7 @@ ${(() => {
         'Ich werde schnell verärgert oder gereizt.',
         'Ich habe Angst, dass etwas Schlimmes passieren könnte.'
       ], bands:[
-        {max:4, label:'Minimale Angst', advice:'Keine signifikanten Symptome. Weiter so.'},
+        {max:4, label:'Minimale Angst', advice:'Keine signifikanten Symptome.'},
         {max:9, label:'Leichte Angst', advice:'Leichte Symptome. Entspannungstechniken und Selbstfürsorge können helfen.'},
         {max:14, label:'Mittlere Angst', advice:'Deutliche Symptome. Professionelle Unterstützung empfohlen.'},
         {max:21, label:'Schwere Angst', advice:'Signifikante Symptome. Bitte konsultiere eine Fachperson.'}
@@ -2880,16 +2880,16 @@ ${(() => {
         {max:30, label:'Hohe Resilienz', advice:'Starke Resilienz. Du gehst gut mit Herausforderungen um.'}
       ]},
       { id:'attachment', name:'Bindungsstil-Test', desc:'Wie gestaltest du Beziehungen?', questions:[
-        'Ich fühle mich in Beziehungen sicher und geborgen.',
         'Ich mache mir Sorgen, dass Partner mich verlassen.',
-        'Ich bin unabhängig und brauche wenig Nähe.',
         'Ich suche ständig Bestätigung in Beziehungen.',
-        'Ich kann gut mit Konflikten umgehen.',
         'Ich habe Angst vor Nähe.',
-        'Ich vertraue anderen leicht.',
         'Ich bin eifersüchtig oder besitzergreifend.',
-        'Ich kann alleine gut sein.',
-        'Ich fühle mich in Beziehungen kontrolliert oder eingeengt.'
+        'Ich fühle mich in Beziehungen kontrolliert oder eingeengt.',
+        'Ich habe Schwierigkeiten, anderen zu vertrauen.',
+        'Ich ziehe mich zurück, wenn es ernst wird.',
+        'Ich fühle mich unruhig, wenn ich allein bin.',
+        'Ich fürchte mich, abgelehnt oder verletzt zu werden.',
+        'Ich kann Konflikte in Beziehungen kaum aushalten.'
       ], bands:[
         {max:10, label:'Sicherer Bindungsstil', advice:'Du hast eine sichere Basis in Beziehungen. Weiter so.'},
         {max:20, label:'Ambivalenter/Vermeidender Stil', advice:'Einige Unsicherheiten in Beziehungen. Selbstreflexion und Kommunikation helfen.'},
@@ -2928,13 +2928,33 @@ ${(() => {
         {max:30, label:'Gute Balance', advice:'Du hast eine gesunde Balance. Weiter so.'}
       ]}
     ];
-    // Ein Test führt zu genau einem nächsten Ort – nicht zu einer Liste.
+    // Ein Test führt zu genau einem versprochenen nächsten Ort – mit Methoden-Vorauswahl.
+    const startMethod = (id)=>{
+      const m = window.methodById(id);
+      Store.set('_pendingFocus', { method:id, taskId:null, duration:(m&&m.dur)||5 });
+      App.navigate('focus');
+    };
+    const goGratitude = ()=>{
+      App.navigate('mindset');
+      setTimeout(()=>{
+        document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'});
+        document.getElementById('g1')?.focus();
+      }, 60);
+    };
     const TEST_TOOL = {
-      adhd:['focus','Fokus-Session'], anxiety:['focus','Atem-Ritual'], depression:['mindset','Dankbarkeit'],
-      perfectionism:['shadow','Schattenarbeit'], burnout:['health','Gesundheit'], stress:['health','Gesundheit'],
-      selfworth:['mindset','Dankbarkeit'], sleep:['health','Gesundheit'], socialanxiety:['relationships','Beziehungen'],
-      resilience:['habits','Habits'], attachment:['relationships','Beziehungen'], mindfulness:['gateway','Gateway'],
-      worklife:['habits','Habits']
+      adhd:['→ 5-Minuten-Regel', ()=>startMethod('fivemin')],
+      anxiety:['→ Start-Ritual (3 Atemzüge)', ()=>startMethod('ritual')],
+      depression:['→ Dankbarkeits-Journal', goGratitude],
+      perfectionism:['→ Schattenarbeit', ()=>startMethod('shadow')],
+      burnout:['→ Energie-Audit', ()=>startMethod('energy')],
+      stress:['→ Start-Ritual', ()=>startMethod('ritual')],
+      selfworth:['→ Dankbarkeits-Journal', goGratitude],
+      sleep:['→ Gesundheit', ()=>App.navigate('health')],
+      socialanxiety:['→ Beziehungen', ()=>App.navigate('relationships')],
+      resilience:['→ Habits', ()=>App.navigate('habits')],
+      attachment:['→ Beziehungen', ()=>App.navigate('relationships')],
+      mindfulness:['→ Gateway', ()=>App.navigate('gateway')],
+      worklife:['→ 2-Minuten-Regel', ()=>startMethod('twomin')]
     };
     // state for current test
     let currentTest = null;
@@ -3077,11 +3097,14 @@ ${(() => {
         document.getElementById('submitTest')?.addEventListener('click', ()=>{
           // collect answers
           let total = 0;
+          const answers = [];
           const missing = [];
           test.questions.forEach((q,qi)=>{
             const sel = document.querySelector(`input[name="q${qi}"]:checked`);
-            if(!sel){ missing.push(qi); return; }
-            total += +sel.value;
+            if(!sel){ missing.push(qi); answers.push(null); return; }
+            const v = +sel.value;
+            answers.push(v);
+            total += v;
           });
           if(missing.length){
             toast('⚠️ Bitte alle Fragen beantworten');
@@ -3091,22 +3114,28 @@ ${(() => {
           }
           // find band
           const band = test.bands.find(b=> total<=b.max) || test.bands[test.bands.length-1];
+          // Depression Item 9 (>=1) ist immer zuerst ein Krisen-Hinweis – nie nur ein Score.
+          const crisis = test.id==='depression' && answers[8]>=1;
           const resultEl = document.getElementById('testResult');
           resultEl.style.display='block';
           resultEl.scrollIntoView({behavior:'smooth', block:'start'});
           resultEl.innerHTML = `
             <div class="card">
+              ${crisis ? `<div style="background:rgba(239,68,68,.08);border:1px solid #ef4444;border-radius:8px;padding:12px;margin-bottom:12px">
+                <p><strong>⚠️ Bitte bleib damit nicht allein.</strong></p>
+                <p style="margin-top:6px">Du hast angegeben, Gedanken zu haben, lieber tot zu sein oder dir Schaden zuzufügen. Bitte bleib damit nicht allein. Telefonseelsorge: 0800 111 0 111 oder 116 123, kostenlos und anonym. Bei akuter Gefahr: 112.</p>
+              </div>` : ''}
               <h3>Ergebnis: ${esc(test.name)}</h3>
               <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">von ${test.questions.length*3} Punkten</div></div>
               <p><strong>${esc(band.label)}</strong></p>
               <p class="muted small" style="margin-top:8px">${esc(band.advice)}</p>
               <p class="muted small" style="margin-top:12px">⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.</p>
-              ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" data-tool="${TEST_TOOL[test.id][0]}" style="margin-top:8px">→ ${esc(t(TEST_TOOL[test.id][1]))}</button>` : ''}
+              ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" style="margin-top:8px">${esc(TEST_TOOL[test.id][0])}</button>` : ''}
               <button class="btn ghost small" id="retryTest" style="margin-top:8px">Nochmal</button>
               <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">Zurück zur Übersicht</button>
             </div>
           `;
-          document.getElementById('testTool')?.addEventListener('click', (e)=>{ AudioFX.click(); App.navigate(e.currentTarget.dataset.tool); });
+          document.getElementById('testTool')?.addEventListener('click', ()=>{ AudioFX.click(); TEST_TOOL[test.id][1](); });
           document.getElementById('retryTest')?.addEventListener('click', ()=>{
             resultEl.style.display='none';
             // re-render test
@@ -5013,16 +5042,8 @@ ${(() => {
           <h1>${esc(t('identity.title'))}</h1>
           <p class="muted">${esc(t('identity.sub'))}</p>
         </div>
-        ${!st.identityCadence ? `
           <div class="card">
-            <h3>${esc(t('identity.cadence'))}</h3>
-            <div class="guide-choices" style="margin-top:10px">
-              <button class="btn primary" id="idDaily">${esc(t('identity.daily'))}</button>
-              <button class="btn ghost" id="idWeekly">${esc(t('identity.weekly'))}</button>
-            </div>
-          </div>` : `
-          <div class="card">
-            <span class="muted small">${esc(t('identity.rhythm'))}: ${esc(t(st.identityCadence==='daily'?'identity.daily':'identity.weekly'))} · ${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))} · ${esc(t('identity.today'))}: ${doneToday.size}/${ID_FACETS.length}</span>
+            <span class="muted small">${visited} ${esc(t('identity.of'))} ${ID_FACETS.length} ${esc(t('identity.facetsWord'))} · ${esc(t('identity.today'))}: ${doneToday.size}/${ID_FACETS.length}</span>
           </div>
           <div class="card" style="border-color:var(--accent)">
             <h3>${esc(t(stageKey))}</h3>
@@ -5043,15 +5064,9 @@ ${(() => {
             </div>
           </div>
           <div id="idForm"></div>
-        `}
       </section>
     `);
-    const setCadence = (value)=>{
-      Store.set('identityCadence', value);
-      AudioFX.click(); identity();
-    };
-    document.getElementById('idDaily')?.addEventListener('click', ()=>setCadence('daily'));
-    document.getElementById('idWeekly')?.addEventListener('click', ()=>setCadence('weekly'));
+
     const openForm = (fid)=>{
       const f = ID_FACETS.find(x=>x.id===fid);
       if(!f) return;
