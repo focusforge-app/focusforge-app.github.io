@@ -5032,6 +5032,7 @@ ${(() => {
     const nextUpdate = UPDATES.find(u=>n<u) || null;
     // Richtung = Spitzenwert(e). Bei Gleichstand ehrlich mehrere zeigen statt willkürlich einen zu küren.
     const {ranked,dirLabel,second,visited} = identityDirection(entries);
+    const facetById = (id)=> ID_FACETS.find(x=>x.id===id);
     html(`
       <section class="view identity">
         <div class="hero">
@@ -5060,6 +5061,19 @@ ${(() => {
             </div>
           </div>
           <div id="idForm"></div>
+          <div class="card">
+            <h3>${esc(t('identity.review'))}</h3>
+            ${n ? `<div class="id-review">
+              ${entries.slice(-10).reverse().map(e=>{
+                const f = facetById(e.facet);
+                return `<div class="id-entry">
+                  <div class="muted small">${esc(e.date||'')} · ${f ? `${f.icon} ${esc(t(f.label))}` : esc(e.facet||'')}</div>
+                  <div style="margin-top:4px">${(e.answers||[]).map(a=>esc(t(a))).join(' · ')}</div>
+                  ${e.note ? `<div class="muted small" style="margin-top:4px">${esc(e.note)}</div>` : ''}
+                </div>`;
+              }).join('')}
+            </div>` : `<p class="muted small" style="margin-top:6px">${esc(t('identity.noEntries'))}</p>`}
+          </div>
       </section>
     `);
 
