@@ -2715,6 +2715,7 @@ ${(() => {
   // ---------- Self-Tests view ----------
   function selftests(){
     const st = Store.get();
+    const stx = (s)=> (st.lang==='en' && window.SELFTEST_EN && window.SELFTEST_EN[s]) ? window.SELFTEST_EN[s] : s;
     const tests = [
       { id:'adhd', name:'ADHS-Selbsttest', desc:'Aufmerksamkeitsdefizit-/Hyperaktivitäts-Screening (keine Diagnose).', questions:[
         'Ich habe Schwierigkeiten, bei Aufgaben konzentriert zu bleiben.',
@@ -2971,56 +2972,56 @@ ${(() => {
     html(`
       <section class="view selftests">
         <div class="hero">
-          <h1>📋 Selbsttests (Selbsterkenntnis)</h1>
-          <p class="muted">Coaching-orientierte Selbsttests – <strong>keine medizinische Beratung</strong>. Sie helfen dir, dich selbst besser zu verstehen. Bei anhaltenden Beschwerden: professionelle Hilfe suchen.</p>
+          <h1>${esc(stx('📋 Selbsttests (Selbsterkenntnis)'))}</h1>
+          <p class="muted">${esc(stx('Coaching-orientierte Selbsttests – '))}<strong>${esc(stx('keine medizinische Beratung'))}</strong>${esc(stx('. Sie helfen dir, dich selbst besser zu verstehen. Bei anhaltenden Beschwerden: professionelle Hilfe suchen.'))}</p>
         </div>
         <div class="card" style="border-color:var(--accent)">
-          <div class="dm-eyebrow">1. DER GROSSE ARCHETYPTEST</div>
-          <h3 style="margin-top:6px">🪞 Wer zeigt sich, wenn du öfter hinschaust?</h3>
-          <p class="muted small" style="margin-top:6px">Sechs Facetten – Selbst, Charakter, Ego, höheres Selbst, Schatten, Wachstum. Aus deinen Antworten wächst langsam eine Richtung. Kein Test mit Note, kein Urteil.</p>
-          ${(st.identityEntries||[]).length ? `<p class="muted small" style="margin-top:8px">${new Set((st.identityEntries||[]).map(e=>e.facet)).size} von 6 Facetten · ${st.identityEntries.length} Reflexionen</p>` : ''}
-          <button class="btn primary small" id="archetypeStart" style="margin-top:10px">Zum Archetyp-Test →</button>
+          <div class="dm-eyebrow">${esc(stx('1. DER GROSSE ARCHETYPTEST'))}</div>
+          <h3 style="margin-top:6px">${esc(stx('🪞 Wer zeigt sich, wenn du öfter hinschaust?'))}</h3>
+          <p class="muted small" style="margin-top:6px">${esc(stx('Sechs Facetten – Selbst, Charakter, Ego, höheres Selbst, Schatten, Wachstum. Aus deinen Antworten wächst langsam eine Richtung. Kein Test mit Note, kein Urteil.'))}</p>
+          ${(st.identityEntries||[]).length ? `<p class="muted small" style="margin-top:8px">${new Set((st.identityEntries||[]).map(e=>e.facet)).size} ${esc(stx('von'))} 6 ${esc(stx('Facetten'))} · ${st.identityEntries.length} ${esc(stx('Reflexionen'))}</p>` : ''}
+          <button class="btn primary small" id="archetypeStart" style="margin-top:10px">${esc(stx('Zum Archetyp-Test →'))}</button>
         </div>
         <div class="card" style="background:linear-gradient(135deg,#3a1a1a,var(--card));border-color:#ef4444">
-          <p class="muted small">⚠️ <strong>Wichtiger Hinweis:</strong> Diese Tests sind Selbsteinschätzungen, keine Diagnosen. Sie ersetzen keine medizinische oder psychologische Beratung. Bei gesundheitlichen Beschwerden wende dich an einen Arzt oder Therapeuten.</p>
+          <p class="muted small">⚠️ <strong>${esc(stx('Wichtiger Hinweis:'))}</strong> ${esc(stx('Diese Tests sind Selbsteinschätzungen, keine Diagnosen. Sie ersetzen keine medizinische oder psychologische Beratung. Bei gesundheitlichen Beschwerden wende dich an einen Arzt oder Therapeuten.'))}</p>
         </div>
         <div class="card nc-card" id="ncCard">
-          <h3>🩺 Gesundheitstests</h3>
-          <p class="muted small">Kein Score. Sieben Tage bewusst hinschauen – zur Bewusstseinsbildung, nicht zur Bewertung.</p>
-          ${!nc ? `<button class="btn primary small" id="ncStartBtn" style="margin-top:8px">7-Tage-Check starten</button>` : `
-            <p class="muted small" style="margin-top:8px">${ncFilled}/7 notiert.</p>
+          <h3>${esc(stx('🩺 Gesundheitstests'))}</h3>
+          <p class="muted small">${esc(stx('Kein Score. Sieben Tage bewusst hinschauen – zur Bewusstseinsbildung, nicht zur Bewertung.'))}</p>
+          ${!nc ? `<button class="btn primary small" id="ncStartBtn" style="margin-top:8px">${esc(stx('7-Tage-Check starten'))}</button>` : `
+            <p class="muted small" style="margin-top:8px">${ncFilled}/7 ${esc(stx('notiert.'))}</p>
             <div class="nc-days">
               ${ncDays.map((d,i)=>`
                 <div class="nc-day">
                   <span class="muted small">${i+1}/7 · ${esc(d.label)}</span>
-                  <input id="ncDay${i}" data-ncday="${esc(d.key)}" value="${esc(d.text)}" placeholder="Was ist dir aufgefallen?" />
+                  <input id="ncDay${i}" data-ncday="${esc(d.key)}" value="${esc(d.text)}" placeholder="${esc(stx('Was ist dir aufgefallen?'))}" />
                 </div>
               `).join('')}
             </div>
             <div class="row" style="margin-top:8px">
-              <button class="btn ghost small" id="ncSaveBtn">Notizen speichern</button>
-              ${(ncFilled===7 || nc.reflection) ? `<button class="btn primary small" id="ncReflectBtn">${nc.reflection?'Reflexion ansehen':'Reflexion beginnen'}</button>` : `<span class="muted small">${ncFilled}/7</span>`}
+              <button class="btn ghost small" id="ncSaveBtn">${esc(stx('Notizen speichern'))}</button>
+              ${(ncFilled===7 || nc.reflection) ? `<button class="btn primary small" id="ncReflectBtn">${esc(stx(nc.reflection?'Reflexion ansehen':'Reflexion beginnen'))}</button>` : `<span class="muted small">${ncFilled}/7</span>`}
             </div>
             <div id="ncReflectBox" style="display:${nc.reflection?'block':'none'};margin-top:12px">
               ${['Was ist dir beim Essen aufgefallen, das du vorher nicht gesehen hast?','Wann warst du wirklich aufmerksam?','Was möchtest du weiter beobachten?'].map((q,i)=>`
-                <div class="field"><label>${esc(q)}</label><textarea data-ncr="${i}" rows="2" placeholder="Optional – nur für dich">${esc((nc.reflection||[])[i]||'')}</textarea></div>
+                <div class="field"><label>${esc(stx(q))}</label><textarea data-ncr="${i}" rows="2" placeholder="${esc(stx('Optional – nur für dich'))}">${esc((nc.reflection||[])[i]||'')}</textarea></div>
               `).join('')}
-              <button class="btn primary small" id="ncReflectSave" style="margin-top:8px">Reflexion speichern</button>
+              <button class="btn primary small" id="ncReflectSave" style="margin-top:8px">${esc(stx('Reflexion speichern'))}</button>
             </div>
           `}
         </div>
         <div id="testList" class="card">
-          <h3>Weitere Selbsttests</h3>
+          <h3>${esc(stx('Weitere Selbsttests'))}</h3>
           <div class="test-grid">
             ${tests.map(t=>{
               const last = lastOf(t.id), count = historyOf(t.id).length;
-              return `<button class="test-btn" data-test="${t.id}">${esc(t.name)}<span class="muted small" style="display:block;margin-top:4px">${esc(t.desc)}</span>${last ? `<span class="muted small" style="display:block;margin-top:4px">Letzte: ${last.score}/${t.questions.length*3} · ${esc(last.date)} · ${count} gespeichert</span>` : ''}</button>`;
+              return `<button class="test-btn" data-test="${t.id}">${esc(stx(t.name))}<span class="muted small" style="display:block;margin-top:4px">${esc(stx(t.desc))}</span>${last ? `<span class="muted small" style="display:block;margin-top:4px">${esc(stx('Letzte:'))} ${last.score}/${t.questions.length*3} · ${esc(last.date)} · ${count} ${esc(stx('gespeichert'))}</span>` : ''}</button>`;
             }).join('')}
           </div>
         </div>
         <div id="testArea" style="display:none"></div>
         <div id="testResult" style="display:none"></div>
-        <p class="muted small nc-footer">Für Unterstützung bei der Selbstreflektion nutze unser <button class="link-btn" id="ncFoodFooter">Foodtool →</button></p>
+        <p class="muted small nc-footer">${esc(stx('Für Unterstützung bei der Selbstreflektion nutze unser'))} <button class="link-btn" id="ncFoodFooter">${esc(stx('Foodtool →'))}</button></p>
       </section>
     `);
     // store tests globally for access
@@ -3076,18 +3077,18 @@ ${(() => {
         area.style.display='block';
         area.innerHTML = `
           <div class="card">
-            <h3>${esc(test.name)}</h3>
-            <p class="muted small">${esc(test.desc)}</p>
+            <h3>${esc(stx(test.name))}</h3>
+            <p class="muted small">${esc(stx(test.desc))}</p>
             ${test.questions.map((q,qi)=>`
               <div class="test-q" id="tq_${qi}">
-                <p class="tq-text">${qi+1}. ${esc(q)}</p>
+                <p class="tq-text">${qi+1}. ${esc(stx(q))}</p>
                 <div class="tq-options">
-                  ${[0,1,2,3].map(v=>`<label class="tq-opt"><input type="radio" name="q${qi}" value="${v}" /> ${['Nie','Selten','Oft','Immer'][v]}</label>`).join('')}
+                  ${[0,1,2,3].map(v=>`<label class="tq-opt"><input type="radio" name="q${qi}" value="${v}" /> ${esc(stx(['Nie','Selten','Oft','Immer'][v]))}</label>`).join('')}
                 </div>
               </div>
             `).join('')}
-            <button class="btn primary" id="submitTest" style="margin-top:12px">Auswerten</button>
-            <button class="btn ghost small" id="backToTests" style="margin-top:12px;margin-left:8px">Zurück</button>
+            <button class="btn primary" id="submitTest" style="margin-top:12px">${esc(stx('Auswerten'))}</button>
+            <button class="btn ghost small" id="backToTests" style="margin-top:12px;margin-left:8px">${esc(stx('Zurück'))}</button>
           </div>
         `;
         area.querySelectorAll('.test-q input[type=radio]').forEach(r=> r.addEventListener('change', ()=> r.closest('.test-q')?.classList.remove('id-missing')));
@@ -3105,7 +3106,7 @@ ${(() => {
             total += v;
           });
           if(missing.length){
-            toast('⚠️ Bitte alle Fragen beantworten');
+            toast(stx('⚠️ Bitte alle Fragen beantworten'));
             missing.forEach(qi=> document.getElementById(`tq_${qi}`)?.classList.add('id-missing'));
             document.getElementById(`tq_${missing[0]}`)?.scrollIntoView({behavior:'smooth', block:'center'});
             return;
@@ -3132,30 +3133,30 @@ ${(() => {
           const prev = last3.length>1 ? last3[last3.length-2] : null;
           const delta = prev ? entry.score-prev.score : null;
           const trend = delta===null ? '' : delta===0
-            ? 'Gleich wie beim letzten Mal.'
-            : `${delta>0?'+':''}${delta} Punkte zum vorherigen Ergebnis.`;
+            ? stx('Gleich wie beim letzten Mal.')
+            : `${delta>0?'+':''}${delta} ${stx('Punkte zum vorherigen Ergebnis.')}`;
           const resultEl = document.getElementById('testResult');
           resultEl.style.display='block';
           resultEl.scrollIntoView({behavior:'smooth', block:'start'});
           resultEl.innerHTML = `
             <div class="card">
               ${crisis ? `<div style="background:rgba(239,68,68,.08);border:1px solid #ef4444;border-radius:8px;padding:12px;margin-bottom:12px">
-                <p><strong>⚠️ Bitte bleib damit nicht allein.</strong></p>
-                <p style="margin-top:6px">Du hast angegeben, Gedanken zu haben, lieber tot zu sein oder dir Schaden zuzufügen. Bitte bleib damit nicht allein. Telefonseelsorge: 0800 111 0 111 oder 116 123, kostenlos und anonym. Bei akuter Gefahr: 112.</p>
+                <p><strong>${esc(stx('⚠️ Bitte bleib damit nicht allein.'))}</strong></p>
+                <p style="margin-top:6px">${esc(stx('Du hast angegeben, Gedanken zu haben, lieber tot zu sein oder dir Schaden zuzufügen. Bitte bleib damit nicht allein. Telefonseelsorge: 0800 111 0 111 oder 116 123, kostenlos und anonym. Bei akuter Gefahr: 112.'))}</p>
               </div>` : ''}
-              <h3>Ergebnis: ${esc(test.name)}</h3>
-              <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">von ${test.questions.length*3} Punkten</div></div>
-              <p><strong>${esc(band.label)}</strong></p>
-              <p class="muted small" style="margin-top:8px">${esc(band.advice)}</p>
-              <p class="muted small" style="margin-top:12px">⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.</p>
+              <h3>${esc(stx('Ergebnis:'))} ${esc(stx(test.name))}</h3>
+              <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">${esc(stx('von'))} ${test.questions.length*3} ${esc(stx('Punkten'))}</div></div>
+              <p><strong>${esc(stx(band.label))}</strong></p>
+              <p class="muted small" style="margin-top:8px">${esc(stx(band.advice))}</p>
+              <p class="muted small" style="margin-top:12px">${esc(stx('⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.'))}</p>
               ${last3.length ? `<div class="st-history">
-                <p class="muted small" style="font-weight:700">Bisherige Ergebnisse (${savedHistory.length})</p>
-                ${trend ? `<p class="muted small" style="margin-top:4px">${trend}</p>` : ''}
-                ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(r.band||'')}</span></div>`).join('')}
+                <p class="muted small" style="font-weight:700">${esc(stx('Bisherige Ergebnisse'))} (${savedHistory.length})</p>
+                ${trend ? `<p class="muted small" style="margin-top:4px">${esc(trend)}</p>` : ''}
+                ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(stx(r.band||''))}</span></div>`).join('')}
               </div>` : ''}
-              ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" style="margin-top:8px">${esc(TEST_TOOL[test.id][0])}</button>` : ''}
-              <button class="btn ghost small" id="retryTest" style="margin-top:8px">Nochmal</button>
-              <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">Zurück zur Übersicht</button>
+              ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" style="margin-top:8px">${esc(stx(TEST_TOOL[test.id][0]))}</button>` : ''}
+              <button class="btn ghost small" id="retryTest" style="margin-top:8px">${esc(stx('Nochmal'))}</button>
+              <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">${esc(stx('Zurück zur Übersicht'))}</button>
             </div>
           `;
           document.getElementById('testTool')?.addEventListener('click', ()=>{ AudioFX.click(); TEST_TOOL[test.id][1](); });
