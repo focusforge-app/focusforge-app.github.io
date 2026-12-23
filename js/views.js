@@ -2955,6 +2955,8 @@ ${(() => {
     // state for current test
     let currentTest = null;
     let testAnswers = {};
+    const historyOf = (id)=> (st.selfTestHistory||{})[id] || [];
+    const lastOf = (id)=>{ const l=historyOf(id); return l.length ? l[l.length-1] : null; };
     // 7-Tage-Bewusstseins-Check: klein, lokal, kein Score
     const nc = st.nutritionCheck;
     const ncStart = nc?.startedAt ? new Date(nc.startedAt) : null;
@@ -3008,7 +3010,10 @@ ${(() => {
         <div id="testList" class="card">
           <h3>Weitere Selbsttests</h3>
           <div class="test-grid">
-            ${tests.map(t=>`<button class="test-btn" data-test="${t.id}">${esc(t.name)}<span class="muted small" style="display:block;margin-top:4px">${esc(t.desc)}</span></button>`).join('')}
+            ${tests.map(t=>{
+              const last = lastOf(t.id), count = historyOf(t.id).length;
+              return `<button class="test-btn" data-test="${t.id}">${esc(t.name)}<span class="muted small" style="display:block;margin-top:4px">${esc(t.desc)}</span>${last ? `<span class="muted small" style="display:block;margin-top:4px">Letzte: ${last.score}/${t.questions.length*3} · ${esc(last.date)} · ${count} gespeichert</span>` : ''}</button>`;
+            }).join('')}
           </div>
         </div>
         <div id="testArea" style="display:none"></div>
@@ -3084,12 +3089,7 @@ ${(() => {
           </div>
         `;
         area.querySelectorAll('.test-q input[type=radio]').forEach(r=> r.addEventListener('change', ()=> r.closest('.test-q')?.classList.remove('id-missing')));
-        document.getElementById('backToTests')?.addEventListener('click', ()=>{
-          document.getElementById('testArea').style.display='none';
-          document.getElementById('testResult').style.display='none';
-          document.getElementById('testList').style.display='block';
-          currentTest=null;
-        });
+        document.getElementById('backToTests')?.addEventListener('click', ()=>{ currentTest=null; selftests(); });
         document.getElementById('submitTest')?.addEventListener('click', ()=>{
           // collect answers
           let total = 0;
@@ -3112,6 +3112,26 @@ ${(() => {
           const band = test.bands.find(b=> total<=b.max) || test.bands[test.bands.length-1];
           // Depression Item 9 (>=1) ist immer zuerst ein Krisen-Hinweis – nie nur ein Score.
           const crisis = test.id==='depression' && answers[8]>=1;
+          // Ergebnis speichern, ohne ältere Ergebnisse zu überschreiben (letzte 3 pro Test).
+          const entry = {score:total, date:todayKey(), band:band.label, at:Date.now()};
+          Store.update(s=>{
+            if(!s.selfTests) s.selfTests={};
+            if(!s.selfTestHistory || typeof s.selfTestHistory!=='object') s.selfTestHistory={};
+            if(!Array.isArray(s.selfTestHistory[test.id])){
+              const old=s.selfTests[test.id];
+              s.selfTestHistory[test.id] = old && typeof old.score==='number' ? [old] : [];
+            }
+            s.selfTestHistory[test.id].push(entry);
+            s.selfTestHistory[test.id] = s.selfTestHistory[test.id].slice(-3);
+            s.selfTests[test.id] = entry;
+          });
+          const savedHistory = (Store.get().selfTestHistory||{})[test.id]||[];
+          const last3 = savedHistory.slice(-3);
+          const prev = last3.length>1 ? last3[last3.length-2] : null;
+          const delta = prev ? entry.score-prev.score : null;
+          const trend = delta===null ? '' : delta===0
+            ? 'Gleich wie beim letzten Mal.'
+            : `${delta>0?'+':''}${delta} Punkte zum vorherigen Ergebnis.`;
           const resultEl = document.getElementById('testResult');
           resultEl.style.display='block';
           resultEl.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3126,6 +3146,11 @@ ${(() => {
               <p><strong>${esc(band.label)}</strong></p>
               <p class="muted small" style="margin-top:8px">${esc(band.advice)}</p>
               <p class="muted small" style="margin-top:12px">⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.</p>
+              ${last3.length ? `<div class="st-history">
+                <p class="muted small" style="font-weight:700">Bisherige Ergebnisse (${savedHistory.length})</p>
+                ${trend ? `<p class="muted small" style="margin-top:4px">${trend}</p>` : ''}
+                ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(r.band||'')}</span></div>`).join('')}
+              </div>` : ''}
               ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" style="margin-top:8px">${esc(TEST_TOOL[test.id][0])}</button>` : ''}
               <button class="btn ghost small" id="retryTest" style="margin-top:8px">Nochmal</button>
               <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">Zurück zur Übersicht</button>
@@ -3138,17 +3163,7 @@ ${(() => {
             const btn = document.querySelector(`.test-btn[data-test="${test.id}"]`);
             if(btn) btn.click();
           });
-          document.getElementById('backToTests2')?.addEventListener('click', ()=>{
-            document.getElementById('testArea').style.display='none';
-            document.getElementById('testResult').style.display='none';
-            document.getElementById('testList').style.display='block';
-            currentTest=null;
-          });
-          // save result
-          Store.update(s=>{
-            if(!s.selfTests) s.selfTests={};
-            s.selfTests[test.id] = {score:total, date:todayKey(), band:band.label};
-          });
+          document.getElementById('backToTests2')?.addEventListener('click', ()=>{ currentTest=null; selftests(); });
           AudioFX.success();
         });
       });
