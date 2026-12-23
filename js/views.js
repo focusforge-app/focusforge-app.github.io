@@ -2649,6 +2649,7 @@ ${(() => {
             <li>Du aus einem Verlust etwas Wertvolles gewinnst (Citrinitas → Rubedo)</li>
             <li>Du deine Angst nutzt, um mutiger zu werden (Blei → Gold)</li>
           </ul>
+          <button class="btn primary" id="alchemyToArchetype" style="margin-top:12px">Archetypeintrag</button>
         </div>
 
         <div class="card">
@@ -2694,6 +2695,7 @@ ${(() => {
         <p class="muted small" style="margin-top:6px">Wenn ein Muster wiederholt auftaucht, ist es ein Zeichen, dass dieses Thema tiefer bearbeitet werden will.</p>
       `;
     }
+    document.getElementById('alchemyToArchetype')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('identity'); });
     document.getElementById('saveAlchemy')?.addEventListener('click', ()=>{
       const lead = document.getElementById('alchemyLead').value.trim();
       const gold = document.getElementById('alchemyGold').value.trim();
