@@ -122,12 +122,26 @@
     const ua = navigator.userAgent;
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   }
+  // Chrome/Edge 158+: natives <install>-Element. Erkennung: ein unterstützter
+  // Browser upgradet das Element auf eine eigene Schnittstelle, alles andere
+  // bleibt HTMLUnknownElement. Fällt das je auseinander, zeigt der
+  // Fallback-Button im Tag trotzdem einen echten Install-Weg.
+  function installTagSupported(){
+    try{
+      const C = document.createElement('install').constructor;
+      return C && C!==HTMLElement && C!==HTMLUnknownElement;
+    }catch(e){ return false; }
+  }
   function updateInstallUI(){
     const btn = document.getElementById('installBtn');
     if(!btn) return;
     const st = Store.get();
     const eligible = st.onboarded && !st.installDismissed && !st.appInstalled && (st.sessions||[]).length>=3;
-    btn.style.display = eligible ? 'block' : 'none';
+    const tagOk = installTagSupported();
+    const wrap = document.getElementById('installTagWrap');
+    if(wrap) wrap.style.display = (eligible && tagOk) ? 'block' : 'none';
+    // Alte Tür nur in Browsern ohne natives Element – nie zwei Türen gleichzeitig.
+    btn.style.display = (eligible && !tagOk) ? 'block' : 'none';
   }
   window.updateInstallUI = updateInstallUI;
   function handleInstall(){
@@ -210,7 +224,7 @@
           if(v){ AudioFX.click(); navigate(v); }
           else if(b.id==='ddLang'){ const order=['de','en','es']; const cur=Store.get('lang'); Store.set('lang', order[(order.indexOf(cur)+1)%order.length]); applyI18n(); navigate(currentView); updateTopbar(); }
           else if(b.id==='ddTheme'){ const cur=Store.get('theme'); const next=cur==='dark'?'light':'dark'; Store.set('theme', next); document.documentElement.setAttribute('data-theme', next); }
-          else if(b.id==='installBtn'){ handleInstall(); }
+          else if(b.id==='installBtn' || b.id==='installFallbackBtn'){ handleInstall(); }
           else if(b.id==='guideBtn'){ if(typeof window.showFullGuide==='function') window.showFullGuide(); }
           else if(b.id==='accessBtn'){ if(typeof window.showAccessModal==='function') window.showAccessModal(); }
           menu.style.display='none';
