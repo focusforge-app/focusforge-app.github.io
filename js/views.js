@@ -134,7 +134,10 @@
     if(h<22) return t('home.greeting.evening');
     return t('home.greeting.night');
   }
-  function todayKey(){ const d=new Date(); return d.toISOString().slice(0,10); }
+  // Lokales Kalenderdatum – kein UTC, damit Einträge um 00:30 auf dem richtigen Tag landen.
+  function todayKey(d0){ const d = d0 instanceof Date ? d0 : new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function dayKey(iso){ if(!iso) return ''; const d = new Date(iso); return isNaN(d.getTime()) ? String(iso).slice(0,10) : todayKey(d); }
+  window.todayKey = todayKey; window.dayKey = dayKey;
   function home(){
     const st = Store.get();
     const openTasks = st.tasks.filter(t=>!t.done);
@@ -169,14 +172,14 @@
     } else {
       main = {title:t('step3.gratitudeNext'), sub:'', cta:t('next.go'), go:()=>App.navigate('mindset')};
     }
-    const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===todayKey());
+    const todaySessions = st.sessions.filter(s=> s.startedAt && dayKey(s.startedAt)===todayKey());
     const todayMin = todaySessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay());
     const weekWins = st.wins.filter(w=> new Date(w.date) >= weekStart).length;
     // habit strength: days with a session in the last 14
     const daySet = new Set();
     const cutoff = Date.now() - 14*86400000;
-    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(s.startedAt.slice(0,10)); });
+    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(dayKey(s.startedAt)); });
     const habitStrength = Math.round((daySet.size/14)*100);
     const weekKey = getWeekKey();
     const shieldAvailable = (st.streak.freezeWeek===weekKey) ? (st.streak.freezesUsed<1) : true;
@@ -188,7 +191,7 @@
     const changedGoals = (st.goals||[]).filter(g=> g.status==='changed' || g.status==='drift');
     // Wiederkehr: zählt echte Aktivität, nicht einen Streak-Zähler.
     const activeDates = [];
-    (st.sessions||[]).forEach(x=>{ if(x.startedAt) activeDates.push(x.startedAt.slice(0,10)); });
+    (st.sessions||[]).forEach(x=>{ if(x.startedAt) activeDates.push(dayKey(x.startedAt)); });
     (st.gratitude||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
     (st.journal||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
     (st.meals||[]).forEach(x=>{ if(x.date) activeDates.push(x.date); });
@@ -426,7 +429,7 @@ ${(() => {
 
         ${(() => {
           const today = todayKey();
-          const todaySessions = st.sessions.filter(s=> s.startedAt && s.startedAt.slice(0,10)===today);
+          const todaySessions = st.sessions.filter(s=> s.startedAt && dayKey(s.startedAt)===today);
           const cueTime = st.user.cueTime || st.settings.reminderTime;
           if(showReturn){
             return `<div class="card cue-card" id="returnCard" style="border-color:var(--accent)">
@@ -1103,7 +1106,7 @@ ${(() => {
     const today = todayKey();
     if(s.streak.lastDate === today) return;
     // check yesterday
-    const yest = new Date(); yest.setDate(yest.getDate()-1); const yKey = yest.toISOString().slice(0,10);
+    const yest = new Date(); yest.setDate(yest.getDate()-1); const yKey = todayKey(yest);
     if(s.streak.lastDate === yKey){ s.streak.current += 1; }
     else if(s.streak.lastDate === null){ s.streak.current = 1; }
     else {
@@ -1134,7 +1137,7 @@ ${(() => {
     // habit strength: days active in last 14
     const daySet = new Set();
     const cutoff = Date.now() - 14*86400000;
-    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(s.startedAt.slice(0,10)); });
+    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(dayKey(s.startedAt)); });
     const habitStrength = Math.round((daySet.size/14)*100);
     const doneTasks = st.tasks.filter(t=>t.done).length;
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay()); weekStart.setHours(0,0,0,0);
@@ -1782,8 +1785,8 @@ ${(() => {
     const dates = new Set();
     (st.gratitude||[]).forEach(g=>dates.add(g.date));
     (st.journal||[]).forEach(j=>dates.add(j.date));
-    (st.wins||[]).forEach(w=>dates.add((w.date||'').slice(0,10)));
-    (st.sessions||[]).forEach(s=>{ if(s.startedAt) dates.add(s.startedAt.slice(0,10)); });
+    (st.wins||[]).forEach(w=>dates.add(dayKey(w.date)));
+    (st.sessions||[]).forEach(s=>{ if(s.startedAt) dates.add(dayKey(s.startedAt)); });
     const sortedDates = [...dates].filter(Boolean).sort().reverse().slice(0,14);
     html(`
       <section class="view diary">
@@ -1892,8 +1895,8 @@ ${(() => {
         ${sortedDates.map(d=>{
           const g = (st.gratitude||[]).find(x=>x.date===d);
           const j = (st.journal||[]).find(x=>x.date===d);
-          const dayWins = (st.wins||[]).filter(w=> (w.date||'').slice(0,10)===d);
-          const daySessions = (st.sessions||[]).filter(s=> s.startedAt && s.startedAt.slice(0,10)===d);
+          const dayWins = (st.wins||[]).filter(w=> dayKey(w.date)===d);
+          const daySessions = (st.sessions||[]).filter(s=> s.startedAt && dayKey(s.startedAt)===d);
           const dayMin = daySessions.reduce((a,s)=>a+(s.duration||0),0);
           return `
           <div class="card diary-day">
@@ -1922,8 +1925,8 @@ ${(() => {
         if(!d) return;
         const g = (st.gratitude||[]).find(x=>x.date===d);
         const j = (st.journal||[]).find(x=>x.date===d);
-        const dayWins = (st.wins||[]).filter(w=> (w.date||'').slice(0,10)===d);
-        const daySessions = (st.sessions||[]).filter(s=> s.startedAt && s.startedAt.slice(0,10)===d);
+        const dayWins = (st.wins||[]).filter(w=> dayKey(w.date)===d);
+        const daySessions = (st.sessions||[]).filter(s=> s.startedAt && dayKey(s.startedAt)===d);
         const dayMin = daySessions.reduce((a,s)=>a+(s.duration||0),0);
         const a = (st.diaryAnswers||{})[d]||{};
         let html = `<h3>${d}</h3>`;
@@ -2966,7 +2969,7 @@ ${(() => {
     const ncStart = nc?.startedAt ? new Date(nc.startedAt) : null;
     const ncDays = ncStart ? Array.from({length:7},(_,i)=>{
       const d = new Date(ncStart.getTime()+i*86400000);
-      const key = d.toISOString().slice(0,10);
+      const key = todayKey(d);
       return {key, label:d.toLocaleDateString(undefined,{day:'2-digit',month:'2-digit'}), text:(nc.notes||{})[key]||''};
     }) : [];
     const ncFilled = ncDays.filter(d=>d.text.trim()).length;
@@ -3327,7 +3330,7 @@ ${(() => {
               const days = [];
               for(let i=6;i>=0;i--){
                 const d = new Date(); d.setDate(d.getDate()-i);
-                const key = d.toISOString().slice(0,10);
+                const key = todayKey(d);
                 const dayName = d.toLocaleDateString('de-DE',{weekday:'short'});
                 const doneCount = habitList.filter(h=>(h.log||[]).includes(key)).length;
                 const total = habitList.length;
@@ -3350,7 +3353,7 @@ ${(() => {
       let streak=0;
       const d = new Date();
       for(let i=0;i<365;i++){
-        const key = d.toISOString().slice(0,10);
+        const key = todayKey(d);
         if(log.includes(key)){ streak++; d.setDate(d.getDate()-1); }
         else break;
       }

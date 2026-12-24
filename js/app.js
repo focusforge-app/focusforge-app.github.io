@@ -270,8 +270,8 @@
       const now = new Date();
       const [hh,mm] = t.split(':').map(Number);
       if(now.getHours()===hh && now.getMinutes()===mm){
-        const today = now.toISOString().slice(0,10);
-        const todaySessions = (s.sessions||[]).filter(x=>x.startedAt && x.startedAt.slice(0,10)===today);
+        const today = window.todayKey ? window.todayKey(now) : now.toISOString().slice(0,10);
+        const todaySessions = (s.sessions||[]).filter(x=>x.startedAt && (window.dayKey ? window.dayKey(x.startedAt) : x.startedAt.slice(0,10))===today);
         if(todaySessions.length===0){
           new Notification('FocusForge', { body: 'Zeit für deine tägliche Session ⚡', icon: '' });
         }
