@@ -52,6 +52,10 @@ body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.
 .dd-group.open{color:var(--accent)}
 .dd-group .dd-chevron{font-size:12px}
 .dropdown-item.dd-feature{color:var(--accent);font-weight:700}
+/* <install> native door (Chrome/Edge 158+) + fallback — Türkis wie .btn.primary, beide Themes */
+#ffInstall{display:block}
+#ffInstall::part(button){background:linear-gradient(135deg,var(--accent),#2dd4bf);color:#0b0d1a;border:none;border-radius:8px;font:700 13px var(--font);padding:8px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(94,234,212,.25)}
+#ffInstall > #installFallbackBtn{background:linear-gradient(135deg,var(--accent),#2dd4bf);color:#0b0d1a;font-weight:700;box-shadow:0 4px 14px rgba(94,234,212,.25);border-radius:8px;margin:4px 8px;width:calc(100% - 16px)}
 .dd-items{display:none}
 .dd-items.open{display:block}
 .dd-context{padding:8px 12px;margin:6px 8px 4px;font-size:10px}
