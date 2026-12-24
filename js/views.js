@@ -886,13 +886,26 @@ ${(() => {
     });
     document.querySelectorAll('[data-breakdown]').forEach(b=> b.onclick=()=>{
       const id=+b.dataset.breakdown;
+      const item = b.closest('.task-item');
+      if(!item) return;
+      const old = item.querySelector('.break-editor');
+      if(old){ old.remove(); return; }   // zweiter Klick = zu-/klappen, nie toter Klick
       const tk = Store.get().tasks.find(t=>t.id===id);
-      const input = prompt('Teilaufgaben (kommagetrennt):', (tk.breakdown||[]).join(', '));
-      if(input===null) return;
-      const parts = input.split(',').map(x=>x.trim()).filter(Boolean);
-      Store.update(s=>{ const t=s.tasks.find(x=>x.id===id); t.breakdown=parts; });
-      toast(t('msg.saved'));
-      tasks(filter);
+      if(!tk) return;
+      const ed = document.createElement('div');
+      ed.className='break-editor';
+      ed.style.cssText='display:flex;gap:6px;margin-top:6px;padding:6px;background:var(--card2);border-radius:8px';
+      ed.innerHTML = `<input type="text" placeholder="Teilaufgaben, Komma getrennt" style="flex:1" value="${esc((tk.breakdown||[]).join(', '))}" /><button class="btn small primary">Speichern</button>`;
+      item.appendChild(ed);
+      const inp = ed.querySelector('input'); inp.focus();
+      const save = ()=>{
+        const parts = inp.value.split(',').map(x=>x.trim()).filter(Boolean);
+        Store.update(s=>{ const t=s.tasks.find(x=>x.id===id); if(t) t.breakdown=parts; });
+        toast(t('msg.saved'));
+        tasks(filter);
+      };
+      ed.querySelector('button').onclick = save;
+      inp.addEventListener('keydown', e=>{ if(e.key==='Enter') save(); if(e.key==='Escape') ed.remove(); });
     });
     document.querySelectorAll('.filter-btn').forEach(b=> b.onclick=()=> tasks(b.dataset.filter));
   }
@@ -1021,6 +1034,21 @@ ${(() => {
       </details>
       </section>
     `);
+    // Timer-Steuerung (Listener waren beim quiet-timer-Refactor verloren gegangen)
+    document.getElementById('startBtn')?.addEventListener('click', ()=>{ AudioFX.click(); startFocusSession(); });
+    document.getElementById('pauseBtn')?.addEventListener('click', ()=>{ AudioFX.click(); pauseFocusSession(); });
+    document.getElementById('stopBtn')?.addEventListener('click', ()=>{ AudioFX.click(); stopFocusSession(true); });
+    const parkInput = document.getElementById('parkInput');
+    document.getElementById('parkBtn')?.addEventListener('click', ()=>{
+      const v = (parkInput?.value||'').trim();
+      if(!v){ parkInput?.focus(); return; }
+      Store.update(s=>{ s.distractions.push({id:Date.now(), text:v, date:new Date().toISOString()}); });
+      AudioFX.click();
+      if(parkInput) parkInput.value='';
+      renderParkList();
+    });
+    parkInput?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('parkBtn')?.click(); } });
+    renderParkList();
     if(autoStart) startFocusSession();
   }
 
