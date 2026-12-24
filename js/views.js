@@ -918,7 +918,7 @@ ${(() => {
       <section class="view focus">
         <div class="hero">
           <h1 data-i18n="focus.title">Fokus-Session</h1>
-          ${pending.fromSelfTest ? `<p class="muted">Mache dir ein paar Minuten Gedanken über Dich selbst, deine Ziele, und fang mit einem ersten kleinen Teilschritt an</p>` : ''}
+          ${pending.fromSelfTest ? `<p class="muted">${esc(t('focus.selftest.line'))}</p>` : ''}
         </div>
         <div class="focus-layout">
           <div class="card focus-timer-card">
