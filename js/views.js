@@ -918,6 +918,7 @@ ${(() => {
       <section class="view focus">
         <div class="hero">
           <h1 data-i18n="focus.title">Fokus-Session</h1>
+          ${pending.fromSelfTest ? `<p class="muted">Mache dir ein paar Minuten Gedanken über Dich selbst, deine Ziele, und fang mit einem ersten kleinen Teilschritt an</p>` : ''}
         </div>
         <div class="focus-layout">
           <div class="card focus-timer-card">
@@ -2930,7 +2931,7 @@ ${(() => {
     // Ein Test führt zu genau einem versprochenen nächsten Ort – mit Methoden-Vorauswahl.
     const startMethod = (id)=>{
       const m = window.methodById(id);
-      Store.set('_pendingFocus', { method:id, taskId:null, duration:(m&&m.dur)||5 });
+      Store.set('_pendingFocus', { method:id, taskId:null, duration:(m&&m.dur)||5, fromSelfTest:true });
       App.navigate('focus');
     };
     const goGratitude = ()=>{
