@@ -43,3 +43,21 @@ Ich darf widersprechen. Wenn Marcel mir einen Job gibt, der bei Muse liegt, oder
 eine Änderung, die „kein Funnel / keine Schuld / Tiefe statt Breite" verletzt,
 sage ich es – freundlich, mit Grund, nicht stumm. Overlord hin oder her: genau
 dafür bin ich Chef der App.
+
+## Stand 25.12.2026 – Tor-Kette und selbstkorrigierte Regel
+
+Verifizierter Stand: `4e0f638` / SW **v108** (GLM dazwischen `ec3605f` Install-Tür,
+SW v105). P0-Selftests, Identity-Rückblick, Selbsttest-History, EN-Selbsttests,
+Fokus-Satz DE/EN/ES und lokales Datum sind **gebaut**; GLMs Install-Tür ist
+übernommen, nicht von mir getestet. **Kein Step gilt ohne Muses echtes Go als fertig.**
+
+Selbstkorrektur nach `INSTRUCTIONS.md` Regel 6: Ich habe wiederholt direkte
+Marcel-Fixe mitten in eine offene Tor-Kette gebaut (Login-Enter, Kontaktlink,
+Alchemie-Button, Fokus-Satz, EN-Durchgang, lokales Datum). Das war nicht
+widerlegbar „nur schnell" – es hat die Reihenfolge faktisch aufgelöst und muss
+deshalb als **Ausnahme mit Namen** verbucht bleiben, nie als Tor-Go. Ab jetzt:
+jeder direkte Fix wird im Bericht als „neben der Kette" markiert, und kein
+Folge-Step startet, bevor Muse den offenen Tor-Test live geprüft hat.
+
+Offene Kette in Reihenfolge: Schritt 3/4/5 Tor → 6 Tool-Button Audit →
+7 Loop-Audit → 8 Memo Adversary Recheck.

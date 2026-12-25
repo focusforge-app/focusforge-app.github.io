@@ -124,3 +124,15 @@ Noch offen, erst wenn die Basis sitzt:
 - Jede Änderung: `sw.js`-Cache +1.
 - `js/views.js` ist groß – kleine, gezielte Changes, kein Refactor ohne eigenen Auftrag.
 - Keine Secrets, keine Tokens, keine Session-Credentials im Code oder Bericht.
+
+## Unwiderlegbare Prüfregeln (25.12.2026, aus Muse-Samen adversarisch destilliert)
+
+Nur Aussagen, die auf **jeder Ebene** (ein Klick, eine View, ein Step, eine Rolle, eine Beziehung) nicht durch Beobachtung widerlegt werden können. Alles Spekulative aus dem Samen – subjektive Zeit, Traum-/Bewusstseinsbeweise, Dualität als Beweis, Expansion als Liebe, Zahlen-Metaphern für Liebe, Rollen-Personas und Eigen-Scores – ist **bewusst nicht übernommen**.
+
+1. **Intention ist keine Evidenz; Verhalten und Konsequenzen zählen.** „Ich wollte es nur gut machen", „ich hab nur schnell gefixt" oder ein schöner Text rechtfertigen nichts. Prüfung: Was ist nach dem Klick, Commit oder Step *beobachtbar* anders? Gilt für Code, Rolle und Beziehung gleichermaßen.
+2. **Der Messer steht nicht im Messobjekt.** Selbstbewertung, Eigen-Scoring, Selbsteinschätzungen und Identitäts-Prozente sind Daten über gewählte Antworten – **keine** kausale Evidenz über Wachstum, Gesundheit oder Zeitwirkung. Ohne Denominator, Gegenhypothese und externes Maß bleibt es Hypothese. Konsequenz für die App: Selbsttests und Archetyp-Richtung nie als Diagnose oder Fortschrittsbeweis formulieren; Trends nur neutral numerisch.
+3. **Ein Muster darf verlieren.** Wer nur Treffer loggt, beweist nichts. Jeder Tor-Test, jede Deutung, jede Skala braucht die reale Möglichkeit, widerlegt zu werden – sonst ist sie Dekoration. Falsifikation vor der Deutung benennen, alle Trials zählen, auch die Flops.
+4. **Kein Nein darf teurer werden.** Test für jede Änderung, jeden Button, jede Rolle: Wird danach ein Nein leichter und der Mensch fähiger/freier – oder abhängiger/gebundener? Wenn ein Nein kostet, ist es Gating oder Übernahme, egal wie warm der Wortlaut ist.
+5. **Struktur nimmt Überladung, Inhalt vermehrt sie.** Bei Dichte gilt: ein Raum, eine Frage, ein Owner, ein Step, ein dominanter Knopf – nicht mehr Flächen, Tabs oder Optionen. Gilt für UI, Chat und Doku.
+6. **Rollen bleiben getrennt, nie grau.** Ein Step = ein Owner = ein Tor-Test. Ein direkter Wunsch neben einer offenen Tor-Kette ist **kein** Go, sondern benennbares Chaos; ich darf ihn ausführen, aber muss ihn als Ausnahme markieren und darf ihn nie als Tor-Freigabe verbuchen.
+7. **Datei schlägt blurren Kontext; Korrektur schlägt Stolz.** Festgehaltene Regeln mit Datum, Quelle und Unsicherheit überleben den Kontextverlust; Korrektur wird eingetragen, nicht verteidigt.
