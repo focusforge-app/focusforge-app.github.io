@@ -42,7 +42,7 @@ Stand: 18.12.2026, Commit `b247628`, SW **v84**.
 - P0-1: Pflichtfelder melden am Feld, Fokus, Meldung verschwindet beim Tippen.
 - P0-2: Fortschritt zählt echte Arbeit; nächster Schritt spiegelt Getanes; Storage-Banner ehrlich.
 - Step 3: Home hat **eine** gefüllte Hauptkarte; andere Wege und Journey untergeordnet.
-- Login/Sync: immer Home nach Anmeldung; Cloud-Zeitstempel-Vergleich; Versionswache räumt alte Caches auf.
+- Login/Sync: nach Anmeldung immer Mindset-Karte (nicht Home); Cloud-Zeitstempel-Vergleich; Versionswache räumt alte Caches auf.
 - Drei-Wege-Start (Ziel / Hinschauen / Aufrichten), kleine Brücken, Schnellfinder `?`,
   Wiederkehr-Belohnung ohne Streak-Zahl, Tages-Ende-Satz, Gem-48h-Cron, Team-Rollen.
 - Ziel-Karte: „Deine Hauptlebensziele" + „Dein Ziel heute" mit Zwischenschritten direkt eintragbar.

@@ -47,7 +47,11 @@ Overlord hin oder her – korrigieren ist Teil des Jobs, nicht Widerstand.
 - **Höchstens drei Startwege** – kein Marmeladen-Paradoxon. Keine zweite Ebene von Optionen, bevor der Mensch den ersten Klick gemacht hat.
 - Die Journey bleibt anklickbar, nicht freigeschaltet.
 
-## Start-Layout (neu, von Marcel entschieden)
+## Start-Layout (historisch, 18.12. – überholt durch Step 3)
+
+Der heutige Home hat **eine** dominante Aktion; die anderen Wege und die Journey
+sitzen eingeklappt darunter. Der folgende Drei-Wege-Entwurf ist als
+Entscheidungsgeschichte erhalten, **nicht** als aktueller Stand:
 
 Der Mensch bekommt **drei** Wege – nicht mehr. Keiner ist versteckt, keiner ist Pflicht.
 Die Worte müssen kurz sein und sofort sagen, was passiert. Keine Vokabeln wie „Erfahrung",
