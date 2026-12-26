@@ -1295,27 +1295,34 @@ ${(() => {
       if(Store.import(val)){ toast(t('msg.imported')); insights(); }
       else toast('❌');
     };
-    document.getElementById('resetBtn').onclick = ()=>{
-      const ov=document.createElement('div');
-      ov.className='modal-overlay';
-      ov.innerHTML=`<div class="modal"><h3>${esc(t('reset.confirm.title'))}</h3>
-        <p class="muted small">${esc(t('reset.confirm.body'))}</p>
-        <div class="row" style="margin-top:12px;justify-content:flex-end">
-          <button class="btn ghost" id="resetNo">${esc(t('reset.confirm.no'))}</button>
-          <button class="btn danger" id="resetYes">${esc(t('reset.confirm.yes'))}</button>
-        </div></div>`;
-      document.body.appendChild(ov);
-      document.getElementById('resetNo').addEventListener('click', ()=>ov.remove());
-      document.getElementById('resetYes').addEventListener('click', ()=>{
-        ov.remove();
-        Store.reset();
-        localStorage.removeItem('ff_access_session');
-        localStorage.removeItem('ff_cookie_consent');
-        sessionStorage.setItem('ffResetDone','1');
-        location.reload();
-      });
-    };
+    document.getElementById('resetBtn').onclick = showResetConfirm;
   }
+
+  function showResetConfirm(){
+    const ov=document.createElement('div');
+    ov.className='modal-overlay';
+    ov.innerHTML=`<div class="modal"><h3>${esc(t('reset.confirm.title'))}</h3>
+      <p class="muted small">${esc(t('reset.confirm.body'))}</p>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn ghost" id="resetNo">${esc(t('reset.confirm.no'))}</button>
+        <button class="btn danger" id="resetYes">${esc(t('reset.confirm.yes'))}</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+    document.getElementById('resetNo').addEventListener('click', ()=>ov.remove());
+    ov.addEventListener('click', e=>{ if(e.target===ov) ov.remove(); });
+    document.getElementById('resetYes').addEventListener('click', ()=>{
+      if(typeof window.stopFocusTimer==='function') window.stopFocusTimer();
+      ov.remove();
+      Store.reset();
+      localStorage.removeItem('ff_access_session');
+      localStorage.removeItem('ff_cookie_consent');
+      localStorage.removeItem('ff_last_sync');
+      localStorage.removeItem('_pendingFocus');
+      sessionStorage.setItem('ffResetDone','1');
+      location.reload();
+    });
+  }
+  window.showResetConfirm = showResetConfirm;
 
   function badgeDefs(){
     return [
@@ -1420,6 +1427,8 @@ ${(() => {
         <div class="card">
           <h3 data-i18n="settings.data">Daten</h3>
           <button class="btn ghost" onclick="App.navigate('insights')">${t('insights.export')}</button>
+          <button class="btn danger" id="settingsResetBtn" style="margin-top:8px">🗑️ ${esc(t('insights.reset'))}</button>
+          <p class="muted small" style="margin-top:6px">${esc(t('reset.confirm.body'))}</p>
         </div>
       </section>
     `);
@@ -1450,6 +1459,7 @@ ${(() => {
       updateTopbar();
       App.navigate('home');
     };
+    document.getElementById('settingsResetBtn')?.addEventListener('click', showResetConfirm);
     document.getElementById('setLang').onchange = (e)=>{ Store.set('lang', e.target.value); applyI18n(); updateTopbar(); };
     document.getElementById('setTheme').onchange = (e)=>{ Store.set('theme', e.target.value); document.documentElement.setAttribute('data-theme', e.target.value); };
   }
@@ -3148,7 +3158,7 @@ ${(() => {
           // Depression Item 9 (>=1) ist immer zuerst ein Krisen-Hinweis – nie nur ein Score.
           const crisis = test.id==='depression' && answers[8]>=1;
           // Ergebnis speichern, ohne ältere Ergebnisse zu überschreiben (letzte 3 pro Test).
-          const entry = {score:total, date:todayKey(), band:band.label, at:Date.now()};
+          const entry = {score:total, date:todayKey(), band:band.label, crisis, at:Date.now()};
           Store.update(s=>{
             if(!s.selfTests) s.selfTests={};
             if(!s.selfTestHistory || typeof s.selfTestHistory!=='object') s.selfTestHistory={};
@@ -3176,15 +3186,20 @@ ${(() => {
                 <p><strong>${esc(stx('⚠️ Bitte bleib damit nicht allein.'))}</strong></p>
                 <p style="margin-top:6px">${esc(stx('Du hast angegeben, Gedanken zu haben, lieber tot zu sein oder dir Schaden zuzufügen. Bitte bleib damit nicht allein. Telefonseelsorge: 0800 111 0 111 oder 116 123, kostenlos und anonym. Bei akuter Gefahr: 112.'))}</p>
               </div>` : ''}
-              <h3>${esc(stx('Ergebnis:'))} ${esc(stx(test.name))}</h3>
-              <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">${esc(stx('von'))} ${test.questions.length*3} ${esc(stx('Punkten'))}</div></div>
-              <p><strong>${esc(stx(band.label))}</strong></p>
-              <p class="muted small" style="margin-top:8px">${esc(stx(band.advice))}</p>
+              ${crisis ? `
+                <h3>${esc(stx('Danke, dass du das ehrlich angegeben hast.'))}</h3>
+                <p class="muted small" style="margin-top:8px">${esc(stx('Ein einzelner Test sagt nicht, wie es dir gerade geht.'))}</p>
+              ` : `
+                <h3>${esc(stx('Ergebnis:'))} ${esc(stx(test.name))}</h3>
+                <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">${esc(stx('von'))} ${test.questions.length*3} ${esc(stx('Punkten'))}</div></div>
+                <p><strong>${esc(stx(band.label))}</strong></p>
+                <p class="muted small" style="margin-top:8px">${esc(stx(band.advice))}</p>
+              `}
               <p class="muted small" style="margin-top:12px">${esc(stx('⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.'))}</p>
               ${last3.length ? `<div class="st-history">
                 <p class="muted small" style="font-weight:700">${esc(stx('Bisherige Ergebnisse'))} (${savedHistory.length})</p>
                 ${trend ? `<p class="muted small" style="margin-top:4px">${esc(trend)}</p>` : ''}
-                ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(stx(r.band||''))}</span></div>`).join('')}
+                ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(stx(r.crisis ? 'Krisen-Hinweis' : (r.band||'')))}</span></div>`).join('')}
               </div>` : ''}
               ${TEST_TOOL[test.id] ? `<button class="btn primary small" id="testTool" style="margin-top:8px">${esc(stx(TEST_TOOL[test.id][0]))}</button>` : ''}
               <button class="btn ghost small" id="retryTest" style="margin-top:8px">${esc(stx('Nochmal'))}</button>
@@ -3199,7 +3214,7 @@ ${(() => {
             if(btn) btn.click();
           });
           document.getElementById('backToTests2')?.addEventListener('click', ()=>{ currentTest=null; selftests(); });
-          AudioFX.success();
+          if(!crisis) AudioFX.success();
         });
       });
     });
