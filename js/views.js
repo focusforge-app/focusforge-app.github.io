@@ -1098,10 +1098,12 @@ ${(() => {
       focusStartedAt = Date.now() - (focusTotal-focusRemaining)*1000;
       focusTimer = setInterval(tickFocus,1000);
       document.getElementById('pauseBtn').textContent = t('common.pause');
+      document.getElementById('startBtn').textContent = t('common.running');
       return;
     }
     clearInterval(focusTimer); focusTimer=null; focusRunning=false;
     document.getElementById('pauseBtn').textContent = t('common.resume');
+    document.getElementById('startBtn').textContent = t('common.paused');
   }
   function stopFocusSession(aborted){
     if(focusTimer){ clearInterval(focusTimer); focusTimer=null; }
