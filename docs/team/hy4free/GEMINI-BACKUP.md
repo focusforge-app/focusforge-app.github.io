@@ -47,11 +47,8 @@ Stand: 18.12.2026, Commit `b247628`, SW **v84**.
   Wiederkehr-Belohnung ohne Streak-Zahl, Tages-Ende-Satz, Gem-48h-Cron, Team-Rollen.
 - Ziel-Karte: „Deine Hauptlebensziele" + „Dein Ziel heute" mit Zwischenschritten direkt eintragbar.
 
-**Offen, in dieser Reihenfolge**
-1. Step 4: Onboarding als Flow – wartet auf Muses Go.
-2. Streak raus / Belohnung statt Druck + getippte Probleme auf Handlungen umleiten.
-3. OpenCode NVIDIA/OpenRouter verlegt; Gem manuell.
-4. Mobile-Check mit dem S23.
+**Aktuelle Aufgabenliste:** nur `docs/team/hy4free/NEXT-from-Hy4free.md` (Tor-Kette).
+Marcels eigene Punkte sind am 26.12. auf seinen Wunsch gelöscht; Gem bleibt Wartung/Ersatz unter Hy4free.
 
 **Wichtige Dateien**
 `js/views.js` (fast alle Views/Handler) · `js/app.js` (Router, Version, Journey) ·

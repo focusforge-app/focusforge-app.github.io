@@ -98,13 +98,6 @@ Der Schnellfinder `?` ist lokal und hat Tippfehler-Toleranz (~2 Zeichen). Kein N
 
 **Wiederkehr & Maß (17.12., Marcel):** die Wiederkehr wird belohnt, aber ohne Zähler – `returnSeenDate` + echte Aktivität statt Streak-0. Bei exzessiver Nutzung (ab 12 Aktionen im Besuch) folgt ein zweites, kurzes „Du warst heute viel hier" (`careLimitDate`), höchstens einmal pro Tag. Beides sachlich, kein Schuldton, kein „versumpfen".
 
-Noch offen, erst wenn die Basis sitzt:
-
-- Streak ganz aus
-- „Für heute genug Theorie. Morgen (gern) wieder." – stilles Ende statt „Lösch mich"
-- Erinnerung sagt „Du musst heute nicht kommen"
-- Ein Atemzug statt Session
-
 ## Nicht bauen
 
 - Lernen/Finanzen als neue Breite, Kreativität → Vision als neue Breite. Tiefe statt Breite.
