@@ -5012,10 +5012,12 @@ ${(() => {
           <p class="muted small">Kein Zählen, kein Bewerten. Ein Spiegel deiner Mahlzeiten.</p>
           <div class="row" style="margin-top:8px">
             <select id="mealType" style="width:auto">${types.map(t=>`<option value="${t[0]}">${t[2]} ${esc(t[1])}</option>`).join('')}</select>
-            <input id="mealText" list="foodList" type="text" placeholder="Was war es?" style="flex:1" />
+            <div class="food-search-wrap" style="position:relative;flex:1">
+              <input id="mealText" type="text" placeholder="Was war es?" autocomplete="off" style="width:100%" />
+              <div id="foodSuggest" class="food-suggest" style="display:none"></div>
+            </div>
             <button class="btn primary small" id="mealSave">Notieren</button>
           </div>
-          <datalist id="foodList">${foods.map(f=>`<option value="${esc(foodName(f))}"></option>`).join('')}</datalist>
           <div class="food-quick">
             <span class="muted small">Häufige Lebensmittel</span>
             ${foods.slice(0,8).map(f=>`<button class="link-btn food-chip" data-food="${esc(foodName(f))}">${esc(foodName(f))}${f.g?`<small>${esc(f.g)} g · ${esc((f.hh&&f.hh[lang])||f.hh?.de||'')}</small>`:''}</button>`).join('')}
@@ -5046,6 +5048,52 @@ ${(() => {
       const i=document.getElementById('mealText');
       if(i){ i.value=b.dataset.food; i.focus(); }
     }));
+    // Suchbar mit der Offline-Lebensmittelliste verbinden – klickbare Vorschläge, kein API.
+    const mealInput = document.getElementById('mealText');
+    const suggestBox = document.getElementById('foodSuggest');
+    const hhOf = f => (f.hh && f.hh[lang]) || (f.hh && f.hh.de) || '';
+    const renderSuggest = (q)=>{
+      if(!suggestBox || !mealInput) return;
+      const s=(q||'').trim().toLowerCase();
+      const matches = foods.filter(f=> !s || foodName(f).toLowerCase().includes(s)).slice(0,8);
+      if(!matches.length || (!s && document.activeElement!==mealInput)){
+        suggestBox.style.display='none'; suggestBox.innerHTML=''; return;
+      }
+      suggestBox.innerHTML = matches.map(f=>`<button type="button" data-suggest="${esc(foodName(f))}"><span>${esc(foodName(f))}</span>${f.g?`<span class="muted small">${esc(f.g)} g · ${esc(hhOf(f))}</span>`:''}</button>`).join('');
+      suggestBox.style.display='block';
+    };
+    mealInput?.addEventListener('input', ()=>renderSuggest(mealInput.value));
+    mealInput?.addEventListener('focus', ()=>renderSuggest(mealInput.value));
+    mealInput?.addEventListener('keydown', e=>{
+      if(e.key==='Escape'){ suggestBox.style.display='none'; return; }
+      if(e.key==='ArrowDown'){
+        const first=suggestBox?.querySelector('button');
+        if(first && suggestBox.style.display!=='none'){ e.preventDefault(); first.focus(); }
+      }
+    });
+    suggestBox?.addEventListener('click', e=>{
+      const b=e.target.closest('[data-suggest]');
+      if(!b || !mealInput) return;
+      mealInput.value=b.dataset.suggest;
+      suggestBox.style.display='none';
+      mealInput.focus();
+    });
+    suggestBox?.addEventListener('keydown', e=>{
+      const btns=[...suggestBox.querySelectorAll('button')];
+      const i=btns.indexOf(document.activeElement);
+      if(e.key==='ArrowDown' && i>=0 && i<btns.length-1){ e.preventDefault(); btns[i+1].focus(); }
+      if(e.key==='ArrowUp'){
+        e.preventDefault();
+        if(i>0) btns[i-1].focus(); else mealInput?.focus();
+      }
+    });
+    if(!window._foodOutsideBound){
+      document.addEventListener('click', e=>{
+        const box=document.getElementById('foodSuggest');
+        if(box && !e.target.closest('.food-search-wrap')) box.style.display='none';
+      });
+      window._foodOutsideBound=true;
+    }
     document.getElementById('mealSave')?.addEventListener('click', ()=>{
       const text=(document.getElementById('mealText').value||'').trim();
       if(!text){ markFieldError('mealText', ERR.food); return; }
