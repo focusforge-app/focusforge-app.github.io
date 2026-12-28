@@ -911,7 +911,7 @@ ${(() => {
   }
 
   // ---------- Focus ----------
-  let focusTimer = null, focusRemaining = 0, focusTotal = 0, focusRunning = false, focusMethod = null, focusTaskId = null, focusStartedAt = null, focusPausedAt=null, focusAccumulated=0;
+  let focusTimer = null, focusRemaining = 0, focusTotal = 0, focusRunning = false, focusMethod = null, focusTaskId = null, focusStartedAt = null, focusSessionStartAt = null, focusPausedAt=null, focusAccumulated=0;
   function focus(){
     const pendingRaw = Store.get()._pendingFocus;
     const autoStart = !!pendingRaw;
@@ -927,7 +927,7 @@ ${(() => {
     const m = window.methodById(focusMethod);
     focusTotal = (pending.duration || m.dur) * 60;
     focusRemaining = focusTotal;
-    focusRunning = false; focusAccumulated = 0; focusStartedAt = null;
+    focusRunning = false; focusAccumulated = 0; focusStartedAt = null; focusSessionStartAt = null;
     const st = Store.get();
     const tasks = st.tasks.filter(t=>!t.done);
     html(`
@@ -1038,6 +1038,12 @@ ${(() => {
     document.getElementById('startBtn')?.addEventListener('click', ()=>{ AudioFX.click(); startFocusSession(); });
     document.getElementById('pauseBtn')?.addEventListener('click', ()=>{ AudioFX.click(); pauseFocusSession(); });
     document.getElementById('stopBtn')?.addEventListener('click', ()=>{ AudioFX.click(); stopFocusSession(true); });
+    document.getElementById('focusDur')?.addEventListener('change', ()=>{
+      if(focusRunning) return;
+      focusTotal = (+document.getElementById('focusDur').value||5)*60;
+      focusRemaining = focusTotal;
+      updateTimerUI();
+    });
     const parkInput = document.getElementById('parkInput');
     document.getElementById('parkBtn')?.addEventListener('click', ()=>{
       const v = (parkInput?.value||'').trim();
@@ -1076,9 +1082,10 @@ ${(() => {
     focusTaskId = (selTask && selTask!=='__new') ? selTask : null;
     const dur = +document.getElementById('focusDur').value || 5;
     focusTotal = dur*60;
-    if(focusRemaining<=0 || focusRemaining>focusTotal) focusRemaining = focusTotal;
+    focusRemaining = focusTotal;
+    if(!focusSessionStartAt) focusSessionStartAt = Date.now();
     focusRunning = true;
-    focusStartedAt = Date.now() - (focusTotal-focusRemaining)*1000;
+    focusStartedAt = Date.now();
     AudioFX.chime();
     document.getElementById('breathe').style.display='none';
     focusTimer = setInterval(tickFocus, 1000);
@@ -1120,7 +1127,7 @@ ${(() => {
     Store.update(s=>{
       if(!s.firstUseDate) s.firstUseDate=new Date().toISOString();
       if(!s.firstSuccess){ s.firstSuccess=true; firstSuccess=true; }
-      s.sessions.push({id:Date.now(), method:focusMethod, duration:durMin, completed:true, startedAt:new Date().toISOString(), taskId:focusTaskId, moodBefore: s._lastMood||null, moodAfter });
+      s.sessions.push({id:Date.now(), method:focusMethod, duration:durMin, completed:true, startedAt:new Date(focusSessionStartAt||Date.now()).toISOString(), taskId:focusTaskId, moodBefore: s._lastMood||null, moodAfter });
       s.xp += 5 + Math.floor(durMin/5); recalcLevel(s);
       if(focusTaskId){ const tk=s.tasks.find(t=>t.id==focusTaskId); if(tk){ /* not auto-done */ } }
       updateStreak(s);
