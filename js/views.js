@@ -1583,9 +1583,11 @@ ${(() => {
           <h3>Unsere Analyse zu deinem Wahren Selbst</h3>
           ${(() => {
             const dir = identityDirection(st.identityEntries||[]);
-            return dir.dirLabel
+            const echo = identityEcho(st.identityEntries||[]);
+            return (dir.dirLabel
               ? `<p class="muted small" style="margin-top:6px">Richtung: ${dir.dirLabel} · ${dir.n} ${dir.n===1?'Reflexion':'Reflexionen'}</p>`
-              : `<p class="muted small" style="margin-top:6px">Noch keine Antworten da – dieses Bild entsteht erst aus deinen eigenen Reflexionen. Kein Stempel, kein Urteil.</p>`;
+              : `<p class="muted small" style="margin-top:6px">Noch keine Antworten da – dieses Bild entsteht erst aus deinen eigenen Reflexionen. Kein Stempel, kein Urteil.</p>`)
+              + (echo.line ? `<p class="muted small" style="margin-top:6px;color:var(--accent)">${echo.line}</p>` : '');
           })()}
           <button class="btn ghost small" onclick="App.navigate('identity')" style="margin-top:8px">Zur Analyse →</button>
         </div>
@@ -5090,6 +5092,30 @@ ${(() => {
     const second = ranked.find(r=>!tied.includes(r) && r.pct>0);
     return {counts,total,ranked,topPct,tied,dirLabel,second,n:(entries||[]).length,visited:new Set((entries||[]).map(e=>e.facet)).size};
   }
+  // 1 Signal → 1 Konsequenz → 1 ehrlicher Satz. Kein Score, keine Textanalyse, kein Urteil.
+  function identityEcho(entries){
+    const since = new Date(); since.setDate(since.getDate()-13);
+    const sinceKey = todayKey(since), untilKey = todayKey();
+    const dayOf = (e)=> /^\d{4}-\d{2}-\d{2}$/.test(String(e?.date||'')) ? e.date : dayKey(e?.date);
+    const counts = {};
+    ID_FACETS.forEach(f=>{ counts[f.id]=0; });
+    (entries||[]).forEach(e=>{
+      const dk = dayOf(e);
+      if(dk>=sinceKey && dk<=untilKey && counts[e.facet]!==undefined) counts[e.facet]++;
+    });
+    const max = Math.max(0, ...Object.values(counts));
+    const leaders = max>=3 ? ID_FACETS.filter(f=>counts[f.id]===max) : [];
+    const ordered = [...leaders, ...ID_FACETS.filter(f=>!leaders.includes(f))];
+    let line = '';
+    if(leaders.length===1){
+      const f=leaders[0];
+      line = `${esc(t('identity.echo.a'))} ${f.icon} ${esc(t(f.label))} ${max}× ${esc(t('identity.echo.b'))}`;
+    } else if(leaders.length>1){
+      const names = leaders.map(f=>`${f.icon} ${esc(t(f.label))}`).join(esc(t('identity.echo.join')));
+      line = `${esc(t('identity.echo.a'))} ${names} je ${max}× ${esc(t('identity.echo.multi'))}`;
+    }
+    return {leaders,ordered,counts,max,line};
+  }
   function identity(){
     const st = Store.get();
     const entries = st.identityEntries||[];
@@ -5103,6 +5129,7 @@ ${(() => {
     const nextUpdate = UPDATES.find(u=>n<u) || null;
     // Richtung = Spitzenwert(e). Bei Gleichstand ehrlich mehrere zeigen statt willkürlich einen zu küren.
     const {ranked,dirLabel,second,visited} = identityDirection(entries);
+    const echo = identityEcho(entries);
     const facetById = (id)=> ID_FACETS.find(x=>x.id===id);
     html(`
       <section class="view identity">
@@ -5127,8 +5154,9 @@ ${(() => {
           <div class="card">
             <h3>${esc(t('identity.facets'))}</h3>
             <p class="muted small" style="margin-top:4px">${esc(t('identity.pickHint'))}</p>
+            ${echo.line ? `<p class="muted small" style="margin-top:6px;color:var(--accent)">${echo.line}</p>` : ''}
             <div class="id-facets">
-              ${ID_FACETS.map(f=>`<button class="id-facet ${doneToday.has(f.id)?'done':''}" data-idf="${f.id}"><span>${f.icon}</span><span class="id-facet-text"><strong>${esc(t(f.label))}</strong><span class="muted small id-desc">${esc(t('id.desc.'+f.id))}</span></span>${doneToday.has(f.id)?`<span class="id-done">✓ ${esc(t('identity.today'))}</span>`:''}</button>`).join('')}
+              ${echo.ordered.map(f=>`<button class="id-facet ${doneToday.has(f.id)?'done':''}" data-idf="${f.id}"><span>${f.icon}</span><span class="id-facet-text"><strong>${esc(t(f.label))}</strong><span class="muted small id-desc">${esc(t('id.desc.'+f.id))}</span></span>${doneToday.has(f.id)?`<span class="id-done">✓ ${esc(t('identity.today'))}</span>`:''}</button>`).join('')}
             </div>
           </div>
           <div id="idForm"></div>
@@ -5186,10 +5214,12 @@ ${(() => {
         AudioFX.success();
         identity();
         const all = Store.get().identityEntries||[];
+        const echoAfter = identityEcho(all);
         const seen = new Set(all.map(e=>e.facet));
         const done = new Set(all.filter(e=>e.date===todayKey()).map(e=>e.facet));
-        const next = ID_FACETS.find(x=>!seen.has(x.id) && !done.has(x.id))
-                  || ID_FACETS.find(x=>!done.has(x.id)) || null;
+        const next = echoAfter.leaders.find(x=>!done.has(x.id))
+                  || echoAfter.ordered.find(x=>!seen.has(x.id) && !done.has(x.id))
+                  || echoAfter.ordered.find(x=>!done.has(x.id)) || null;
         const panel = document.getElementById('idForm');
         if(panel){
           panel.innerHTML = `<div class="card"><h3>${esc(t('identity.savedNext'))}</h3>
