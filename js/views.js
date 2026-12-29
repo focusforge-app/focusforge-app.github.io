@@ -987,6 +987,7 @@ ${(() => {
 <div class="card focus-setup">
             <div class="field">
               <label data-i18n="focus.method">Methode</label>
+              ${(()=>{ const b=bestMethodNow(); if(!b) return ''; const mb=window.methodById(b.id); return `<button type="button" class="btn ghost small" id="methodSuggest" data-m="${b.id}" style="margin-bottom:8px">🎯 ${esc(t('focus.suggest'))}: ${mb? mb.icon+' '+esc(methodName(mb)) : esc(b.id)} · ${b.rate}% · ${b.lift>=0?'+':''}${b.lift} ${esc(t('home.mood'))}</button>`; })()}
               <select id="focusMethod">
                 ${window.METHODS.map(m=>`<option value="${m.id}" ${m.id===focusMethod?'selected':''}>${m.icon} ${esc(methodName(m))}</option>`).join('')}
               </select>
@@ -1045,6 +1046,15 @@ ${(() => {
     `);
     // Timer-Steuerung (Listener waren beim quiet-timer-Refactor verloren gegangen)
     document.getElementById('startBtn')?.addEventListener('click', ()=>{ AudioFX.click(); startFocusSession(); });
+    document.getElementById('methodSuggest')?.addEventListener('click', (e)=>{
+      const id = e.currentTarget.dataset.m;
+      const sel = document.getElementById('focusMethod');
+      if(sel) sel.value = id;
+      focusMethod = id;
+      const hint = document.getElementById('methodHint');
+      if(hint) hint.textContent = methodDesc(window.methodById(id));
+      AudioFX.click();
+    });
     document.getElementById('pauseBtn')?.addEventListener('click', ()=>{ AudioFX.click(); pauseFocusSession(); });
     document.getElementById('stopBtn')?.addEventListener('click', ()=>{ AudioFX.click(); stopFocusSession(true); });
     document.getElementById('focusDur')?.addEventListener('change', ()=>{
@@ -1089,6 +1099,28 @@ ${(() => {
     const pct = focusTotal>0 ? (focusRemaining/focusTotal) : 1;
     const circ = 2*Math.PI*90;
     document.getElementById('ringFg').setAttribute('stroke-dashoffset', String(circ*(1-pct)));
+  }
+  // Methoden-Vorschlag für jetzt: Abschlussrate + Mood-Lift + Tageszeit-Affinität (±2h), erst ab 3 Sessions.
+  function bestMethodNow(){
+    const st = Store.get();
+    const all = st.sessions||[];
+    if(all.length < 3) return null;
+    const h = new Date().getHours();
+    const stats = {};
+    all.forEach(s=>{
+      if(!s.method) return;
+      if(!stats[s.method]) stats[s.method]={total:0, done:0, moodSum:0, moodN:0, window:0};
+      stats[s.method].total++;
+      if(s.completed!==false) stats[s.method].done++;
+      if(typeof s.moodBefore==='number' && typeof s.moodAfter==='number'){ stats[s.method].moodSum += (s.moodAfter - s.moodBefore); stats[s.method].moodN++; }
+      if(s.startedAt && Math.abs(new Date(s.startedAt).getHours() - h) <= 2) stats[s.method].window++;
+    });
+    let best = null;
+    Object.entries(stats).forEach(([id,m])=>{
+      const score = (m.done/m.total) + 0.25*Math.max(-1, Math.min(1, (m.moodN? m.moodSum/m.moodN : 0)/2)) + Math.min(0.15, m.window*0.05);
+      if(!best || score > best.score) best = {id, score, rate: Math.round(m.done/m.total*100), lift: m.moodN ? +(m.moodSum/m.moodN).toFixed(1) : 0};
+    });
+    return (best && best.rate >= 50) ? best : null;
   }
   function startFocusSession(){
     if(focusRunning) return;
@@ -1260,14 +1292,17 @@ ${(() => {
             const hourCounts = {};
             sessions.forEach(s=>{ if(s.startedAt){ const h=new Date(s.startedAt).getHours(); hourCounts[h]=(hourCounts[h]||0)+1; } });
             const peakHour = Object.entries(hourCounts).sort((a,b)=>b[1]-a[1])[0];
-            // method effectiveness
+            // method effectiveness: completion + mood lift, über ALLE Sessions (Abbrüche zählen als Negativ-Signal)
             const methodStats = {};
-            sessions.forEach(s=>{
-              if(!methodStats[s.method]) methodStats[s.method]={total:0, done:0};
+            allSessions.forEach(s=>{
+              if(!s.method) return;
+              if(!methodStats[s.method]) methodStats[s.method]={total:0, done:0, moodSum:0, moodN:0};
               methodStats[s.method].total++;
-              if(s.completed) methodStats[s.method].done++;
+              if(s.completed!==false) methodStats[s.method].done++;
+              if(typeof s.moodBefore==='number' && typeof s.moodAfter==='number'){ methodStats[s.method].moodSum += (s.moodAfter - s.moodBefore); methodStats[s.method].moodN++; }
             });
-            const bestMethod = Object.entries(methodStats).sort((a,b)=> (b[1].done/b[1].total)-(a[1].done/a[1].total))[0];
+            const mScore = m => (m.total? m.done/m.total : 0) + 0.25*Math.max(-1, Math.min(1, (m.moodN ? m.moodSum/m.moodN : 0)/2));
+            const bestMethod = Object.keys(methodStats).length ? Object.entries(methodStats).sort((a,b)=> mScore(b[1])-mScore(a[1]))[0] : null;
             const bestMethodName = bestMethod ? (window.methodById(bestMethod[0]) ? window.methodName(window.methodById(bestMethod[0])) : bestMethod[0]) : '—';
             const bestMethodRate = bestMethod ? Math.round(bestMethod[1].done/bestMethod[1].total*100) : 0;
             // mood correlation
@@ -1280,7 +1315,7 @@ ${(() => {
               <div class="pattern-grid">
                 <div class="pattern-item"><strong>Peak-Tag:</strong> ${dayNames[maxDay]} (${dayCounts[maxDay]} Sessions)</div>
                 <div class="pattern-item"><strong>Peak-Stunde:</strong> ${peakHour ? peakHour[0]+':00 Uhr' : '—'} (${peakHour ? peakHour[1] : 0}×)</div>
-                <div class="pattern-item"><strong>Beste Methode:</strong> ${esc(bestMethodName)} (${bestMethodRate}% Abschluss)</div>
+                <div class="pattern-item"><strong>Beste Methode:</strong> ${esc(bestMethodName)} (${bestMethodRate}% Abschluss${bestMethodLift!==null ? `, ${bestMethodLift>=0?'+':''}${bestMethodLift.toFixed(1)} ${esc(t('home.mood'))}` : ''})</div>
                 <div class="pattern-item"><strong>Stimmung:</strong> Vor Session ${avgMood}/5 → Nach Session ${avgMoodAfter}/5</div>
                 <div class="pattern-item"><strong>Gesamt:</strong> ${sessions.length} Sessions · ${totalMin} Min · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
               </div>
