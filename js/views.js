@@ -1041,7 +1041,7 @@ ${(() => {
             </div>
             <div class="field">
               <label data-i18n="focus.intent">Implementierungs-Intention (Wenn … dann …)</label>
-              <input id="focusIntent" type="text" data-i18n-placeholder="focus.intent.ph" placeholder="Wenn ich mich an den Schreibtisch setze, dann öffne ich zuerst …" />
+              <input id="focusIntent" type="text" data-i18n-placeholder="focus.intent.ph" placeholder="Wenn ich mich an den Schreibtisch setze, dann öffne ich zuerst …" value="${esc(st._lastIntent||'')}" />
               <p class="field-hint">${t('hint.intent')}</p>
             </div>
             <div class="field">
@@ -1073,8 +1073,11 @@ ${(() => {
       const sel = document.getElementById('focusMethod');
       if(sel) sel.value = id;
       focusMethod = id;
+      const mb = window.methodById(id);
+      const banner = document.getElementById('methodBanner');
+      if(banner && mb) banner.textContent = `${mb.icon} ${methodName(mb)}`;
       const hint = document.getElementById('methodHint');
-      if(hint) hint.textContent = methodDesc(window.methodById(id));
+      if(hint) hint.textContent = methodDesc(mb);
       AudioFX.click();
     });
     document.getElementById('pauseBtn')?.addEventListener('click', ()=>{ AudioFX.click(); pauseFocusSession(); });
@@ -1085,6 +1088,65 @@ ${(() => {
       focusRemaining = focusTotal;
       updateTimerUI();
     });
+    // Audit P0-3: jede sichtbare Einstellung wirkt – nichts Dekoratives.
+    document.getElementById('ambientSelect')?.addEventListener('change', (e)=>{
+      const v = e.target.value;
+      Store.update(s=>{ s.settings.ambient = v; });
+      if(v==='none') AudioFX.stopAmbient(); else AudioFX.startAmbient(v);
+    });
+    document.querySelectorAll('.dur-preset').forEach(b=> b.addEventListener('click', ()=>{
+      if(focusRunning) return;
+      const v = +b.dataset.dur||5;
+      const durIn = document.getElementById('focusDur');
+      if(durIn) durIn.value = v;
+      focusTotal = v*60; focusRemaining = focusTotal;
+      document.querySelectorAll('.dur-preset').forEach(x=>x.classList.toggle('selected', x===b));
+      updateTimerUI(); AudioFX.click();
+    }));
+    document.getElementById('focusMethod')?.addEventListener('change', (e)=>{
+      focusMethod = e.target.value;
+      const m = window.methodById(focusMethod);
+      const banner = document.getElementById('methodBanner');
+      if(banner && m) banner.textContent = `${m.icon} ${methodName(m)}`;
+      const hint = document.getElementById('methodHint');
+      if(hint) hint.textContent = methodDesc(m);
+      AudioFX.click();
+    });
+    const taskSel = document.getElementById('focusTask');
+    taskSel?.addEventListener('change', ()=>{
+      const box = document.getElementById('newTaskBox');
+      if(box) box.style.display = (taskSel.value==='__new') ? 'block' : 'none';
+      if(taskSel.value==='__new') document.getElementById('newTaskTitle')?.focus();
+    });
+    document.getElementById('newTaskSave')?.addEventListener('click', ()=>{
+      const input = document.getElementById('newTaskTitle');
+      const v = (input?.value||'').trim();
+      if(!v){ markFieldError('newTaskTitle', ERR.newTask); return; }
+      const id = Date.now();
+      Store.update(s=>{ if(!s.tasks) s.tasks=[]; s.tasks.unshift({id, title:v, nextAction:'', priority:'med', tag:'Fokus', done:false, createdAt:id, breakdown:[]}); });
+      const opt = document.createElement('option');
+      opt.value = String(id); opt.textContent = v;
+      taskSel.insertBefore(opt, taskSel.querySelector('option[value="__new"]'));
+      taskSel.value = String(id);
+      focusTaskId = id;
+      const box = document.getElementById('newTaskBox');
+      if(box) box.style.display='none';
+      AudioFX.success(); toast(t('msg.saved'));
+    });
+    // Intention bleibt leise bei dir – gleiches Muster wie die Mood-Why-Notiz.
+    document.getElementById('focusIntent')?.addEventListener('change', ()=>{
+      const v = (document.getElementById('focusIntent').value||'').trim();
+      Store.update(s=>{ s._lastIntent = v; });
+      if(v) showActionTip('focusIntent');
+    });
+    // Stimmung vorher = dieselbe Stimmung, die die Session als moodBefore loggt.
+    if(st._lastMood) document.querySelector(`#moodBefore .scale-btn[data-val="${st._lastMood}"]`)?.classList.add('selected');
+    document.querySelectorAll('#moodBefore .scale-btn').forEach(b=> b.addEventListener('click', ()=>{
+      document.querySelectorAll('#moodBefore .scale-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      Store.update(s=>{ s._lastMood = +b.dataset.val; });
+      noteAction();
+    }));
     const parkInput = document.getElementById('parkInput');
     document.getElementById('parkBtn')?.addEventListener('click', ()=>{
       const v = (parkInput?.value||'').trim();
@@ -1252,7 +1314,7 @@ ${(() => {
   function getWeekKey(){ const d=new Date(); const y=d.getFullYear(); const w=Math.ceil(((d-new Date(y,0,1))/86400000 + new Date(y,0,1).getDay()+1)/7); return y+'-W'+w; }
   function renderParkList(){
     const list = document.getElementById('parkList'); if(!list) return;
-    const items = Store.get().distractions.slice(0,20);
+    const items = Store.get().distractions.slice(-20).reverse(); // neueste zuerst (Audit P1)
     list.innerHTML = items.map(d=>{
       const f = d.feeling ? FEELINGS.find(x=>x.id===d.feeling) : null;
       const chip = f ? ` <span class="muted small">${f.icon} ${esc(t('feel.'+f.id))}</span>` : '';
@@ -1276,6 +1338,22 @@ ${(() => {
     const weekSessions = sessions.filter(s=> new Date(s.startedAt) >= weekStart);
     const weekMin = weekSessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekTasks = st.tasks.filter(t=>t.done && t.completedAt && new Date(t.completedAt)>=weekStart).length;
+    // Audit P1: EIN echter Vorschlag statt Überschrift=Button→Home. Gleiche Logik wie home().
+    const openTasks = st.tasks.filter(t=>!t.done);
+    const prioRank = {high:0,med:1,low:2};
+    const oneTask = openTasks.length ? [...openTasks].sort((a,b)=> (prioRank[a.priority]??1)-(prioRank[b.priority]??1) || (a.createdAt-b.createdAt))[0] : null;
+    const gratToday = (st.gratitude||[]).some(g=>g.date===todayKey());
+    const finishedCount = st.tasks.filter(x=>x.done).length;
+    let nxt;
+    if(oneTask){
+      nxt = { title: oneTask.title, sub: oneTask.nextAction ? '→ '+oneTask.nextAction : t('next.taskdone.sub'), pend:{method:'nextaction', taskId:oneTask.id, duration:window.methodById('nextaction').dur}, cta:t('step3.start5') };
+    } else if(gratToday){
+      nxt = { title: t('next.gratitude'), sub: t('next.gratitude.sub'), view:'mindset', cta:t('next.go') };
+    } else if(finishedCount>0){
+      nxt = { title: t('next.taskdone'), sub: t('next.taskdone.sub'), pend:{method:'fivemin', taskId:null, duration:5}, cta:t('step3.start5') };
+    } else {
+      nxt = { title: t('next.start'), sub: t('next.start.sub'), view:'mindset', cta:t('next.go') };
+    }
     html(`
       <section class="view insights">
         <div class="hero">
@@ -1284,8 +1362,9 @@ ${(() => {
         </div>
         <div class="card" style="border-color:var(--accent)">
           <h3>${esc(t('insight.next'))}</h3>
-          <p class="muted small">Zahlen sind ein Spiegel. Der nächste Schritt ist eine Handlung.</p>
-          <button class="btn primary small" id="insightNext" style="margin-top:8px">${esc(t('insight.next'))}</button>
+          <div class="one-thing-title">${esc(nxt.title)}</div>
+          <p class="muted small" style="margin-top:4px">${esc(nxt.sub)}</p>
+          <button class="btn primary small" id="insightNext" style="margin-top:8px">${esc(nxt.cta)}</button>
         </div>
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-val">${sessions.length}</div><div class="stat-label" data-i18n="insights.sessions">Sessions</div></div>
@@ -1427,7 +1506,11 @@ ${(() => {
         </div>
       </section>
     `);
-    document.getElementById('insightNext')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('home'); });
+    document.getElementById('insightNext')?.addEventListener('click', ()=>{
+      AudioFX.click();
+      if(nxt.pend){ Store.set('_pendingFocus', nxt.pend); App.navigate('focus'); }
+      else App.navigate(nxt.view);
+    });
     document.getElementById('exportBtn').onclick = ()=>{
       const data = Store.export();
       document.getElementById('dataArea').value = data;
@@ -1453,6 +1536,7 @@ ${(() => {
     ov.className='modal-overlay';
     ov.innerHTML=`<div class="modal"><h3>${esc(t('reset.confirm.title'))}</h3>
       <p class="muted small">${esc(t('reset.confirm.body'))}</p>
+      <p class="muted small" style="margin-top:6px">${esc(t('reset.confirm.cloud'))}</p>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn ghost" id="resetNo">${esc(t('reset.confirm.no'))}</button>
         <button class="btn danger" id="resetYes">${esc(t('reset.confirm.yes'))}</button>
