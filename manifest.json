@@ -1,7 +1,7 @@
 {
   "name": "FocusForge",
   "short_name": "FocusForge",
-  "description": "Besiege Prokrastination mit wissenschaftlich fundierten Methoden.",
+  "description": "Ein stiller Ort für Fokus, Dankbarkeit und Selbsterkenntnis.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
