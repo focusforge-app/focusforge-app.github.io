@@ -223,7 +223,15 @@
           <p class="muted">${esc(t('home.subtitle'))}</p>
         </div>
 
-<div class="card one-thing main-action">
+${(()=>{ // 30-Tage-Echo: ein leiser Blick zurück, ohne Aufforderung
+          const now = Date.now();
+          const hit = (st.gratitude||[]).find(g=>{ const d=new Date(g.date).getTime(); return d && (now-d)>=28*86400000 && (now-d)<=32*86400000 && String(g.items||'').trim(); });
+          if(!hit) return '';
+          const days = Math.round((now-new Date(hit.date).getTime())/86400000);
+          const txt = String(hit.items).trim().slice(0,140);
+          return `<div class="card" style="border-color:var(--purple)"><h3>💌 ${esc(t('echo.days').replace('{n}',days))}</h3><p class="muted small" style="margin-top:4px">„${esc(txt)}${String(hit.items).trim().length>140?'…':''}"</p></div>`;
+        })()}
+        <div class="card one-thing main-action">
           <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
           <div class="one-thing-title">${esc(main.title)}</div>
           ${main.sub?`<div class="one-thing-next">${esc(main.sub)}</div>`:''}
@@ -1001,7 +1009,7 @@ ${(() => {
 <div class="card focus-setup">
             <div class="field">
               <label data-i18n="focus.method">Methode</label>
-              ${(()=>{ const b=bestMethodNow(); if(!b) return ''; const mb=window.methodById(b.id); return `<button type="button" class="btn ghost small" id="methodSuggest" data-m="${b.id}" style="margin-bottom:8px">🎯 ${esc(t('focus.suggest'))}: ${mb? mb.icon+' '+esc(methodName(mb)) : esc(b.id)} · ${b.rate}% · ${b.lift>=0?'+':''}${b.lift} ${esc(t('home.mood'))}</button>`; })()}
+              ${(()=>{ const b=bestMethodNow(); if(!b) return ''; const mb=window.methodById(b.id); return `<button type="button" class="btn ghost small" id="methodSuggest" data-m="${b.id}" style="margin-bottom:8px">🎯 ${esc(t('focus.suggest'))}: ${mb? mb.icon+' '+esc(methodName(mb)) : esc(b.id)} · ${b.done}/${b.total} · ${b.rate}% · ${b.lift>=0?'+':''}${b.lift} ${esc(t('home.mood'))}</button>`; })()}
               <select id="focusMethod">
                 ${window.METHODS.map(m=>`<option value="${m.id}" ${m.id===focusMethod?'selected':''}>${m.icon} ${esc(methodName(m))}</option>`).join('')}
               </select>
@@ -1088,6 +1096,7 @@ ${(() => {
       renderParkList();
       showFeelModal({
         titleKey:'feel.park.title',
+        hint:v,
         apply:(s,f)=>{ const d=s.distractions.find(x=>x.id===newId); if(d) d.feeling=f; },
         onDone:()=>renderParkList()
       });
@@ -1126,18 +1135,21 @@ ${(() => {
       if(!stats[s.method]) stats[s.method]={total:0, done:0, moodSum:0, moodN:0, window:0};
       stats[s.method].total++;
       if(s.completed!==false) stats[s.method].done++;
-      if(typeof s.moodBefore==='number' && typeof s.moodAfter==='number'){ stats[s.method].moodSum += (s.moodAfter - s.moodBefore); stats[s.method].moodN++; }
+      if(typeof s.moodBefore==='number' && typeof s.moodAfter==='number' && s.startedAt && new Date(s.startedAt).getTime() >= Date.now()-14*86400000){ stats[s.method].moodSum += (s.moodAfter - s.moodBefore); stats[s.method].moodN++; }
       if(s.startedAt && Math.abs(new Date(s.startedAt).getHours() - h) <= 2) stats[s.method].window++;
     });
     let best = null;
     Object.entries(stats).forEach(([id,m])=>{
+      if(m.total < 3) return; // Audit P1: 1/1 ist kein Ranking
       const score = (m.done/m.total) + 0.25*Math.max(-1, Math.min(1, (m.moodN? m.moodSum/m.moodN : 0)/2)) + Math.min(0.15, m.window*0.05);
-      if(!best || score > best.score) best = {id, score, rate: Math.round(m.done/m.total*100), lift: m.moodN ? +(m.moodSum/m.moodN).toFixed(1) : 0};
+      if(!best || score > best.score) best = {id, score, rate: Math.round(m.done/m.total*100), lift: m.moodN ? +(m.moodSum/m.moodN).toFixed(1) : 0, done: m.done, total: m.total};
     });
     return (best && best.rate >= 50) ? best : null;
   }
   function startFocusSession(){
     if(focusRunning) return;
+    // P0-4 Guard: Nach Pause = Fortsetzen statt Reset; vor erstem Start gibt es nichts zu starten.
+    if(focusStartedAt && focusRemaining>0 && focusRemaining<focusTotal){ pauseFocusSession(); return; }
     focusMethod = document.getElementById('focusMethod').value;
     const selTask = document.getElementById('focusTask').value;
     focusTaskId = (selTask && selTask!=='__new') ? selTask : null;
@@ -1182,11 +1194,15 @@ ${(() => {
   }
   // Abbruch ist Information, kein Versagen: Partial-Dauer + optionales Gefühl landen im Log.
   function showAbortModal(){
+    // P0-4 Guard: Vor Start oder 0-Minuten gibt es nichts zu loggen.
+    if(!focusStartedAt || (focusTotal - focusRemaining) <= 0){ toast(t('focus.aborted')); App.navigate('home'); return; }
     const durMin = Math.max(0, Math.round((focusTotal - focusRemaining)/60));
     const startedAtIso = new Date(focusSessionStartAt||Date.now()).toISOString();
     const taskId = focusTaskId, method = focusMethod;
+    const hintTask = (Store.get().tasks||[]).find(t=>String(t.id)===String(taskId));
     showFeelModal({
       titleKey:'feel.title',
+      hint: hintTask ? (hintTask.title||'') : '',
       apply:(s,f)=>{
         s.sessions.push({id:Date.now(), method, duration:durMin, completed:false, startedAt:startedAtIso, taskId, feeling:f});
       },
@@ -1319,6 +1335,7 @@ ${(() => {
             const bestMethod = Object.keys(methodStats).length ? Object.entries(methodStats).sort((a,b)=> mScore(b[1])-mScore(a[1]))[0] : null;
             const bestMethodName = bestMethod ? (window.methodById(bestMethod[0]) ? window.methodName(window.methodById(bestMethod[0])) : bestMethod[0]) : '—';
             const bestMethodRate = bestMethod ? Math.round(bestMethod[1].done/bestMethod[1].total*100) : 0;
+            const bestMethodLift = (bestMethod && bestMethod[1].moodN) ? (bestMethod[1].moodSum/bestMethod[1].moodN) : null;
             // mood correlation
             const moodSessions = sessions.filter(s=>s.moodBefore);
             const avgMood = moodSessions.length ? (moodSessions.reduce((a,s)=>a+s.moodBefore,0)/moodSessions.length).toFixed(1) : '—';
@@ -1485,7 +1502,6 @@ ${(() => {
   function settings(){
     const st = Store.get();
     const s = st.settings;
-    const waDigits = String(s.contactWhatsapp||'').replace(/\D/g,'').replace(/^0/,'49');
     html(`
       <section class="view settings">
         <div class="hero"><h1 data-i18n="settings.title">Einstellungen</h1></div>
@@ -1551,12 +1567,6 @@ ${(() => {
           </div>
           <button class="btn primary" id="saveSettings">${t('common.save')}</button>
         </div>
-        ${waDigits ? `
-        <div class="card">
-          <h3>Mensch zu Mensch</h3>
-          <p class="muted small" style="margin-top:6px">Den ersten Schritt musst du tun. Mensch zu Mensch. Melde dich, sag einfach kurz „Hi" und wir melden uns so bald wie möglich.</p>
-          <a class="btn ghost small" style="display:inline-block;margin-top:10px;text-decoration:none" href="https://wa.me/${esc(waDigits)}?text=${encodeURIComponent('Hi')}" target="_blank" rel="noopener">💬 Auf WhatsApp schreiben →</a>
-        </div>` : ''}
         <div class="card">
           <h3 data-i18n="settings.data">Daten</h3>
           <button class="btn ghost" onclick="App.navigate('insights')">${t('insights.export')}</button>
@@ -3302,7 +3312,7 @@ ${(() => {
               s.selfTestHistory[test.id] = old && typeof old.score==='number' ? [old] : [];
             }
             s.selfTestHistory[test.id].push(entry);
-            s.selfTestHistory[test.id] = s.selfTestHistory[test.id].slice(-3);
+            s.selfTestHistory[test.id] = s.selfTestHistory[test.id].slice(-24);
             s.selfTests[test.id] = entry;
           });
           const savedHistory = (Store.get().selfTestHistory||{})[test.id]||[];
@@ -3333,6 +3343,7 @@ ${(() => {
               <p class="muted small" style="margin-top:12px">${esc(stx('⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.'))}</p>
               ${last3.length ? `<div class="st-history">
                 <p class="muted small" style="font-weight:700">${esc(stx('Bisherige Ergebnisse'))} (${savedHistory.length})</p>
+                ${(()=>{ const pts = savedHistory.slice(-12); if(pts.length<3) return ''; const w=200,h=40; const poly = pts.map((r,i)=>`${(i/(pts.length-1))*w},${h-((r.score||0)/(test.questions.length*3))*h}`).join(' '); let weeks = 1; try{ weeks = Math.max(1, Math.round((new Date(pts[pts.length-1].date)-new Date(pts[0].date))/604800000)); }catch(e){} return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="margin:6px 0" role="img" aria-label="Verlauf"><polyline points="${poly}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg><p class="muted small" style="margin-top:2px">${esc(stx('Verlauf über')+' ~'+weeks+' '+stx(weeks===1?'Woche':'Wochen')+'. '+stx('Schwankungen sind normal.'))}</p>`; })()}
                 ${trend ? `<p class="muted small" style="margin-top:4px">${esc(trend)}</p>` : ''}
                 ${last3.slice().reverse().map(r=>`<div class="st-hist-row"><span>${esc(r.date)}</span><strong>${r.score}/${test.questions.length*3}</strong><span class="muted small">${esc(stx(r.crisis ? 'Krisen-Hinweis' : (r.band||'')))}</span></div>`).join('')}
               </div>` : ''}
@@ -4720,6 +4731,24 @@ ${(() => {
   window.showDailyMessage = showDailyMessage;
 
   // ---------- Mood modal ----------
+  // NLP-lite: Keyword-Vorauswahl fürs Gefühls-Modal (offline, nur Hinweis – kein Zwang).
+  const FEEL_HINTS = {
+    overwhelm:['überford','zu viel','alles gleichzeitig','nicht geschafft','overwhelm','too much'],
+    boredom:['langweil','öde','bored','meh'],
+    fear:['angst','fehler','blamier','nicht gut genug','scared','fear','failing'],
+    defiance:['soll ','muss ','sollen die','will ich nicht','muss ich','rebell','have to'],
+    exhaustion:['müde','erschöp','keine energie','kaputt','tired','exhaust','drained'],
+  };
+  function feelGuess(text){
+    const t2 = String(text||'').toLowerCase();
+    if(!t2) return null;
+    let best = null, bestN = 0;
+    Object.entries(FEEL_HINTS).forEach(([id,words])=>{
+      const n = words.filter(w=>t2.includes(w)).length;
+      if(n > bestN){ best = id; bestN = n; }
+    });
+    return best;
+  }
   // Gemeinsamer 1-Tap-Gefühls-Dialog (Parkplatz + Abbruch). Schamfrei: Skip ist immer gleichwertig.
   function showFeelModal(opts){
     const overlay = document.createElement('div');
@@ -4729,7 +4758,7 @@ ${(() => {
         <h3>${esc(t(opts.titleKey))}</h3>
         <p class="muted small">${esc(t('feel.sub'))}</p>
         <div class="emoji-scale" style="justify-content:center;margin:12px 0;flex-wrap:wrap;gap:8px">
-          ${FEELINGS.map(f=>`<button class="scale-btn feelpick" data-id="${f.id}" style="font-size:15px">${f.icon} ${esc(t('feel.'+f.id))}</button>`).join('')}
+          ${FEELINGS.map(f=>{ const hintHit = opts.hint && feelGuess(opts.hint)===f.id; return `<button class="scale-btn feelpick" data-id="${f.id}" style="font-size:15px${hintHit?';border-color:var(--accent);box-shadow:0 0 0 2px rgba(94,234,212,.25)':''}">${hintHit?'💡 ':''}${f.icon} ${esc(t('feel.'+f.id))}</button>`; }).join('')}
         </div>
         <button class="btn ghost" id="feelSkip">${esc(t('feel.skip'))}</button>
       </div>`;

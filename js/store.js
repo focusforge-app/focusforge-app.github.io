@@ -23,7 +23,7 @@
     tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], meals: [], relationships: [], habits: [], finances: [], learning: [], creativity: [], goals: [], startBudget: 0, subscriptions: [], accounts: [], accountBalances: {}, healthScreen: null, planSteps: [], startChoice: null, nutritionCheck: null, lastView: null, mirrorProfile: null, firstSuccess: false, profileAfterSuccess: false, trainingLog: [], leavePromptSeen: false, carePromptDate: null, careLimitDate: null, returnSeenDate: null, journeyLast: null, todayGoal: null, identityCadence: null, identityEntries: [], selfTestHistory: {},
     streak: { current: 0, longest: 0, lastDate: null, freezesUsed: 0, freezeWeek: null, lastShieldDate: null },
     xp: 0, level: 1, badges: [],
-    settings: { sound: false, ambient: 'none', notifications: false, pomodoroWork: 25, pomodoroBreak: 5, reducedMotion: false, waGroupLink: '', reminderTime: '', soundOptIn: false, contactEmail: 'brotjohn@proton.me', contactWhatsapp: '01738561859' }
+    settings: { sound: false, ambient: 'none', notifications: false, pomodoroWork: 25, pomodoroBreak: 5, reducedMotion: false, waGroupLink: '', reminderTime: '', soundOptIn: false, contactEmail: '', contactWhatsapp: '' }
   };
   let state = null;
   const cloneDefaults = ()=> JSON.parse(JSON.stringify(defaultState));

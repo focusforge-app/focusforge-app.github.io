@@ -2,6 +2,7 @@
 window.SELFTEST_EN = {
   // View chrome
   '📋 Selbsttests (Selbsterkenntnis)':'📋 Self-tests (self-awareness)',
+  'Verlauf über':'Trajectory over','Woche':'week','Wochen':'weeks','Schwankungen sind normal.':'Fluctuations are normal.',
   'Coaching-orientierte Selbsttests – ':'Coaching-oriented self-tests – ',
   'keine medizinische Beratung':'not medical advice',
   '. Sie helfen dir, dich selbst besser zu verstehen. Bei anhaltenden Beschwerden: professionelle Hilfe suchen.':'. They help you understand yourself better. For persistent symptoms, seek professional help.',
