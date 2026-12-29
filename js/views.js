@@ -4052,6 +4052,7 @@ ${(() => {
             </div>
             <div class="muted small">${catLabel(g.category)}${days!==null?' · '+(days>=0?'Noch '+days+' Tage':Math.abs(days)+' Tage über dem Ziel'):''} · angelegt ${g.created}</div>
             ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${last.date}</span></div>`:''}
+            ${(()=>{ const lc=(g.checkIns||[]).slice(-1)[0]; const refDate=lc?lc.date:g.created; const days=refDate?Math.round((Date.now()-new Date(refDate).getTime())/86400000):null; return (days!==null&&days>=14)?`<div class="goal-last muted small">🧭 ${esc(t('goal.stale'))} (${days} ${esc(t('goal.days'))}) <button class="btn ghost small" onclick="App.navigate('focus')">→ 5 Min</button></div>`:''; })()}
             ${['changed','drift'].includes(g.status||'') ? `<div class="goal-why-bridge">
               <p class="muted small">${esc(t('goal.why.bridge'))}</p>
               <textarea id="whygoal${gi}" data-whygoal="${gi}" rows="2" placeholder="${esc(t('goal.why.ph'))}">${esc(g.why||'')}</textarea>
