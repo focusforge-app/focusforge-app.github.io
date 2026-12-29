@@ -3,21 +3,21 @@
 **Live:** https://focusforge-app.github.io/ · **Kurzlink:** https://v.gd/focusforge
 
 Ein stilles, offline-fähiges Werkzeug für Fokus, Dankbarkeit und Selbstwahrnehmung.
-Kein Konto nötig. Keine Daten an Dritte. **DE / EN / ES.**
+Kein Konto nötig. Ohne optionalen Zugang bleiben Daten lokal. **DE / EN / ES.**
 
 ## Was drin ist
 
-- 🪞 **Start:** immer Mindset. Der Spiegel stellt abhängige Fragen und zeigt drei echte Wege – der „die kennt mich"-Moment.
+- 🪞 **Start:** eine dominante nächste Aktion, der Rest eingeklappt. Der Spiegel stellt abhängige Fragen und zeigt drei echte Wege – der „die kennt mich"-Moment.
 - 💪 **Trainings-Tagebuch** und 🥗 **Food** als eigene Punkte unter Gesundheit, plus 7-Tage-Check in den Selbsttests.
 - 🗺️ **Mein Plan:** Schritt 1 + optionale weitere Schritte, jeder als 5-Min-Fokus-Session anklickbar.
 - 🎯 **20 Fokus-Methoden** mit Timer, Atem-Ritual, Parkplatz und Implementierungs-Intention.
 - ✅ **Aufgaben** mit kleinstem nächsten Schritt, Priorität und Aufteilung.
-- 📓 **Dankbarkeits-Journal** und Tagebuch – der Anfang ist überall Dankbarkeit.
+- 📓 **Dankbarkeits-Journal** und Tagebuch – beide jederzeit erreichbar.
 - 💚 **Gesundheit** als Ergebnis, nicht als Aufgabe: Framework, Tracker, optionaler Körper-Check, kuratierte Experten-Quellen.
 - 🌑 **Innenwelt:** 13 Selbsttests, Schattenarbeit, Wahre Alchemie, Gateway.
 - 🎯 **Ziele & Vision:** ein Hauptziel, max. 3 Sidequests, WARUM, Check-ins, Langzeit-Visionen.
 - 🛟 **Hilfe:** Prompt kopieren und bei einer KI der Wahl einfügen – die KI fragt, sie führt nicht.
-- 📊 **Insights:** Muster, Streak mit Schutz-Tag, XP/Level, Export/Import.
+- 📊 **Insights:** Muster, XP/Level, Export/Import.
 - 🔑 **Optionaler Zugang** oben rechts – nie erforderlich, Passwort nicht wiederherstellbar.
 
 ## Prinzipien
