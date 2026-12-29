@@ -3,6 +3,15 @@
   const main = () => document.getElementById('main');
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  // Vermeidungs-Momente: 1-Tap-Gefühls-Tag (Parkplatz + Abbruch). Kein Urteil, nur Information.
+  const FEELINGS = [
+    {id:'overwhelm', icon:'🌊'},
+    {id:'boredom', icon:'🥱'},
+    {id:'fear', icon:'😰'},
+    {id:'defiance', icon:'😤'},
+    {id:'exhaustion', icon:'🔋'},
+  ];
+
   function html(s){ main().innerHTML = s; applyI18n(); }
 
   // P0-1: sichtbares, freundliches Pflichtfeld-Feedback statt stillem Scheitern.
@@ -1048,10 +1057,16 @@ ${(() => {
     document.getElementById('parkBtn')?.addEventListener('click', ()=>{
       const v = (parkInput?.value||'').trim();
       if(!v){ parkInput?.focus(); return; }
-      Store.update(s=>{ s.distractions.push({id:Date.now(), text:v, date:new Date().toISOString()}); });
+      const newId = Date.now();
+      Store.update(s=>{ s.distractions.push({id:newId, text:v, date:new Date().toISOString(), feeling:null}); });
       AudioFX.click();
       if(parkInput) parkInput.value='';
       renderParkList();
+      showFeelModal({
+        titleKey:'feel.park.title',
+        apply:(s,f)=>{ const d=s.distractions.find(x=>x.id===newId); if(d) d.feeling=f; },
+        onDone:()=>renderParkList()
+      });
     });
     parkInput?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); document.getElementById('parkBtn')?.click(); } });
     renderParkList();
@@ -1116,9 +1131,21 @@ ${(() => {
     if(focusTimer){ clearInterval(focusTimer); focusTimer=null; }
     focusRunning=false;
     AudioFX.stopAmbient();
-    // if aborted early, still maybe log? only log if completed
     if(!aborted) completeFocusSession();
-    else { toast(t('focus.aborted')); App.navigate('home'); }
+    else showAbortModal();
+  }
+  // Abbruch ist Information, kein Versagen: Partial-Dauer + optionales Gefühl landen im Log.
+  function showAbortModal(){
+    const durMin = Math.max(0, Math.round((focusTotal - focusRemaining)/60));
+    const startedAtIso = new Date(focusSessionStartAt||Date.now()).toISOString();
+    const taskId = focusTaskId, method = focusMethod;
+    showFeelModal({
+      titleKey:'feel.title',
+      apply:(s,f)=>{
+        s.sessions.push({id:Date.now(), method, duration:durMin, completed:false, startedAt:startedAtIso, taskId, feeling:f});
+      },
+      onDone:()=>App.navigate('home')
+    });
   }
   function completeFocusSession(){
     const durMin = Math.round((focusTotal - focusRemaining)/60) || Math.round(focusTotal/60);
@@ -1164,21 +1191,27 @@ ${(() => {
   function renderParkList(){
     const list = document.getElementById('parkList'); if(!list) return;
     const items = Store.get().distractions.slice(0,20);
-    list.innerHTML = items.map(d=>`<li>${esc(d.text)} <span class="muted small">${new Date(d.date).toLocaleTimeString()}</span></li>`).join('');
+    list.innerHTML = items.map(d=>{
+      const f = d.feeling ? FEELINGS.find(x=>x.id===d.feeling) : null;
+      const chip = f ? ` <span class="muted small">${f.icon} ${esc(t('feel.'+f.id))}</span>` : '';
+      return `<li>${esc(d.text)} <span class="muted small">${new Date(d.date).toLocaleTimeString()}</span>${chip}</li>`;
+    }).join('');
   }
 
   // ---------- Insights ----------
   function insights(){
     const st = Store.get();
-    const totalMin = st.sessions.reduce((a,s)=>a+(s.duration||0),0);
+    const allSessions = st.sessions||[];
+    const sessions = allSessions.filter(s=>s.completed!==false);
+    const totalMin = sessions.reduce((a,s)=>a+(s.duration||0),0);
     // habit strength: days active in last 14
     const daySet = new Set();
     const cutoff = Date.now() - 14*86400000;
-    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(dayKey(s.startedAt)); });
+    sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(dayKey(s.startedAt)); });
     const habitStrength = Math.round((daySet.size/14)*100);
     const doneTasks = st.tasks.filter(t=>t.done).length;
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay()); weekStart.setHours(0,0,0,0);
-    const weekSessions = st.sessions.filter(s=> new Date(s.startedAt) >= weekStart);
+    const weekSessions = sessions.filter(s=> new Date(s.startedAt) >= weekStart);
     const weekMin = weekSessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekTasks = st.tasks.filter(t=>t.done && t.completedAt && new Date(t.completedAt)>=weekStart).length;
     html(`
@@ -1193,7 +1226,7 @@ ${(() => {
           <button class="btn primary small" id="insightNext" style="margin-top:8px">${esc(t('insight.next'))}</button>
         </div>
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-val">${st.sessions.length}</div><div class="stat-label" data-i18n="insights.sessions">Sessions</div></div>
+          <div class="stat-card"><div class="stat-val">${sessions.length}</div><div class="stat-label" data-i18n="insights.sessions">Sessions</div></div>
           <div class="stat-card"><div class="stat-val">${totalMin}</div><div class="stat-label" data-i18n="insights.minutes">Fokusminuten</div></div>
           <div class="stat-card"><div class="stat-val">${doneTasks}</div><div class="stat-label" data-i18n="insights.tasks">Erledigte Aufgaben</div></div>
           <div class="stat-card"><div class="stat-val">${st.wins.length}</div><div class="stat-label" data-i18n="insights.wins">Wins</div></div>
@@ -1216,7 +1249,7 @@ ${(() => {
         <div class="card">
           <h3>🔍 Pattern Report (Daten zu Einsicht)</h3>
           ${(() => {
-            const sessions = st.sessions||[];
+            const sessions = allSessions.filter(s=>s.completed!==false);
             if(sessions.length < 3) return '<p class="muted small">Noch zu wenig Daten. Nach 3+ Sessions erscheint hier dein Pattern Report.</p>';
             // day-of-week analysis
             const dayCounts = [0,0,0,0,0,0,0];
@@ -1257,6 +1290,29 @@ ${(() => {
         </div>
 
         <div class="card">
+          <h3>${esc(t('avoid.title'))}</h3>
+          ${(() => {
+            const c14 = Date.now() - 14*86400000;
+            const aborts = allSessions.filter(s=>s.completed===false && s.startedAt && new Date(s.startedAt).getTime()>=c14);
+            const parked = (st.distractions||[]).filter(d=>d.date && new Date(d.date).getTime()>=c14);
+            const counts = {};
+            aborts.forEach(s=>{ if(s.feeling) counts[s.feeling]=(counts[s.feeling]||0)+1; });
+            parked.forEach(d=>{ if(d.feeling) counts[d.feeling]=(counts[d.feeling]||0)+1; });
+            const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+            if(!aborts.length && !parked.length) return `<p class="muted small">${esc(t('avoid.none'))}</p>`;
+            const topHtml = top ? `<div class="pattern-item"><strong>${esc(t('avoid.top'))}:</strong> ${(()=>{const f=FEELINGS.find(x=>x.id===top[0]); return f? f.icon+' '+esc(t('feel.'+f.id)) : esc(top[0]);})()} (${top[1]}×)</div>` : '';
+            return `
+              <div class="pattern-grid">
+                <div class="pattern-item"><strong>${esc(t('avoid.aborts'))}:</strong> ${aborts.length}</div>
+                <div class="pattern-item"><strong>${esc(t('avoid.parked'))}:</strong> ${parked.length}</div>
+                ${topHtml}
+              </div>
+              <p class="muted small" style="margin-top:8px">${esc(t('avoid.hint'))}</p>
+            `;
+          })()}
+        </div>
+
+        <div class="card">
           <h3 data-i18n="insights.badges">Abzeichen</h3>
           <div class="badge-grid">
             ${badgeDefs().map(b=>{
@@ -1272,7 +1328,7 @@ ${(() => {
         <div class="card">
           <h3>Letzte Sessions</h3>
           <ul class="session-list">
-            ${st.sessions.slice(-10).reverse().map(s=>`
+            ${sessions.slice(-10).reverse().map(s=>`
               <li><span>${window.methodById(s.method)?.icon||'🎯'}</span> ${esc(window.methodById(s.method)?methodName(window.methodById(s.method)):s.method)} · ${s.duration} min · ${new Date(s.startedAt).toLocaleString()}</li>
             `).join('') || '<li class="muted">Noch keine Sessions.</li>'}
           </ul>
@@ -4596,6 +4652,32 @@ ${(() => {
   window.showDailyMessage = showDailyMessage;
 
   // ---------- Mood modal ----------
+  // Gemeinsamer 1-Tap-Gefühls-Dialog (Parkplatz + Abbruch). Schamfrei: Skip ist immer gleichwertig.
+  function showFeelModal(opts){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="modal">
+        <h3>${esc(t(opts.titleKey))}</h3>
+        <p class="muted small">${esc(t('feel.sub'))}</p>
+        <div class="emoji-scale" style="justify-content:center;margin:12px 0;flex-wrap:wrap;gap:8px">
+          ${FEELINGS.map(f=>`<button class="scale-btn feelpick" data-id="${f.id}" style="font-size:15px">${f.icon} ${esc(t('feel.'+f.id))}</button>`).join('')}
+        </div>
+        <button class="btn ghost" id="feelSkip">${esc(t('feel.skip'))}</button>
+      </div>`;
+    document.body.appendChild(overlay);
+    const done = ()=>{ overlay.remove(); if(opts.onDone) opts.onDone(); };
+    overlay.querySelectorAll('.feelpick').forEach(b=> b.addEventListener('click', ()=>{
+      Store.update(s=>{ opts.apply(s, b.dataset.id); });
+      toast(t('feel.saved'));
+      done();
+    }));
+    document.getElementById('feelSkip')?.addEventListener('click', ()=>{
+      Store.update(s=>{ opts.apply(s, null); });
+      done();
+    });
+  }
+
   function showMoodModal(){
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
