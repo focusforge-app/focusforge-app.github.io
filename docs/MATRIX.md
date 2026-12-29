@@ -69,8 +69,8 @@ Was beim Reflektieren wichtig wirkt, kann in der Session längst nebensächlich 
 
 ## Struktur (technisch, kurz)
 - Vanilla JS, PWA, localStorage, GitHub Pages, keine Backend-Wünsche
-- `views.js` = alle Views · `store.js` = State · `i18n.js` + `i18n-strings.js` = DE/EN/ES-Shell
-- `methods.js` = 20 Methoden · `app.js` = Router/Dropdown/Guide/Install
+- `js/views.js` = alle Views · `js/store.js` = State · `js/i18n.js` + `js/i18n-strings.js` = DE/EN/ES-Shell
+- `js/methods.js` = 20 Methoden · `js/app.js` = Router/Dropdown/Guide/Install
 - Sound standard **aus**, Ambient standard **none**
 - SW-Cache bei jedem Deploy bumpen (aktuell v25)
 
