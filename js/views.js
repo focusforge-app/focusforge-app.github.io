@@ -811,6 +811,19 @@ ${(() => {
   }
 
   // ---------- Tasks ----------
+  // Task-Blocker-Gedächtnis: letzter Abbruch mit Gefühl + Methode, die bei dieser Aufgabe schon funktionierte.
+  function taskBlocker(taskId){
+    if(!taskId) return null;
+    const st = Store.get();
+    const aborts = (st.sessions||[]).filter(s=>s.completed===false && String(s.taskId)===String(taskId) && s.feeling);
+    if(!aborts.length) return null;
+    const last = aborts[aborts.length-1];
+    const f = FEELINGS.find(x=>x.id===last.feeling);
+    let line = f ? `${f.icon} ${esc(t('feel.'+f.id))}` : '';
+    const done = (st.sessions||[]).filter(s=>s.completed!==false && String(s.taskId)===String(taskId) && window.methodById(s.method));
+    if(done.length){ const mb = window.methodById(done[done.length-1].method); line += (line?' · ':'') + `${esc(t('task.rescue'))}: ${mb.icon} ${esc(methodName(mb))}`; }
+    return line || null;
+  }
   function tasks(filter='all'){
     const st = Store.get();
     let list = st.tasks;
@@ -845,6 +858,7 @@ ${(() => {
               <div class="task-body">
                 <div class="task-title">${esc(tk.title)}</div>
                 ${tk.nextAction?`<div class="task-next">→ ${esc(tk.nextAction)}</div>`:''}
+                ${(()=>{ const bl = taskBlocker(tk.id); return bl? `<div class="task-next muted small">🧭 ${esc(t('task.blocked'))}: ${bl}</div>`:''; })()}
                 <div class="task-meta">
                   <span class="prio prio-${tk.priority}">${t('tasks.priority.'+tk.priority)}</span>
                   ${tk.tag?`<span class="tag">${esc(tk.tag)}</span>`:''}
@@ -1336,11 +1350,30 @@ ${(() => {
             const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
             if(!aborts.length && !parked.length) return `<p class="muted small">${esc(t('avoid.none'))}</p>`;
             const topHtml = top ? `<div class="pattern-item"><strong>${esc(t('avoid.top'))}:</strong> ${(()=>{const f=FEELINGS.find(x=>x.id===top[0]); return f? f.icon+' '+esc(t('feel.'+f.id)) : esc(top[0]);})()} (${top[1]}×)</div>` : '';
+            // Schlaf → Fokus: Abbruchrate an Tagen mit < 6 h vs ≥ 6 h Schlaf (nur wenn beide Gruppen ≥ 2 Tage)
+            const sleepByDay = {};
+            (st.sleepLog||[]).forEach(e=>{
+              if(!e.bed || !e.wake) return;
+              const p = s => s.split(':').map(Number);
+              const [bh,bm] = p(e.bed), [wh,wm] = p(e.wake);
+              let mins = (wh*60+wm) - (bh*60+bm); if(mins<0) mins += 24*60;
+              sleepByDay[e.date] = mins/60;
+            });
+            const gShort = {total:0, abort:0, days:0}, gLong = {total:0, abort:0, days:0};
+            Object.keys(sleepByDay).forEach(dk=>{
+              const g = sleepByDay[dk] < 6 ? gShort : gLong;
+              g.days++;
+              allSessions.forEach(s=>{ if(s.startedAt && s.startedAt.slice(0,10)===dk){ g.total++; if(s.completed===false) g.abort++; } });
+            });
+            const sleepHtml = (gShort.days>=2 && gLong.days>=2 && gShort.total && gLong.total)
+              ? `<div class="pattern-item"><strong>${esc(t('avoid.sleep'))}:</strong> ${Math.round(gShort.abort/gShort.total*100)}% ${esc(t('avoid.abortsShort'))} (${gShort.days}) · ≥ 6 h: ${Math.round(gLong.abort/gLong.total*100)}% (${gLong.days})</div>`
+              : '';
             return `
               <div class="pattern-grid">
                 <div class="pattern-item"><strong>${esc(t('avoid.aborts'))}:</strong> ${aborts.length}</div>
                 <div class="pattern-item"><strong>${esc(t('avoid.parked'))}:</strong> ${parked.length}</div>
                 ${topHtml}
+                ${sleepHtml}
               </div>
               <p class="muted small" style="margin-top:8px">${esc(t('avoid.hint'))}</p>
             `;
