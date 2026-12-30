@@ -54,6 +54,7 @@
     if(Array.isArray(v)) return v.map(x => cleanValue(x, depth + 1));
     const out = {};
     Object.keys(v).forEach(k => {
+      if(k === '__proto__' || k === 'constructor') return; // kein Prototype-Polluting über Import/Cloud
       let val = cleanValue(v[k], depth + 1, k);
       if(ID_KEYS[k]) val = cleanIdVal(val);
       out[k] = val;

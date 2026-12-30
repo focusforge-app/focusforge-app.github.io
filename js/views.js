@@ -950,6 +950,9 @@ ${(() => {
 
   // ---------- Focus ----------
   let focusTimer = null, focusRemaining = 0, focusTotal = 0, focusRunning = false, focusMethod = null, focusTaskId = null, focusStartedAt = null, focusSessionStartAt = null, focusPausedAt=null, focusAccumulated=0;
+  // P1-2: Einmal-Pro-Sessions-Flag. true nach Completion oder Abort-Log;
+  // verhindert Doppel-XP/Doppel-Session bei Re-Render oder doppeltem Klick.
+  let focusSettled = false;
   function focus(){
     const pendingRaw = Store.get()._pendingFocus;
     const autoStart = !!pendingRaw;
@@ -963,9 +966,10 @@ ${(() => {
       focusTaskId = id;
     }
     const m = window.methodById(focusMethod);
-    focusTotal = (pending.duration || m.dur) * 60;
+    focusTotal = Math.min(120, Math.max(1, +pending.duration || m.dur || 5)) * 60; // P1-2: Dauer geklemmt (1..120 min)
     focusRemaining = focusTotal;
     focusRunning = false; focusAccumulated = 0; focusStartedAt = null; focusSessionStartAt = null;
+    focusSettled = false; // neuer View-Aufbau = neue Session
     const st = Store.get();
     const tasks = st.tasks.filter(t=>!t.done);
     html(`
@@ -1091,7 +1095,9 @@ ${(() => {
     document.getElementById('stopBtn')?.addEventListener('click', ()=>{ AudioFX.click(); stopFocusSession(true); });
     document.getElementById('focusDur')?.addEventListener('change', ()=>{
       if(focusRunning) return;
-      focusTotal = (+document.getElementById('focusDur').value||5)*60;
+      const mins = Math.min(120, Math.max(1, +document.getElementById('focusDur').value||5)); // P1-2: 1..120 min
+      document.getElementById('focusDur').value = mins;
+      focusTotal = mins*60;
       focusRemaining = focusTotal;
       updateTimerUI();
     });
@@ -1103,7 +1109,7 @@ ${(() => {
     });
     document.querySelectorAll('.dur-preset').forEach(b=> b.addEventListener('click', ()=>{
       if(focusRunning) return;
-      const v = +b.dataset.dur||5;
+      const v = Math.min(120, Math.max(1, +b.dataset.dur||5)); // P1-2: auch Presets geklemmt
       const durIn = document.getElementById('focusDur');
       if(durIn) durIn.value = v;
       focusTotal = v*60; focusRemaining = focusTotal;
@@ -1222,17 +1228,22 @@ ${(() => {
     focusMethod = document.getElementById('focusMethod').value;
     const selTask = document.getElementById('focusTask').value;
     focusTaskId = (selTask && selTask!=='__new') ? selTask : null;
-    const dur = +document.getElementById('focusDur').value || 5;
+    const dur = Math.min(120, Math.max(1, +document.getElementById('focusDur').value || 5)); // P1-2: 1..120 min
+    const durIn = document.getElementById('focusDur');
+    if(durIn) durIn.value = dur;
     focusTotal = dur*60;
     focusRemaining = focusTotal;
+    focusSettled = false; // P1-2: erst ein echter Neustart erlaubt das nächste Loggen
     if(!focusSessionStartAt) focusSessionStartAt = Date.now();
     focusRunning = true;
     focusStartedAt = Date.now();
     AudioFX.chime();
     document.getElementById('breathe').style.display='none';
+    if(focusTimer) clearInterval(focusTimer); // P1-2: nie zwei Ticks parallel
     focusTimer = setInterval(tickFocus, 1000);
     document.getElementById('startBtn').textContent = t('common.running')||'Läuft…';
     document.getElementById('startBtn').disabled = true;
+    document.getElementById('pauseBtn').textContent = t('common.pause');
   }
   function tickFocus(){
     const elapsed = Math.floor((Date.now()-focusStartedAt)/1000);
@@ -1241,18 +1252,23 @@ ${(() => {
     if(focusRemaining<=0){ clearInterval(focusTimer); focusTimer=null; focusRunning=false; completeFocusSession(); }
   }
   function pauseFocusSession(){
-    if(!focusRunning){ // resume
-      if(focusRemaining<=0) return;
+    if(!focusRunning){
+      // P1-2: Vor dem ersten Start gibt es nichts zu pausieren – kein heimlicher Start.
+      if(!focusStartedAt || focusRemaining<=0 || focusRemaining>=focusTotal) return;
+      // Resume: Tick-Intervall korrekt fortsetzen, Buttons in Uhr-Logik bringen.
       focusRunning=true;
       focusStartedAt = Date.now() - (focusTotal-focusRemaining)*1000;
+      if(focusTimer) clearInterval(focusTimer); // P1-2: nie zwei Ticks parallel
       focusTimer = setInterval(tickFocus,1000);
       document.getElementById('pauseBtn').textContent = t('common.pause');
       document.getElementById('startBtn').textContent = t('common.running');
+      document.getElementById('startBtn').disabled = true;
       return;
     }
     clearInterval(focusTimer); focusTimer=null; focusRunning=false;
     document.getElementById('pauseBtn').textContent = t('common.resume');
     document.getElementById('startBtn').textContent = t('common.paused');
+    document.getElementById('startBtn').disabled = false; // P1-2: Start bleibt klickbar (Resume-Pfad)
   }
   function stopFocusSession(aborted){
     if(focusTimer){ clearInterval(focusTimer); focusTimer=null; }
@@ -1263,8 +1279,11 @@ ${(() => {
   }
   // Abbruch ist Information, kein Versagen: Partial-Dauer + optionales Gefühl landen im Log.
   function showAbortModal(){
+    // P1-2: Abort-Log ist ebenfalls einmal pro Session.
+    if(focusSettled) return;
     // P0-4 Guard: Vor Start oder 0-Minuten gibt es nichts zu loggen.
     if(!focusStartedAt || (focusTotal - focusRemaining) <= 0){ toast(t('focus.aborted')); App.navigate('home'); return; }
+    focusSettled = true;
     const durMin = Math.max(0, Math.round((focusTotal - focusRemaining)/60));
     const startedAtIso = new Date(focusSessionStartAt||Date.now()).toISOString();
     const taskId = focusTaskId, method = focusMethod;
@@ -1279,6 +1298,9 @@ ${(() => {
     });
   }
   function completeFocusSession(){
+    // P1-2: idempotent – Completion logged/vergibt XP genau einmal pro Session.
+    if(focusSettled) return;
+    focusSettled = true;
     const durMin = Math.round((focusTotal - focusRemaining)/60) || Math.round(focusTotal/60);
     const moodAfter = null;
     let firstSuccess = false;
