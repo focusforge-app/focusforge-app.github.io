@@ -4511,7 +4511,12 @@ ${(() => {
         if(typeof window.checkAppVersion==='function') window.checkAppVersion(true);
         // Nach dem Login wieder bei der Mindset-Karte anfangen – nicht mit „Was schiebst du gerade auf".
         close(); App.navigate('mindset');
-      } catch(e){ toast('⚠️ '+e.message); }
+      } catch(e){
+        const msg = String(e.message||'');
+        const shown = /invalid login|invalid_grant/i.test(msg) ? t('acc.wrongpw') : msg;
+        markFieldError('accPass', shown);
+        toast('⚠️ '+shown);
+      }
     };
     document.getElementById('accSignIn')?.addEventListener('click', signIn);
     ['accEmail','accPass'].forEach(id=> document.getElementById(id)?.addEventListener('keydown', e=>{
