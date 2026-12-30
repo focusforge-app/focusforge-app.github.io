@@ -241,7 +241,7 @@ ${(()=>{ // 30-Tage-Echo: ein leiser Blick zurück, ohne Aufforderung
         </div>
 
 <details class="home-more">
-          <summary>✨ Für die Entdecker: der Rest wartet – nur aufklappen, wenn du magst.</summary>
+          <summary style="font-size:15px;color:var(--accent2);font-weight:600">✨ Für die Entdecker: der Rest wartet – nur aufklappen, wenn du magst.</summary>
           <div class="home-more-body">
 ${(() => {
           const goals = st.goals||[];
@@ -410,6 +410,9 @@ ${(() => {
         </div>
 
 
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn primary small" id="openPicker" style="flex:1">🧭 ${esc(t('picker.cta'))}</button>
+        </div>
         <div class="card mood-card" id="moodCard">
           <div class="row">
             <div>
@@ -565,7 +568,8 @@ ${(() => {
         setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
       } else if(key==='mood'){
         markStart('mood','💙','Wie fühlst du dich?');
-        document.getElementById('moodCard')?.scrollIntoView({behavior:'smooth', block:'center'});
+        document.getElementById('openPicker')?.addEventListener('click', ()=>{ AudioFX.click(); App.navigate('picker'); });
+    document.getElementById('moodCard')?.scrollIntoView({behavior:'smooth', block:'center'});
         const box=document.getElementById('moodWhyBox');
         if(box) box.style.display='block';
         setTimeout(()=> document.getElementById('moodScale')?.querySelector('.scale-btn')?.focus(), 250);
@@ -869,7 +873,7 @@ ${(() => {
                 ${tk.nextAction?`<div class="task-next">→ ${esc(tk.nextAction)}</div>`:''}
                 ${(()=>{ const bl = taskBlocker(tk.id); return bl? `<div class="task-next muted small">🧭 ${esc(t('task.blocked'))}: ${bl}</div>`:''; })()}
                 <div class="task-meta">
-                  <span class="prio prio-${tk.priority}">${t('tasks.priority.'+tk.priority)}</span>
+                  ${(()=>{ const pr = ['high','med','low'].includes(tk.priority) ? tk.priority : 'med'; return `<span class="prio prio-${pr}">${esc(t('tasks.priority.'+pr))}</span>`; })()}
                   ${tk.tag?`<span class="tag">${esc(tk.tag)}</span>`:''}
                   ${tk.breakdown && tk.breakdown.length?`<span class="badge">${tk.breakdown.length} Teile</span>`:''}
                 </div>
@@ -1512,7 +1516,7 @@ ${(() => {
           <h3>Letzte Sessions</h3>
           <ul class="session-list">
             ${sessions.slice(-10).reverse().map(s=>`
-              <li><span>${window.methodById(s.method)?.icon||'🎯'}</span> ${esc(window.methodById(s.method)?methodName(window.methodById(s.method)):s.method)} · ${s.duration} min · ${new Date(s.startedAt).toLocaleString()}</li>
+              <li><span>${window.methodById(s.method)?.icon||'🎯'}</span> ${esc(window.methodById(s.method)?methodName(window.methodById(s.method)):s.method)} · ${esc(s.duration)} min · ${new Date(s.startedAt).toLocaleString()}</li>
             `).join('') || '<li class="muted">Noch keine Sessions.</li>'}
           </ul>
         </div>
@@ -1892,7 +1896,7 @@ ${(() => {
         <div class="card">
           <h3>Letzte Einträge</h3>
           <ul class="wins-list">
-            ${(st.gratitude||[]).slice(-7).reverse().map(g=>`<li><strong>${g.date}</strong>: ${g.items.join(', ')}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+            ${(st.gratitude||[]).slice(-7).reverse().map(g=>`<li><strong>${esc(g.date)}</strong>: ${(Array.isArray(g.items)?g.items:[]).map(esc).join(', ')}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
         </div>
 
@@ -2186,7 +2190,7 @@ ${(() => {
           const dayMin = daySessions.reduce((a,s)=>a+(s.duration||0),0);
           return `
           <div class="card diary-day">
-            <h3>${d}${d===today?' (heute)':''}</h3>
+            <h3>${esc(d)}${d===today?' (heute)':''}</h3>
             ${j?`<p class="diary-text">${j.mood?`<span class="mood-emoji">${esc(j.mood)}</span> `:''}${esc(j.text)}</p>`:''}
             ${g?`<div class="muted small">💙 Dankbar: ${g.items.map(esc).join(', ')}</div>`:''}
             ${dayWins.length?`<div class="muted small">🏆 ${dayWins.map(w=>esc(w.text)).join(' · ')}</div>`:''}
@@ -2215,7 +2219,7 @@ ${(() => {
         const daySessions = (st.sessions||[]).filter(s=> s.startedAt && dayKey(s.startedAt)===d);
         const dayMin = daySessions.reduce((a,s)=>a+(s.duration||0),0);
         const a = (st.diaryAnswers||{})[d]||{};
-        let html = `<h3>${d}</h3>`;
+        let html = `<h3>${esc(d)}</h3>`;
         if(j) html += `<p>${esc(j.mood||'')} ${esc(j.text)}</p>`;
         if(g) html += `<p class="muted small">💙 Dankbar: ${g.items.map(esc).join(', ')}</p>`;
         if(dayWins.length) html += `<p class="muted small">🏆 ${dayWins.map(w=>esc(w.text)).join(' · ')}</p>`;
@@ -2803,7 +2807,7 @@ ${(() => {
     const sh = (Store.get().shadow||[]);
     const histEl = document.getElementById('shadowHistory');
     if(histEl && sh.length){
-      histEl.innerHTML = '<h4 style="margin-bottom:6px">Letzte Einträge</h4>' + sh.slice(-5).reverse().map(s=>`<div class="muted small" style="background:var(--bg2);padding:8px;border-radius:8px;margin-bottom:4px"><strong>${s.date}</strong>: ${esc(s.text)}</div>`).join('');
+      histEl.innerHTML = '<h4 style="margin-bottom:6px">Letzte Einträge</h4>' + sh.slice(-5).reverse().map(s=>`<div class="muted small" style="background:var(--bg2);padding:8px;border-radius:8px;margin-bottom:4px"><strong>${esc(s.date)}</strong>: ${esc(s.text)}</div>`).join('');
     }
     document.getElementById('saveShadow')?.addEventListener('click', ()=>{
       const text = document.getElementById('shadowText').value.trim();
@@ -2962,7 +2966,7 @@ ${(() => {
     const ah = (Store.get().alchemy||[]);
     const histEl = document.getElementById('alchemyHistory');
     if(histEl && ah.length){
-      histEl.innerHTML = '<h4 style="margin-bottom:6px">Letzte Transmutationen</h4>' + ah.slice(-5).reverse().map(a=>`<div class="muted small" style="background:var(--bg2);padding:8px;border-radius:8px;margin-bottom:4px"><strong>${a.date}</strong>: ${esc(a.lead)} → ${esc(a.gold)}</div>`).join('');
+      histEl.innerHTML = '<h4 style="margin-bottom:6px">Letzte Transmutationen</h4>' + ah.slice(-5).reverse().map(a=>`<div class="muted small" style="background:var(--bg2);padding:8px;border-radius:8px;margin-bottom:4px"><strong>${esc(a.date)}</strong>: ${esc(a.lead)} → ${esc(a.gold)}</div>`).join('');
     }
     // Pattern recognition
     const patternEl = document.getElementById('alchemyPatterns');
@@ -3507,7 +3511,7 @@ ${(() => {
         <div class="card">
           <h3>Letzte Einträge</h3>
           <ul class="wins-list">
-            ${rels.slice(-7).reverse().map(r=>`<li><strong>${r.date}</strong>: ${esc(r.text||'—')} ${r.battery?['','🪫','🔋','⚡','🔥','🚀'][r.battery]:''}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+            ${rels.slice(-7).reverse().map(r=>`<li><strong>${esc(r.date)}</strong>: ${esc(r.text||'—')} ${r.battery?['','🪫','🔋','⚡','🔥','🚀'][r.battery]:''}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
         </div>
       </section>
@@ -3813,7 +3817,7 @@ ${(() => {
           </div>
           ${subs.length ? `
             <ul class="wins-list" style="margin-top:12px">
-              ${subs.map((x,i)=>`<li><span class="tag">${esc(x.category)}</span> ${esc(x.name)} <strong>${x.amount.toFixed(2)} €</strong> <button class="icon-btn" data-delsub="${i}" title="Entfernen">🗑️</button></li>`).join('')}
+              ${subs.map((x,i)=>`<li><span class="tag">${esc(x.category)}</span> ${esc(x.name)} <strong>${(Number(x.amount)||0).toFixed(2)} €</strong> <button class="icon-btn" data-delsub="${i}" title="Entfernen">🗑️</button></li>`).join('')}
             </ul>
             <div class="weekly-grid" style="margin-top:12px">
               <div><strong>${subTotal.toFixed(2)} €</strong><br/><span class="muted small">Fixkosten/Monat</span></div>
@@ -3845,7 +3849,7 @@ ${(() => {
         <div class="card">
           <h3>Letzte Einträge (${esc(viewName)})</h3>
           <ul class="wins-list">
-            ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${e.amount.toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} ${e.accountId && !accounts.some(a=>a.id===e.accountId) && e.accountLabel?'· <em class="muted small">(ehem. '+esc(e.accountLabel)+')</em>':''} <span class="muted small">${e.date}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+            ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${(Number(e.amount)||0).toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} ${e.accountId && !accounts.some(a=>a.id===e.accountId) && e.accountLabel?'· <em class="muted small">(ehem. '+esc(e.accountLabel)+')</em>':''} <span class="muted small">${esc(e.date)}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
         </div>
         <div class="card">
@@ -3988,7 +3992,7 @@ ${(() => {
         <div class="card">
           <h3>Letzte Sessions</h3>
           <ul class="wins-list">
-            ${sessions.slice(-15).reverse().map(s=>`<li><strong>${s.topic}</strong> · ${s.minutes} Min · ${s.type} <span class="muted small">${s.date}</span></li>`).join('') || '<li class="muted">Noch keine Sessions.</li>'}
+            ${sessions.slice(-15).reverse().map(s=>`<li><strong>${esc(s.topic)}</strong> · ${esc(s.minutes)} Min · ${esc(s.type)} <span class="muted small">${esc(s.date)}</span></li>`).join('') || '<li class="muted">Noch keine Sessions.</li>'}
           </ul>
         </div>
         <div class="card">
@@ -4046,7 +4050,7 @@ ${(() => {
         <div class="card">
           <h3>Ideen-Pool (${ideas.length})</h3>
           <ul class="wins-list">
-            ${ideas.slice(-20).reverse().map(i=>`<li><span class="tag">${esc(i.type)}</span> ${esc(i.text)} <span class="muted small">${i.date}</span></li>`).join('') || '<li class="muted">Noch keine Ideen. Fang an zu sammeln!</li>'}
+            ${ideas.slice(-20).reverse().map(i=>`<li><span class="tag">${esc(i.type)}</span> ${esc(i.text)} <span class="muted small">${esc(i.date)}</span></li>`).join('') || '<li class="muted">Noch keine Ideen. Fang an zu sammeln!</li>'}
           </ul>
         </div>
         <div class="card">
@@ -4154,7 +4158,7 @@ ${(() => {
               <span class="goal-status">${statusLabel(g.status)}</span>
             </div>
             <div class="muted small">${catLabel(g.category)}${days!==null?' · '+(days>=0?'Noch '+days+' Tage':Math.abs(days)+' Tage über dem Ziel'):''} · angelegt ${g.created}</div>
-            ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${last.date}</span></div>`:''}
+            ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${esc(last.date)}</span></div>`:''}
             ${(()=>{ const lc=(g.checkIns||[]).slice(-1)[0]; const refDate=lc?lc.date:g.created; const days=refDate?Math.round((Date.now()-new Date(refDate).getTime())/86400000):null; const active14=(st.sessions||[]).some(s=>{ if(!s.startedAt||new Date(s.startedAt).getTime()<Date.now()-14*86400000) return false; const tk=(st.tasks||[]).find(x=>String(x.id)===String(s.taskId)); return tk&&String(tk.goalId)===String(g.id); }); return (days!==null&&days>=14&&!active14)?`<div class="goal-last muted small">🧭 ${esc(t('goal.stale'))} (${days} ${esc(t('goal.days'))}) <button class="btn ghost small" onclick="App.navigate('focus')">→ 5 Min</button></div>`:''; })()}
             ${['changed','drift'].includes(g.status||'') ? `<div class="goal-why-bridge">
               <p class="muted small">${esc(t('goal.why.bridge'))}</p>
@@ -4171,7 +4175,7 @@ ${(() => {
               <button class="btn ghost small" data-obsolete="${gi}" title="Als obsolet markieren">${g.status==='obsolete'?'↺ Aktivieren':'⊘ Obsolet'}</button>
               <button class="icon-btn" data-delgoal="${gi}" title="Löschen">🗑️</button>
             </div>
-            ${(g.history||[]).length?`<details class="goal-history"><summary>${g.history.length} frühere Fassungen</summary>${g.history.map(h=>`<div class="muted small">${esc(h.title)} · ${esc(h.vision||'')} <span>${h.date}</span></div>`).join('')}</details>`:''}
+            ${(g.history||[]).length?`<details class="goal-history"><summary>${g.history.length} frühere Fassungen</summary>${g.history.map(h=>`<div class="muted small">${esc(h.title)} · ${esc(h.vision||'')} <span>${esc(h.date)}</span></div>`).join('')}</details>`:''}
           </div>`;
         }).join('')}
         <div class="card">
@@ -5574,7 +5578,58 @@ ${(() => {
     document.querySelectorAll('[data-idf]').forEach(b=> b.addEventListener('click', ()=>openForm(b.dataset.idf)));
   }
 
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, identity, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
+  // Auswahlseite: ALLE Menüziele mit Fortschritts-Leiste (Leiste = Anteil am 14-Tage-Rhythmus, wertfrei).
+  function picker(){
+    const st = Store.get();
+    const g14 = arr => (arr||[]).filter(x=>{ const d=x.date||x.startedAt||x.createdAt; return d && new Date(d).getTime() >= Date.now()-14*86400000; }).length;
+    const groups = [
+      {label:'Sich organisieren & Produktivität', items:[
+        ['focus','🎯','Fokus', g14(st.sessions), 3],
+        ['tasks','📋','Aufgaben', g14(st.tasks), 1],
+        ['methods','🧰','Methoden', g14(st.sessions), 5],
+        ['habits','✅','Gewohnheiten', g14(st.habits), 3],
+        ['learning','📚','Lernen', g14(st.learning), 3],
+        ['finances','💰','Finanzen', g14(st.finances), 1],
+      ]},
+      {label:'Körper & Ernährung', items:[
+        ['health','💚','Gesundheit', g14(st.sleepLog)+g14(st.hydration)+g14(st.movementLog), 3],
+        ['food','🍽️','Food', g14(st.meals), 3],
+        ['training','💪','Trainings-Tagebuch', g14(st.trainingLog), 3],
+      ]},
+      {label:'Mindset & Schattenarbeit', items:[
+        ['identity','🪞','Spiegel', g14(st.identityEntries), 3],
+        ['selftests','📋','Selbsttests', Object.keys(st.selfTestHistory||{}).length, 6],
+        ['mindset','🌱','Dankbarkeit', g14(st.gratitude), 3],
+        ['shadow','🌑','Schattenarbeit', g14(st.shadow), 3],
+        ['alchemy','⚗️','Wahre Alchemie', g14(st.alchemy), 3],
+        ['gateway','🌀','Gateway', Object.keys((st.user&&st.user.gatewayProgress)||{}).length, 3],
+      ]},
+      {label:'Beziehungen, Ziele & Kreativität', items:[
+        ['relationships','🤝','Beziehungen', g14(st.relationships), 3],
+        ['goals','🎯','Ziele & Vision', g14((st.goals||[]).filter(g=>g.status!=='done')), 1],
+        ['creativity','🎨','Kreativität', g14(st.creativity), 3],
+        ['diary','📓','Tagebuch', g14(st.journal), 3],
+      ]},
+      {label:'Übersicht', items:[
+        ['map','🗺️','Gesamt', 0, 0],
+        ['insights','📊','Insights', g14(st.sessions), 5],
+      ]},
+    ];
+    html(`<section class="view picker">
+      <div class="hero"><h1>${esc(t('picker.hero.title'))}</h1><p class="muted">${esc(t('picker.hero.sub'))}</p></div>
+      ${groups.map(g=>`<div class="card"><h3 class="muted small" style="letter-spacing:.05em;text-transform:uppercase">${esc(g.label)}</h3>
+        ${g.items.map(([v,icon,label,cur,total])=>{
+          const pct = total>0 ? Math.min(100, Math.round(cur/total*100)) : (cur>0?100:0);
+          return `<button class="start-entry" data-pick="${v}" style="width:100%;text-align:left;margin-top:8px">
+            <span class="se-icon">${icon}</span>
+            <span class="se-body"><strong>${esc(label)}</strong>
+              <div style="height:6px;background:var(--card2);border-radius:999px;margin-top:5px"><div style="height:6px;width:${pct}%;background:var(--accent);border-radius:999px;transition:width .3s"></div></div>
+            </span><span class="se-arrow">→</span></button>`;
+        }).join('')}</div>`).join('')}
+    </section>`);
+    document.querySelectorAll('[data-pick]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.pick); }));
+  }
+  window.Views = { onboarding, home, picker, methods, tasks, focus, insights, settings, mindset, diary, health, food, training, identity, goalpath: goalPath, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

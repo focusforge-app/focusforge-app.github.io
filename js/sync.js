@@ -55,7 +55,9 @@
     const rows = await req('/rest/v1/ff_state?select=data,updated_at&user_id=eq.'+encodeURIComponent(uid));
     if(Array.isArray(rows) && rows.length) {
       localStorage.setItem('ff_last_sync', new Date().toISOString());
-      return { data:rows[0].data, updated_at:rows[0].updated_at };
+      // Muse-Audit P1-1: Cloud-Daten durch dieselbe Sanitizing-Schicht wie load()/import()
+      const data = (window.Store && typeof window.Store.sanitizeState === 'function') ? window.Store.sanitizeState(rows[0].data) : rows[0].data;
+      return { data, updated_at:rows[0].updated_at };
     }
     return null;
   }
