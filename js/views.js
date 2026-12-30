@@ -853,6 +853,7 @@ ${(() => {
               <option value="low">${t('tasks.priority.low')}</option>
             </select>
             <input id="taskTag" type="text" data-i18n-placeholder="tasks.tag" placeholder="Tag" style="max-width:140px" />
+            ${(st.goals||[]).filter(g=>g.status!=='done').length?`<select id="taskGoal" style="max-width:180px"><option value="">${esc(t('gc.unlinked'))}</option>${(st.goals||[]).filter(g=>g.status!=='done').map(g=>`<option value="${g.id}">${g.main?'👑 ':''}${esc(g.title)}</option>`).join('')}</select>`:''}
             <button id="addTaskBtn" class="btn primary">${t('common.add')}</button>
           </div>
         </div>
@@ -889,7 +890,9 @@ ${(() => {
       const next = document.getElementById('taskNext').value.trim();
       const prio = document.getElementById('taskPrio').value;
       const tag = document.getElementById('taskTag').value.trim();
-      Store.update(s=>{ s.tasks.unshift({id:Date.now(), title, nextAction:next, priority:prio, tag, done:false, createdAt:Date.now(), breakdown:[]}); });
+      const goalSel = document.getElementById('taskGoal');
+      const goalId = goalSel && goalSel.value ? goalSel.value : null;
+      Store.update(s=>{ s.tasks.unshift({id:Date.now(), title, nextAction:next, priority:prio, tag, goalId, done:false, createdAt:Date.now(), breakdown:[]}); });
       AudioFX.click();
       toast(t('msg.taskAdded'));
       noteAction();
@@ -1028,14 +1031,14 @@ ${(() => {
               <select id="focusTask">
                 <option value="">—</option>
                 ${tasks.map(t=>`<option value="${t.id}" ${t.id===focusTaskId?'selected':''}>${esc(t.title)}</option>`).join('')}
-                <option value="__new">＋ Neues Ziel</option>
+                <option value="__new">＋ ${esc(t('focus.tasknew'))}</option>
               </select>
               <div id="newTaskBox" style="display:none;margin-top:8px">
                 <div class="row">
                   <input id="newTaskTitle" type="text" placeholder="Was willst du jetzt angehen?" style="flex:1" />
-                  <button class="btn small" id="newTaskSave">Anlegen</button>
+                  <button class="btn small" id="newTaskSave">${esc(t('common.add'))}</button>
                 </div>
-                <p class="field-hint">Sprunghaft? Gut. Das hier wird dein One Thing für diese Session – nicht für immer.</p>
+                <p class="field-hint">${esc(t('focus.onething.hint'))}</p>
               </div>
               <p class="field-hint">${t('hint.task')}</p>
             </div>
@@ -1473,6 +1476,22 @@ ${(() => {
               </div>
               <p class="muted small" style="margin-top:8px">${esc(t('avoid.hint'))}</p>
             `;
+          })()}
+        </div>
+
+        <div class="card">
+          <h3>${esc(t('gc.title'))}</h3>
+          ${(()=>{ // F-Kette: Sessions der letzten 14 Tage je Ziel spiegeln — wertfrei.
+            const goals=(st.goals||[]).filter(g=>g.status!=='done');
+            if(!goals.length) return `<p class="muted small">${esc(t('gc.nogoals'))}</p>`;
+            const c14=Date.now()-14*86400000;
+            const taskById={}; (st.tasks||[]).forEach(t=>taskById[String(t.id)]=t);
+            const counts={__none:0}; goals.forEach(g=>counts[String(g.id)]=0);
+            allSessions.forEach(s=>{ if(!s.startedAt || new Date(s.startedAt).getTime()<c14) return; const tk=taskById[String(s.taskId)]; const gid=(tk&&tk.goalId)?String(tk.goalId):'__none'; counts[gid]=(counts[gid]||0)+1; });
+            const total = Object.values(counts).reduce((a,b)=>a+b,0);
+            if(!total) return `<p class="muted small">${esc(t('gc.nodata'))}</p>`;
+            const rows = goals.map(g=>{ const n=counts[String(g.id)]||0; if(!n) return ''; const icon=g.main?'👑':'🎯'; return `<div class="pattern-item"><strong>${icon} ${esc(g.title)}:</strong> ${n} ${esc(t('gc.sessions'))}</div>`; }).filter(Boolean).join('');
+            return `${rows}<div class="pattern-item"><strong>${esc(t('gc.unlinked'))}:</strong> ${counts.__none} ${esc(t('gc.sessions'))}</div>`;
           })()}
         </div>
 
@@ -4136,7 +4155,7 @@ ${(() => {
             </div>
             <div class="muted small">${catLabel(g.category)}${days!==null?' · '+(days>=0?'Noch '+days+' Tage':Math.abs(days)+' Tage über dem Ziel'):''} · angelegt ${g.created}</div>
             ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${last.date}</span></div>`:''}
-            ${(()=>{ const lc=(g.checkIns||[]).slice(-1)[0]; const refDate=lc?lc.date:g.created; const days=refDate?Math.round((Date.now()-new Date(refDate).getTime())/86400000):null; return (days!==null&&days>=14)?`<div class="goal-last muted small">🧭 ${esc(t('goal.stale'))} (${days} ${esc(t('goal.days'))}) <button class="btn ghost small" onclick="App.navigate('focus')">→ 5 Min</button></div>`:''; })()}
+            ${(()=>{ const lc=(g.checkIns||[]).slice(-1)[0]; const refDate=lc?lc.date:g.created; const days=refDate?Math.round((Date.now()-new Date(refDate).getTime())/86400000):null; const active14=(st.sessions||[]).some(s=>{ if(!s.startedAt||new Date(s.startedAt).getTime()<Date.now()-14*86400000) return false; const tk=(st.tasks||[]).find(x=>String(x.id)===String(s.taskId)); return tk&&String(tk.goalId)===String(g.id); }); return (days!==null&&days>=14&&!active14)?`<div class="goal-last muted small">🧭 ${esc(t('goal.stale'))} (${days} ${esc(t('goal.days'))}) <button class="btn ghost small" onclick="App.navigate('focus')">→ 5 Min</button></div>`:''; })()}
             ${['changed','drift'].includes(g.status||'') ? `<div class="goal-why-bridge">
               <p class="muted small">${esc(t('goal.why.bridge'))}</p>
               <textarea id="whygoal${gi}" data-whygoal="${gi}" rows="2" placeholder="${esc(t('goal.why.ph'))}">${esc(g.why||'')}</textarea>
