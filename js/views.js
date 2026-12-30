@@ -4877,6 +4877,8 @@ ${(() => {
       Store.update(s=>{ opts.apply(s, null); });
       done();
     });
+    // Fluidity: Klick neben dem Dialog = gleichwertiges Skip (nie eine Sackgasse).
+    overlay.addEventListener('click', e=>{ if(e.target===overlay){ Store.update(s=>{ opts.apply(s, null); }); done(); } });
   }
 
   function showMoodModal(){
