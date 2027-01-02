@@ -40,13 +40,14 @@
       </div>
 
       <div class="topbar-side topbar-right">
+        <button id="postboxToggle" class="log-toggle mono" type="button" title="Betreiber-Postfach (Supabase)" aria-label="Postfach öffnen">[ POSTBOX ]</button>
         <button id="logToggle" class="log-toggle mono" type="button" title="Lokaler Verlauf / Tracker (Strg+Umschalt+H)" aria-label="Lokalen Verlauf öffnen">[ LOG ]</button>
       </div>
     </header>
 
     <main>
       <section class="hero">
-        <p class="boot mono">// channel open :: no filters :: no logs on server <span class="blink">█</span></p>
+        <p class="boot mono">// channel open :: no filters :: direct to postbox <span class="blink">█</span></p>
         <h1 class="headline">Uncensored Questions.<br><span>Uncensored Answers</span></h1>
 
         <div class="price-row">
@@ -133,8 +134,9 @@
             <p class="privacy mono">
               <span class="privacy-key">DATENSCHUTZ //</span>
               Daten werden gelöscht, sobald die Anfrage bearbeitet wurde.
-              Kein Server, kein Backend, kein Versand an Dritte – alles bleibt ausschließlich
-              im lokalen Browser-Verlauf und wird dort nach der Bearbeitung manuell entfernt.
+              Frage, Zahlungscode und Kontakt gehen ausschließlich in unser geschütztes
+              Supabase-Postfach (für Besucher nicht lesbar, keine Weitergabe an Dritte).
+              Ein lokaler Browser-Verlauf wird zusätzlich nach der Bearbeitung entfernt.
             </p>
 
             <p id="contactError" class="form-error mono" role="alert" hidden></p>
@@ -207,8 +209,8 @@
     </div>
     <div class="tracker-body">
       <p class="tracker-info mono">
-        Lokaler Verlauf dieses Browsers. Kein Server, kein Upload.
-        Nach dem Abarbeiten Eintrag für Eintrag oder alles löschen.
+        Lokaler Verlauf dieses Browsers. Die abgeschlossene Anfrage geht zusätzlich ans
+        Supabase-Postfach. Nach dem Abarbeiten hier Eintrag für Eintrag oder alles löschen.
       </p>
       <div class="tracker-actions">
         <button id="clearAll" class="tracker-btn mono" type="button">[ ALLES LÖSCHEN ]</button>
@@ -218,6 +220,42 @@
     </div>
   </aside>
 
+  <aside id="postboxPanel" class="tracker-panel postbox-panel" hidden aria-label="Betreiber-Postfach">
+    <div class="term-bar mono">
+      <span class="dots" aria-hidden="true">● ● ●</span>
+      <span class="term-title">supabase.postbox // betreiber</span>
+      <button id="postboxClose" class="log-close mono" type="button">[ × ]</button>
+    </div>
+    <div class="tracker-body">
+      <form id="postboxLogin" class="postbox-login" novalidate>
+        <p class="tracker-info mono">Login mit deinem Supabase-Zugang – nur der Betreiber sieht Anfragen.</p>
+        <div class="field-row">
+          <div class="field">
+            <label class="mono" for="opEmail">E-Mail</label>
+            <input id="opEmail" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label class="mono" for="opPass">Passwort</label>
+            <input id="opPass" type="password" autocomplete="current-password" required>
+          </div>
+        </div>
+        <p id="postboxError" class="form-error mono" role="alert" hidden></p>
+        <div class="tracker-actions">
+          <button class="send-btn mono" type="submit">[ POSTFACH ÖFFNEN ]</button>
+        </div>
+      </form>
+
+      <div id="postboxInbox" hidden>
+        <div class="tracker-actions">
+          <button id="postboxRefresh" class="tracker-btn mono" type="button">[ AKTUALISIEREN ]</button>
+          <button id="postboxLogout" class="tracker-btn mono" type="button">[ ABMELDEN ]</button>
+        </div>
+        <div id="postboxList" class="tracker-list mono"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

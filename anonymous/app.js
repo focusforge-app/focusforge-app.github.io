@@ -5,6 +5,7 @@
   const TRACKER_KEY = 'anonymous_tracker_history_v1';
   const SESSION_KEY = 'anonymous_session_id_v1';
   const PAY_PENDING_KEY = 'anonymous_pay_pending_v1';
+  const OP_SESSION_KEY = 'anonymous_postbox_session_v1';
 
   const $ = (id) => document.getElementById(id);
   const now = () => new Date().toISOString();
@@ -23,6 +24,30 @@
     }
   }
   const SESSION = getSession();
+
+  /* ── Supabase REST (gleiches Projekt wie FocusForge-App) ────── */
+  const sbConfig = () => window.FOCUSFORGE_CONFIG || { supabaseUrl: '', supabaseAnonKey: '' };
+  const sbReady = () => !!(sbConfig().supabaseUrl && sbConfig().supabaseAnonKey);
+  const opSession = () => { try { return JSON.parse(sessionStorage.getItem(OP_SESSION_KEY) || 'null'); } catch { return null; } };
+  const setOpSession = (v) => {
+    try {
+      if (v) sessionStorage.setItem(OP_SESSION_KEY, JSON.stringify(v));
+      else sessionStorage.removeItem(OP_SESSION_KEY);
+    } catch { /* ignore */ }
+  };
+
+  async function sbReq(path, opts = {}) {
+    if (!sbReady()) throw new Error('Supabase-Konfiguration fehlt');
+    const h = { apikey: sbConfig().supabaseAnonKey, 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    const op = opSession();
+    if (op && op.access_token) h.Authorization = 'Bearer ' + op.access_token;
+    const r = await fetch(sbConfig().supabaseUrl.replace(/\/$/, '') + path, { ...opts, headers: h });
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    if (!r.ok) throw new Error((data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + r.status));
+    return data;
+  }
 
   /* ── Lokaler Tracker / History ─────────────────────────────── */
   const Tracker = {
@@ -294,7 +319,7 @@
   const contactError = $('contactError');
   const contactDone = $('contactDone');
 
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     contactError.hidden = true;
     const phone = $('phone').value.trim();
@@ -329,9 +354,149 @@
       fragen: questions.length ? questions : ['(keine Frage im Chat)']
     };
     Tracker.record('contact_submit', JSON.stringify(payload, null, 2));
-    contactDone.textContent = '[SYS] Kontakt im lokalen Verlauf erfasst. Daten werden gelöscht, sobald die Anfrage bearbeitet wurde.';
-    contactDone.hidden = false;
-    contactForm.querySelector('button[type=submit]').textContent = '[ KONTAKT AKTUALISIEREN ]';
+
+    const submitBtn = contactForm.querySelector('button[type=submit]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '[ ÜBERTRAGE AN POSTFACH … ]';
+    try {
+      await sbReq('/rest/v1/anonymous_requests', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          payment_code: paymentCode,
+          phone,
+          name: name || null,
+          email: email || null,
+          questions: questions.length ? questions : [],
+          session_id: SESSION,
+          meta: {
+            tracker: Tracker.entries.slice(),
+            url: location.href.split('#')[0],
+            referrer: document.referrer || '',
+            userAgent: navigator.userAgent,
+            viewport: innerWidth + 'x' + innerHeight,
+            language: navigator.language
+          }
+        })
+      });
+      Tracker.record('postbox_delivered', 'Anfrage ans Supabase-Postfach übermittelt', false);
+      contactDone.textContent = '[SYS] Anfrage im Postfach eingegangen. Daten werden gelöscht, sobald die Anfrage bearbeitet wurde.';
+      contactDone.hidden = false;
+      addMsg('ok', '[SYS]', 'Anfrage übermittelt // Antwort folgt nach Bearbeitung.');
+      submitBtn.textContent = '[ KONTAKT AKTUALISIEREN ]';
+    } catch (err) {
+      Tracker.record('postbox_error', 'Supabase-Übertragung fehlgeschlagen: ' + (err && err.message ? err.message : err), false);
+      contactError.textContent = '[FEHLER] Postfach aktuell nicht erreichbar (' + (err && err.message ? err.message : 'unbekannt') + '). Bitte später erneut versuchen.';
+      contactError.hidden = false;
+      submitBtn.textContent = '[ ERNEUT ÜBERTRAGEN ]';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  /* ── Betreiber-Postbox (Supabase Auth + RLS) ────────────────── */
+  const postboxPanel = $('postboxPanel');
+  const postboxLogin = $('postboxLogin');
+  const postboxInbox = $('postboxInbox');
+  const postboxError = $('postboxError');
+  const postboxList = $('postboxList');
+
+  function showPostboxError(msg) {
+    postboxError.textContent = msg || '';
+    postboxError.hidden = !msg;
+  }
+
+  function renderInbox(rows) {
+    postboxList.textContent = '';
+    if (!rows || !rows.length) {
+      const p = document.createElement('p');
+      p.className = 'postbox-empty';
+      p.textContent = '// Postfach leer.';
+      postboxList.appendChild(p);
+      return;
+    }
+    for (const row of rows) {
+      const box = document.createElement('div');
+      box.className = 'tracker-entry postbox-entry';
+
+      const head = document.createElement('div');
+      head.className = 'entry-head';
+      const title = document.createElement('span');
+      title.className = 'entry-type';
+      title.textContent = '#' + row.id + ' · ' + (row.created_at || '');
+      const del = document.createElement('button');
+      del.className = 'postbox-del';
+      del.type = 'button';
+      del.textContent = '[ ERLEDIGT / LÖSCHEN ]';
+      del.addEventListener('click', async () => {
+        if (!confirm('Anfrage #' + row.id + ' endgültig löschen?')) return;
+        try {
+          await sbReq('/rest/v1/anonymous_requests?id=eq.' + encodeURIComponent(row.id), { method: 'DELETE' });
+          loadInbox();
+        } catch (err) {
+          showPostboxError('Löschen fehlgeschlagen: ' + (err.message || err));
+        }
+      });
+      head.append(title, del);
+
+      const qs = Array.isArray(row.questions) ? row.questions : [];
+      const body = document.createElement('div');
+      body.className = 'entry-body';
+      body.textContent =
+        'ZAHLUNGSCODE: ' + (row.payment_code || '-') + '\n' +
+        'TELEFON: ' + (row.phone || '-') + '\n' +
+        'NAME: ' + (row.name || '(optional, leer)') + '\n' +
+        'E-MAIL: ' + (row.email || '(optional, leer)') + '\n' +
+        'FRAGEN:\n' + (qs.length ? qs.map((q, i) => (i + 1) + '. ' + q).join('\n') : '(keine im Chat)');
+
+      box.append(head, body);
+      postboxList.appendChild(box);
+    }
+  }
+
+  async function loadInbox() {
+    showPostboxError('');
+    try {
+      const rows = await sbReq('/rest/v1/anonymous_requests?select=*&order=created_at.desc&limit=100');
+      renderInbox(rows);
+    } catch (err) {
+      showPostboxError('Abruf fehlgeschlagen: ' + (err.message || err));
+    }
+  }
+
+  function postboxAuthView() {
+    const signedIn = !!opSession();
+    postboxLogin.hidden = signedIn;
+    postboxInbox.hidden = !signedIn;
+    if (signedIn) loadInbox();
+  }
+
+  $('postboxToggle').addEventListener('click', () => {
+    postboxPanel.hidden = !postboxPanel.hidden;
+    if (!postboxPanel.hidden) postboxAuthView();
+  });
+  $('postboxClose').addEventListener('click', () => { postboxPanel.hidden = true; });
+
+  postboxLogin.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showPostboxError('');
+    try {
+      const data = await sbReq('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: JSON.stringify({ email: $('opEmail').value.trim(), password: $('opPass').value })
+      });
+      setOpSession(data);
+      $('opPass').value = '';
+      postboxAuthView();
+    } catch (err) {
+      showPostboxError('Login fehlgeschlagen: ' + (err.message || err));
+    }
+  });
+
+  $('postboxRefresh').addEventListener('click', loadInbox);
+  $('postboxLogout').addEventListener('click', () => {
+    setOpSession(null);
+    postboxAuthView();
   });
 
   /* ── Initialisierung & globale Ereignisse ───────────────────── */
